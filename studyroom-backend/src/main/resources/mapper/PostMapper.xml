@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  C 端帖子流（契约 C22）的自定义 SQL。
+
+  为什么这一条要落 XML、而不是像其他列表那样用 LambdaQueryWrapper：
+  sort=hot 的排序表达式是 (like_count + comment_count)，MyBatis-Plus 的 Lambda 排序
+  只支持单列，表达式排序属于「复杂排序」，按架构文档 4.1.1 约定放 Mapper。
+
+  唯一需要拼接的是 ${orderBy}，它的值来自 PostListQuery 的 switch 常量片段
+  （hot / createTime 各两种方向，共 4 个固定字符串），用户传入的 sort 在 DTO 阶段
+  就被白名单拦成 400，绝不会进入 SQL。
+-->
+<mapper namespace="com.eleven.studyroom.mapper.PostMapper">
+
+    <!--
+      images 是 JSON 列，必须显式指定 JacksonTypeHandler：
+      resultType 的自动映射只会把它当 String，塞进 List<String> 会直接报类型转换失败。
+    -->
+    <resultMap id="postVoMap" type="com.eleven.studyroom.vo.PostVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="authorId" column="author_id"/>
+        <result property="images" column="images"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectPostPage" resultMap="postVoMap">
+        SELECT id, title, content, category_id, author_id, images,
+               view_count, like_count, comment_count, create_time
+        FROM post
+        <where>
+            <if test="title != null and title != ''">
+                AND title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="categoryId != null">
+                AND category_id = #{categoryId}
+            </if>
+            <if test="authorId != null">
+                AND author_id = #{authorId}
+            </if>
+        </where>
+        ORDER BY ${orderBy}
+    </select>
+</mapper>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  预约模块的自定义 SQL。
+
+  两条硬约束：
+  1) reservation 没有 is_deleted 列（它是事实表，只靠状态流转），所以这里不需要、也不能加逻辑删除条件；
+  2) room / seat 的 LEFT JOIN 故意不加 is_deleted = 0（契约 BR-030 展示型 JOIN）：
+     历史预约要能显示当时的自习室名与座位号，资源软删后仍展示，否则用户会看到空白行。
+-->
+<mapper namespace="com.eleven.studyroom.mapper.ReservationMapper">
+
+    <!-- 列表公共列：实体列 + 三张字典/主数据表的派生列 -->
+    <sql id="listColumns">
+        r.id,
+        r.user_id,
+        r.room_id,
+        r.seat_id,
+        r.reserve_date,
+        r.time_slot,
+        r.reserve_status,
+        r.settle_time,
+        r.create_time,
+        u.username       AS username,
+        rm.name          AS room_name,
+        s.seat_no        AS seat_no,
+        t.name           AS slot_name
+    </sql>
+
+    <!--
+      我的预约分页（C16）。
+
+      排序：契约 2.6「其余列表默认 createTime」，方向由 order 控制；
+      追加 r.id 作为次级键，避免 create_time 相同（批量造数/同秒提交）时翻页重复或漏行。
+      asc 是 boolean 参数，这里用 choose 而非 ${}，避免任何 SQL 注入面。
+    -->
+    <select id="selectMyPage" resultType="com.eleven.studyroom.vo.ReservationVO">
+        SELECT
+        <include refid="listColumns"/>
+        FROM reservation r
+        LEFT JOIN `user` u ON u.id = r.user_id
+        LEFT JOIN room rm ON rm.id = r.room_id
+        LEFT JOIN seat s ON s.id = r.seat_id
+        LEFT JOIN time_slot_dictionary t ON t.code = r.time_slot
+        WHERE r.user_id = #{userId}
+        <if test="reserveStatus != null">
+            AND r.reserve_status = #{reserveStatus}
+        </if>
+        ORDER BY r.create_time
+        <choose>
+            <when test="asc">ASC</when>
+            <otherwise>DESC</otherwise>
+        </choose>
+        , r.id
+        <choose>
+            <when test="asc">ASC</when>
+            <otherwise>DESC</otherwise>
+        </choose>
+    </select>
+
+    <!--
+      用户取消（C17）：CAS 模板，禁止无条件按主键覆盖。
+      只 SET reserve_status，生成列 active_key/user_active_key 由 MySQL 自动重算为 NULL（座位当场释放）。
+      带 user_id 条件 → 别人的预约不可能被改到（防越权）；reserve_status=0 → 重复取消/已完成都更新 0 行。
+    -->
+    <update id="cancelByIdAndUser">
+        UPDATE reservation
+        SET reserve_status = 2
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND reserve_status = 0
+    </update>
+    <!--
+      B 端预约分页（B26）。
+
+      与 C16 共用 listColumns，保证两个接口返回的字段口径完全一致（同一套派生列）。
+      筛选：userId 精确 / username、roomName 模糊 / timeSlot、reserveDate、reserveStatus 精确。
+      所有条件都是 <if> 包裹，不传即不过滤，可任意组合。
+
+      ORDER BY 用 ${orderBy}：值由 AdminReservationQuery 在 Java 侧按白名单生成常量片段
+      （"r.create_time DESC, r.id DESC" 之类），用户输入的 sort 永远不会拼进 SQL。
+    -->
+    <select id="selectAdminPage" resultType="com.eleven.studyroom.vo.ReservationVO">
+        SELECT
+        <include refid="listColumns"/>
+        FROM reservation r
+        LEFT JOIN `user` u ON u.id = r.user_id
+        LEFT JOIN room rm ON rm.id = r.room_id
+        LEFT JOIN seat s ON s.id = r.seat_id
+        LEFT JOIN time_slot_dictionary t ON t.code = r.time_slot
+        <where>
+            <if test="userId != null">
+                AND r.user_id = #{userId}
+            </if>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="roomName != null and roomName != ''">
+                AND rm.name LIKE CONCAT('%', #{roomName}, '%')
+            </if>
+            <if test="timeSlot != null">
+                AND r.time_slot = #{timeSlot}
+            </if>
+            <if test="reserveDate != null">
+                AND r.reserve_date = #{reserveDate}
+            </if>
+            <if test="reserveStatus != null">
+                AND r.reserve_status = #{reserveStatus}
+            </if>
+        </where>
+        ORDER BY ${orderBy}
+    </select>
+
+    <!--
+      管理员强制取消（B27）：CAS 只带 id + reserve_status，不带 user_id（管理员权限高于归属校验）。
+      只 SET reserve_status，不碰 settle_time —— 取消不是结单，写 settle_time 会污染 B49 的结单统计。
+      生成列 active_key / user_active_key 由 MySQL 自动重算为 NULL，座位当场释放。
+    -->
+    <update id="forceCancelById">
+        UPDATE reservation
+        SET reserve_status = 2
+        WHERE id = #{id}
+          AND reserve_status = 0
+    </update>
+
+</mapper>

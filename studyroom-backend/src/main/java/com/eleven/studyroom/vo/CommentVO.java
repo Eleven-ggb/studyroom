@@ -1,0 +1,29 @@
+package com.eleven.studyroom.vo;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+/**
+ * 评论 VO（契约三章 CommentVO，B30 后台列表）。
+ */
+@Data
+@JsonInclude(JsonInclude.Include.ALWAYS)
+public class CommentVO {
+
+    /** 评论 id */
+    private Long id;
+
+    /** 所属帖子 id */
+    private Long postId;
+
+    /** 评论内容 */
+    private String content;
+
+    /** 评论人 id */
+    private Long authorId;
+
+    /** 评论时间 */
+    private LocalDateTime createTime;
+}

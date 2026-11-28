@@ -1,0 +1,168 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      # Windows 平台默认编码是 GBK，必须强制 UTF-8，否则中文入参/响应体乱码
+      charset: UTF-8
+      enabled: true
+      force: true
+  tomcat:
+    # 默认 2MB：请求体超过 multipart 上限时，Tomcat 只「吞掉」2MB 剩余字节，
+    # 再多就直接断连 —— 前端看到的是 connection reset，而不是统一 JSON 错误体。
+    # 调成与 max-request-size 一致，保证超大文件也能拿到 400 + code=0。
+    max-swallow-size: 20MB
+
+spring:
+  application:
+    name: studyroom-backend
+
+  # 关闭 Spring Security 的默认内存用户（否则每次启动都会生成一个随机密码的 user 账号，
+  # 日志里刷 "Using generated security password"，且多一个不必要的认证入口）。
+  # 本项目鉴权全部走自研 JWT，不需要 UserDetailsService。
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+  # ========== 数据源配置 ==========
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # serverTimezone 固定东八区：结单判定/趋势分组/取消截止都强依赖时区
+    url: jdbc:mysql://localhost:3306/study_room?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: root
+    password: 123456
+    hikari:
+      # 单机单体应用，10~20 足够；后续接定时结单任务时按并发再评估
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      pool-name: StudyRoomHikariPool
+
+  # ========== 文件上传限制 ==========
+  servlet:
+    multipart:
+      # 容器层放宽到 10MB：真正的 5MB 业务限制在 FileServiceImpl 里判，
+      # 这样 5~10MB 的文件能拿到「图片大小不能超过 5MB」的明确提示，
+      # 而不是容器抛出的笼统 "exceeds maximum permitted size"。
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+  # ========== JSON 序列化 ==========
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    # null 字段不输出（LocalDate/LocalTime 的格式由 JacksonConfig 统一管理）
+    default-property-inclusion: non_null
+    serialization:
+      # 关闭「日期写成时间戳」，契约要求可读字符串
+      write-dates-as-timestamps: false
+
+  # 路由不存在的处理：Spring Boot 3.2+ 默认 throw-exception-if-no-handler-found=true，
+  # 未匹配路径会抛 NoHandlerFoundException / NoResourceFoundException，
+  # 由 GlobalExceptionHandler 统一映射为 404 + code=0（契约：404 仅表示路由不存在）
+
+# ========== MyBatis-Plus 配置 ==========
+mybatis-plus:
+  # Mapper XML 位置（BaseMapper 之外的自定义 SQL 放这里）
+  mapper-locations: classpath*:/mapper/**/*.xml
+  # 实体类别名包
+  type-aliases-package: com.eleven.studyroom.entity
+  configuration:
+    # 下划线列名 → 驼峰属性名
+    map-underscore-to-camel-case: true
+    # 打印 SQL：dev 用 StdOutImpl；prod 请删除此行并调高日志级别，避免日志爆炸
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    cache-enabled: true
+    # 查询结果为 null 的列也放进 map，避免 Map 返回时字段丢失
+    call-setters-on-nulls: true
+  global-config:
+    banner: false
+    db-config:
+      # 主键自增（实体上也有 @TableId(AUTO)，双保险）
+      id-type: auto
+      # 表名下划线命名：实体 RoomCategory → room_category
+      table-underline: true
+      # 逻辑删除字段（实体属性名 isDeleted → 列 is_deleted）
+      # 仅 room / seat 两张表有该列，实体上另有 @TableLogic 显式标注
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ========== 跨域（CORS）配置 ==========
+# 前端本地开发直连 8080 时必须配；生产环境请把 allowed-origins 换成真实域名，
+# 并删掉 192.168.* 这类通配（它只为手机真机预览方便）。
+cors:
+  enabled: true
+  # 精确匹配的源，生产环境用这里
+  allowed-origins: []
+  # 通配模式：localhost / 127.0.0.1 任意端口（Vite 5173 被占会跳 5174）+ 局域网 IP
+  # [*] 是 Spring 的端口通配语法，等价于「任意端口」
+  allowed-origin-patterns:
+    - "http://localhost:[*]"
+    - "http://127.0.0.1:[*]"
+    - "http://192.168.*:[*]"
+  allowed-methods:
+    - GET
+    - POST
+    - PUT
+    - PATCH
+    - DELETE
+    - HEAD
+    - OPTIONS
+  # 回显浏览器请求的头名，新增自定义头不用改配置
+  allowed-headers:
+    - "*"
+  # 跨域下 JS 默认可读的只有少数安全头，导出文件名要显式暴露
+  exposed-headers:
+    - Content-Disposition
+  # 鉴权走 Authorization 头，不依赖 Cookie，关掉可减小攻击面
+  allow-credentials: false
+  # 预检结果缓存 1 小时，减少 OPTIONS 请求
+  max-age: 3600
+
+# ========== 文件上传配置（契约 2.9 / C31） ==========
+file:
+  upload:
+    # 物理存储根目录。相对路径以「进程工作目录」为基准：IDEA 下通常是模块根目录，
+    # jar 部署时是 jar 所在目录。启动日志 [静态资源] 会打印解析后的绝对路径。
+    dir: ./uploads
+    # 对外访问前缀，由 WebMvcConfig 映射到 dir（/uploads/2026/11/uuid.png）
+    url-prefix: /uploads
+    # 单文件大小上限：5MB（契约 2.9 硬要求）
+    max-size: 5242880
+    # 缩略图最长边（等比缩放，原图更小时不放大）
+    thumbnail-size: 400
+
+# ========== OpenAPI / Swagger UI ==========
+# UI   : http://localhost:8080/swagger-ui/index.html
+# JSON : http://localhost:8080/v3/api-docs（.yaml 可直接导入 Apifox）
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    # 按接口方法排序，同一 path 的 GET/POST/PUT/DELETE 挨在一起，联调时好找
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+
+# ========== JWT 配置 ==========
+jwt:
+  # 密钥必须 >= 32 字节（HS256 要求），生产环境请通过环境变量注入，不要入仓
+  secret: studyroom-jwt-secret-key-2026-must-be-at-least-32-bytes
+  # accessToken 有效期（毫秒）= 2 小时（契约 C02）
+  access-expiration: 7200000
+  # refreshToken 有效期（毫秒）= 7 天（契约 C02）
+  refresh-expiration: 604800000
+  # 请求头名称
+  header: Authorization
+  # Token 前缀（注意 Bearer 后有一个空格）
+  token-prefix: "Bearer "
+
+# ========== 日志配置 ==========
+logging:
+  level:
+    root: info
+    com.eleven.studyroom: debug
+    com.eleven.studyroom.mapper: debug

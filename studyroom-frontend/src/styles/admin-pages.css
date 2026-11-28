@@ -1,0 +1,240 @@
+/* ==========================================================================
+   B 端列表页公共版式
+   统一管理后台 10+ 个「筛选 + 表格 + 弹窗」页面的间距、卡片与文字层级，
+   避免每页各写一套 scoped 样式导致细节漂移。
+   ========================================================================== */
+
+.ap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------------- 页头 ---------------- */
+.ap__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ap__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-main);
+}
+
+.ap__desc {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ap__head-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ---------------- 筛选栏 ---------------- */
+.ap-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 16px;
+  background-color: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.ap-filter__input {
+  width: 240px;
+}
+
+.ap-filter__select {
+  width: 150px;
+}
+
+.ap-filter__date {
+  width: 150px;
+}
+
+.ap-filter__spacer {
+  flex: 1;
+}
+
+/* ---------------- 表格卡片 ---------------- */
+.ap-table {
+  overflow: hidden;
+  background-color: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.ap-table .el-table__inner-wrapper::before {
+  display: none;
+}
+
+.ap-table th.el-table__cell {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: #fafbfc;
+}
+
+.ap-table td.el-table__cell {
+  border-bottom: 1px solid #f1f3f6;
+}
+
+.ap-table__foot {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+
+.ap-table__total {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------------- 单元格排版 ---------------- */
+.ap-strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.ap-muted {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ap-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.ap-clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.55;
+}
+
+.ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 头像 / 封面缩略图 */
+.ap-thumb {
+  display: grid;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  background-color: #eef2f7;
+  background-position: center;
+  background-size: cover;
+  border-radius: 6px;
+  place-items: center;
+}
+
+.ap-thumb--lg {
+  width: 64px;
+  height: 40px;
+}
+
+.ap-cell {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.ap-cell__text {
+  min-width: 0;
+}
+
+.ap-cell__sub {
+  margin-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #9ca3af;
+}
+
+/* ---------------- 弹窗表单 ---------------- */
+.ap-dialog .el-dialog__body {
+  padding-top: 8px;
+}
+
+.ap-full {
+  width: 100%;
+}
+
+.ap-tip {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ap-preview {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 审计日志 target 解析结果：单行截断，避免长 URL 把列撑开 */
+.ap-target {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 7px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  background-color: #f3f5f8;
+  border-radius: var(--radius-pill);
+}
+
+.ap-target em {
+  margin-right: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-style: normal;
+  color: #94a3b8;
+}
+
+/* 分类页 Tab 卡片 */
+.ap-tabs {
+  padding: 4px 16px 0;
+  background-color: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+.ap-tabs .el-tabs__header {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1180px) {
+  .ap-filter__input {
+    width: 200px;
+  }
+}
