@@ -26,6 +26,29 @@
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
 
+  /* ---------- 马卡龙标签色板（浅底 + 深字，无边框） ----------
+     每个槽位一对「底色 / 字色」：底色负责归类，字色负责可读性。
+     字色均取同色系深两档，在 #fff 卡片上与浅底形成 ≥4.5:1 的正文对比度。 */
+  --tag-warning-bg: #fff7e6;
+  --tag-warning-fg: #d46b08;
+  --tag-success-bg: #f6ffed;
+  --tag-success-fg: #389e0d;
+  --tag-info-bg: #e6f4ff;
+  --tag-info-fg: #0958d9;
+  --tag-danger-bg: #fff1f0;
+  --tag-danger-fg: #cf1322;
+  --tag-violet-bg: #f9f0ff;
+  --tag-violet-fg: #531dab;
+  --tag-pink-bg: #fff0f6;
+  --tag-pink-fg: #c41d7f;
+  --tag-neutral-bg: #f4f4f5;
+  --tag-neutral-fg: #52525b;
+  --tag-height: 22px;
+
+  /* ---------- 表格文字层级：表头比正文浅一档但仍可读，正文保持近黑 ---------- */
+  --table-head-text: #4e5969;
+  --table-cell-text: #1d2129;
+
   /* ---------- 对外语义别名（设计规范命名） ---------- */
   --app-bg: var(--color-bg);
   --card-bg: var(--color-surface);
@@ -51,16 +74,31 @@
   --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.12);
 
-  /* ---------- 字阶（真实 px，不做整页缩放） ---------- */
-  --font-xs: 11px;
-  --font-sm: 12px;
-  --font-base: 14px;
-  --font-md: 15px;
-  --font-lg: 17px;
-  --font-xl: 20px;
-  --font-2xl: 26px;
-  --font-3xl: 32px;
-  --font-4xl: 44px;
+  /* ---------- 字阶 ----------
+     后台字号回到「大厂克制」区间：正文 14 / 辅助 13 / 微信息 12。
+     再往上每档只加 1~2px，靠字重与留白拉层级，不靠字号堆重量。
+     数值全部走变量，页面不再出现魔法数。 */
+  --font-size-xs: 12px; /* 微信息：UID、序号、单位、时间戳后缀 */
+  --font-size-caption: 12px; /* 标签文字、等宽数字 */
+  --font-size-sm: 13px; /* 次要文字 / 辅助说明 */
+  --font-size-base: 14px; /* 正文 */
+  --font-size-md: 15px; /* 强调正文 */
+  --font-size-lg: 16px; /* 卡片标题 */
+  --font-size-xl: 20px; /* 页面主标题 */
+  --font-size-2xl: 22px; /* 区块大指标 */
+  --font-size-3xl: 24px; /* 看板主数字 */
+  --font-size-4xl: 40px; /* 首屏巨号 */
+
+  /* 旧变量名保留为别名：老代码里 --font-xs / --font-base 仍可继续用 */
+  --font-xs: var(--font-size-xs);
+  --font-sm: var(--font-size-sm);
+  --font-base: var(--font-size-base);
+  --font-md: var(--font-size-md);
+  --font-lg: var(--font-size-lg);
+  --font-xl: var(--font-size-xl);
+  --font-2xl: var(--font-size-2xl);
+  --font-3xl: var(--font-size-3xl);
+  --font-4xl: var(--font-size-4xl);
 
   /* ---------- 间距 ---------- */
   --space-1: 4px;
@@ -104,7 +142,19 @@
   --el-border-radius-base: var(--radius);
   --el-border-radius-small: var(--radius-sm);
   --el-border-radius-round: var(--radius-pill);
-  --el-font-size-base: var(--font-base);
+
+  /* ---------- Element 尺寸档位：default 34 ----------
+     按钮、输入框、选择器都读 --el-component-size，改一处全体生效。
+     34px 是后台的经典高度：鼠标好点，又不至于把筛选栏撑成一排「大块头」。 */
+  --el-component-size: 34px;
+  --el-component-size-small: 28px;
+  --el-component-size-large: 36px;
+
+  --el-font-size-extra-small: 12px;
+  --el-font-size-small: 12px;
+  --el-font-size-base: var(--font-size-base);
+  --el-font-size-medium: var(--font-size-md);
+  --el-font-size-large: var(--font-size-md);
   --el-text-color-primary: var(--color-text);
   --el-text-color-regular: var(--color-text-secondary);
   --el-text-color-secondary: var(--color-text-muted);
@@ -254,11 +304,11 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 .el-menu--popup-container .el-menu-item {
-  height: 38px;
+  height: 40px;
   margin: 1px 0;
   padding: 0 12px !important;
-  font-size: 13px;
-  line-height: 38px;
+  font-size: var(--font-size-sm);
+  line-height: 40px;
   color: #4b5563;
   border-radius: 6px;
   transition:
@@ -374,6 +424,103 @@ html::-webkit-scrollbar-thumb:hover {
 }
 
 /* ==========================================================================
+   马卡龙标签（全站唯一标签视觉）
+   用法：
+     <el-tag class="tag-macaron tag-macaron--success tag-macaron--dot">已签到</el-tag>
+     或在脚本里 tagClass('success') —— 见 @/utils/tag.js
+   要点：
+     1. 浅底 + 深字 + 无边框，圆角 4px，色块当「底色」用，不与表格正文抢注意力；
+     2. 通过覆盖 Element 的 --el-tag-* 变量改色，不逐条对抗 .el-tag--small / --plain；
+     3. 类名带 .el-tag 前缀提高权重，确保后置的 Element 样式不能反压。
+   ========================================================================== */
+
+.el-tag.tag-macaron {
+  /* 注意：这里**不能**给 --tag-bg / --tag-fg 赋默认值。
+     本选择器权重 (0,2,0) 高于修饰类 .tag-macaron--warning (0,1,0)，
+     一旦在基础规则里写死默认色，修饰类再怎么改都赢不了，所有标签会一起变灰。
+     默认色只做 var() 的兜底值。 */
+  --el-tag-bg-color: var(--tag-bg, var(--tag-neutral-bg));
+  --el-tag-border-color: transparent;
+  --el-tag-text-color: var(--tag-fg, var(--tag-neutral-fg));
+  --el-tag-hover-color: var(--tag-fg, var(--tag-neutral-fg));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: var(--tag-height);
+  padding: 0 8px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--tag-fg, var(--tag-neutral-fg));
+  background-color: var(--tag-bg, var(--tag-neutral-bg));
+  border: 1px solid transparent;
+  border-radius: 4px;
+  box-shadow: none;
+  vertical-align: middle;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+/* 语义槽位：页面只选槽位，不写色值 */
+.tag-macaron--warning {
+  --tag-bg: var(--tag-warning-bg);
+  --tag-fg: var(--tag-warning-fg);
+}
+
+.tag-macaron--success {
+  --tag-bg: var(--tag-success-bg);
+  --tag-fg: var(--tag-success-fg);
+}
+
+.tag-macaron--info {
+  --tag-bg: var(--tag-info-bg);
+  --tag-fg: var(--tag-info-fg);
+}
+
+.tag-macaron--danger {
+  --tag-bg: var(--tag-danger-bg);
+  --tag-fg: var(--tag-danger-fg);
+}
+
+.tag-macaron--violet {
+  --tag-bg: var(--tag-violet-bg);
+  --tag-fg: var(--tag-violet-fg);
+}
+
+.tag-macaron--pink {
+  --tag-bg: var(--tag-pink-bg);
+  --tag-fg: var(--tag-pink-fg);
+}
+
+.tag-macaron--neutral {
+  --tag-bg: var(--tag-neutral-bg);
+  --tag-fg: var(--tag-neutral-fg);
+}
+
+/* 前置小圆点：给状态列一个可横向扫读的锚点（颜色随字色，自动适配槽位） */
+.tag-macaron--dot::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  background-color: currentcolor;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+/* 只做底色的「轻标签」：用于分类、类型这类非状态信息，去掉圆点更安静 */
+.tag-macaron--flat {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
    Element Plus 细节覆盖：统一的轻量观感
    ========================================================================== */
 
@@ -381,23 +528,77 @@ html::-webkit-scrollbar-thumb:hover {
   font-weight: 500;
 }
 
+/* 表格操作列几乎都是 <el-button link size="small">：
+   small 档会把字压到 12px，与 14px 表格正文脱节。
+   .el-button.is-link（0,2,0）稳赢 .el-button--small（0,1,0），模板不用逐处改。
+   操作文字保持 500 字重，不加粗——一排加粗蓝字会变成视觉噪音。 */
+.el-button.is-link,
+.el-button.is-link.is-small {
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+/* 图标按钮 / 带图标的按钮：图标跟着字号一起长，避免「小图标拖大文字」 */
+.el-button .el-icon {
+  font-size: 1.05em;
+}
+
+/* 表单控件文字固定 14px：与正文同档，避免「填写区比阅读区还大」的突兀感；
+   与 34px 控件高度成比例。textarea 同样处理，长文本编辑时字号不跳变。 */
+.el-input__inner,
+.el-textarea__inner,
+.el-select__selected-item,
+.el-select__placeholder {
+  font-size: var(--font-size-base);
+}
+
 .el-card,
 .el-dialog {
   border-radius: var(--radius);
 }
 
-.el-tag {
-  border-radius: var(--radius-sm);
+.el-table {
+  --el-table-font-size: var(--font-size-base);
+  --el-table-header-font-size: var(--font-size-base);
+  /* 关掉 Element 自带的 hover 底色。
+     Element 会在行上挂 .hover-row 类（用于固定列同步），而这个类靠 mouseleave 清除：
+     保存/刷新后 load() 重建或复用 tr 时，mouseleave 常常赶不上，类名就留在 DOM 上，
+     鼠标移开整行仍是 hover 色 —— 就是「背景残留」的成因。
+     变量置空后，类名残留也不再有视觉后果；真 hover 由 :hover 伪类接管（见下方三态规则）。 */
+  --el-table-row-hover-bg-color: transparent;
 }
 
 .el-table th.el-table__cell {
-  font-weight: 600;
-  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--table-head-text);
   background-color: #fafbfc;
+}
+
+.el-table td.el-table__cell {
+  font-size: var(--font-size-base);
+  color: var(--table-cell-text);
 }
 
 .el-table .cell {
   line-height: 1.6;
+}
+
+/* 行底色三态：默认白 → hover 浅灰。
+   显式写默认态是为了盖住可能残留的 .hover-row；
+   :hover 放最后，同权重靠顺序生效，!important 用来压 Element 的
+   .el-table--enable-row-hover 组合选择器（它比这里多一个类）。 */
+.admin .el-table__body tr > td.el-table__cell {
+  background-color: #fff;
+}
+
+.admin .el-table__body tr.hover-row > td.el-table__cell {
+  background-color: #fff;
+}
+
+.admin .el-table__body tr:hover > td.el-table__cell {
+  background-color: #f5f7fa !important;
 }
 
 /* ==========================================================================
@@ -408,6 +609,6 @@ html::-webkit-scrollbar-thumb:hover {
   min-width: 1024px;
   background-color: var(--app-bg);
   color: var(--text-main);
-  font-size: 14px;
+  font-size: var(--font-size-base);
   line-height: 1.6;
 }

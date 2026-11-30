@@ -12,6 +12,7 @@ import { Refresh } from '@element-plus/icons-vue'
 import { getAdmins } from '@/api/admin/admins'
 import { getAuditLogs } from '@/api/admin/auditLogs'
 import { usePagedList } from '@/composables/usePagedList'
+import { targetTagClass } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 /** 动作枚举（接口文档附录 C） */
@@ -94,6 +95,8 @@ function parseTarget(raw) {
     const data = typeof raw === 'string' ? JSON.parse(raw) : raw
     if (!data || typeof data !== 'object') return null
     return {
+      // key 保留原始英文，用来查马卡龙槽位；type 只负责展示
+      key: data.type || '',
       type: TARGET_TYPES[data.type] || data.type || '对象',
       id: data.id,
       name: data.name || '',
@@ -119,7 +122,6 @@ onMounted(() => {
     <header class="ap__head">
       <div>
         <h1 class="ap__title">审计日志</h1>
-        <p class="ap__desc">所有管理端写操作均留痕，可按动作与操作人追溯</p>
       </div>
       <el-button :icon="Refresh" @click="load">刷新</el-button>
     </header>
@@ -173,7 +175,7 @@ onMounted(() => {
           <template #default="{ row }">
             <div class="admincell">
               <span class="admincell__name">{{ row.adminName || `管理员 #${row.adminId}` }}</span>
-              <span class="ap-cell__sub">#{{ row.adminId }}</span>
+              <!-- <span class="ap-cell__sub">#{{ row.adminId }}</span> -->
             </div>
           </template>
         </el-table-column>
@@ -190,8 +192,10 @@ onMounted(() => {
         <el-table-column label="操作对象" min-width="240">
           <template #default="{ row }">
             <span v-if="row.targetInfo" class="ap-target" :title="row.target || ''">
-              <em>{{ row.targetInfo.type }}</em>
-              {{ row.targetInfo.name || `#${row.targetInfo.id ?? ''}` }}
+              <el-tag size="small" :class="targetTagClass(row.targetInfo.key)">
+                {{ row.targetInfo.type }}
+              </el-tag>
+              <span class="ap-target__name">{{ row.targetInfo.name || `#${row.targetInfo.id ?? ''}` }}</span>
             </span>
             <span v-else class="ap-muted">{{ row.target || '—' }}</span>
           </template>
@@ -233,7 +237,7 @@ onMounted(() => {
 }
 
 .admincell__name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-main);
 }
@@ -245,13 +249,13 @@ onMounted(() => {
 }
 
 .actioncell__name {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-main);
 }
 
 .actioncell__code {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: #9ca3af;
 }
 </style>

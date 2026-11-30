@@ -16,6 +16,7 @@ import { ChatLineSquare, CircleCheck, Clock } from '@element-plus/icons-vue'
 import { createFeedback, getMyFeedbacks } from '@/api/community'
 import { useUserStore } from '@/stores/user'
 import { feedbackType, feedbackTypeLabel, optionsOf } from '@/utils/constants'
+import { handleTagClass } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 const route = useRoute()
@@ -193,12 +194,7 @@ onMounted(boot)
           <article v-for="item in records" :key="item.id" class="card rec">
             <header class="rec__head">
               <span class="rec__type">{{ feedbackTypeLabel(item.type) }}</span>
-              <el-tag
-                :type="item.handleStatus === 1 ? 'success' : 'warning'"
-                size="small"
-                effect="light"
-                round
-              >
+              <el-tag size="small" :class="handleTagClass(item.handleStatus)">
                 {{ item.handleStatus === 1 ? '已处理' : '待处理' }}
               </el-tag>
             </header>
@@ -232,14 +228,14 @@ onMounted(boot)
 
 .fb__eyebrow {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--color-primary);
 }
 
 .fb__title {
   margin-top: 8px;
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-main);
@@ -248,7 +244,7 @@ onMounted(boot)
 .fb__desc {
   max-width: 560px;
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text-muted);
 }
@@ -284,7 +280,7 @@ onMounted(boot)
 }
 
 .form-card__head h2 {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -294,7 +290,7 @@ onMounted(boot)
   gap: 4px;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -307,13 +303,13 @@ onMounted(boot)
   gap: 6px;
   align-items: baseline;
   margin-bottom: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-secondary, #4b5563);
 }
 
 .field__label em {
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
   color: #9ca3af;
@@ -329,7 +325,7 @@ onMounted(boot)
 
 .seg :deep(.el-radio-button__inner) {
   width: 100%;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .form-card__foot {
@@ -341,7 +337,7 @@ onMounted(boot)
 }
 
 .form-card__hint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -359,7 +355,7 @@ onMounted(boot)
 
 .signin h3 {
   margin-top: 10px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -367,7 +363,7 @@ onMounted(boot)
 .signin p {
   max-width: 320px;
   margin: 8px auto 16px;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text-muted);
 }
@@ -381,7 +377,7 @@ onMounted(boot)
 }
 
 .rec-head__label {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -390,7 +386,7 @@ onMounted(boot)
   min-width: 20px;
   padding: 0 5px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-style: normal;
   line-height: 18px;
   color: var(--color-primary);
@@ -428,13 +424,13 @@ onMounted(boot)
 
 .rec__type {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   color: var(--text-muted);
 }
 
 .rec__content {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--text-main);
   word-break: break-word;
@@ -447,7 +443,7 @@ onMounted(boot)
   align-items: flex-start;
   padding: 9px 10px;
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: #0958d9;
   background-color: #f3f8ff;
@@ -463,13 +459,13 @@ onMounted(boot)
 .rec__meta {
   margin-top: 10px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
 .rec-empty {
   padding: 26px 18px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
   text-align: center;
 }
@@ -478,7 +474,7 @@ onMounted(boot)
 .rec-empty__tip {
   display: inline-block;
   margin-top: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -489,7 +485,7 @@ onMounted(boot)
   }
 
   .fb__title {
-    font-size: 22px;
+    font-size: 24px;
   }
 }
 
@@ -499,7 +495,7 @@ onMounted(boot)
   }
 
   .fb__desc {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .form-card {

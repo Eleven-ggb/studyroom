@@ -29,7 +29,7 @@ export function createReservation(payload, options = {}) {
 /**
  * C16 我的预约（分页，userId 强制取 token）
  * @param {Object} [params]
- * @param {number} [params.reserveStatus] 0/1/2/3
+ * @param {number} [params.reserveStatus] 0/1/2/3/4（4=已签到）
  * @param {number} [params.page]
  * @param {number} [params.pageSize]
  * @param {string} [params.sort]
@@ -37,7 +37,8 @@ export function createReservation(payload, options = {}) {
  * @returns {Promise<{ total:number, rows:Array<{
  *   id:number, userId:number, roomId:number, roomName:string, seatId:number, seatNo:string,
  *   reserveDate:string, timeSlot:number, slotName:string, reserveStatus:number,
- *   reserveStatusName:string, settleTime:string|null, createTime:string, timeSlotText:string
+ *   reserveStatusName:string, checkinTime:string|null, settleTime:string|null,
+ *   createTime:string, timeSlotText:string
  * }> }>}
  */
 export function getMyReservations(params) {
@@ -51,4 +52,19 @@ export function getMyReservations(params) {
  */
 export function cancelReservation(id) {
   return request.put(`/reservations/${id}/cancel`)
+}
+
+/**
+ * C32 到馆签到（仅本人、仅待使用、窗口 `[startTime, startTime+30min]`）
+ *
+ * 成功返回**更新后的 ReservationVO**（`reserveStatus=4`、`checkinTime` 非空），
+ * 可直接替换列表中该行；失败 `data` 为 null，按 code 提示即可。
+ *
+ * @param {number} id 预约 id
+ * @param {object} [config] 透传给 axios 的配置；`{ silent: true }` 时由页面自定义 2008/2009 文案
+ * @returns {Promise<object>} ReservationVO
+ *   业务失败：2007 不存在或非本人 · 2010 状态不可签到 · 2008 未到 · 2009 已过签到时间
+ */
+export function checkInReservation(id, config) {
+  return request.post(`/reservations/${id}/check-in`, null, config)
 }

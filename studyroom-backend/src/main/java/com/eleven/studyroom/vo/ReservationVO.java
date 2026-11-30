@@ -56,11 +56,23 @@ public class ReservationVO {
     /** 时段名〔派生〕 */
     private String slotName;
 
-    /** 0 待使用 / 1 已完成 / 2 已取消 / 3 已释放 */
+    /** 0 待使用 / 1 已完成 / 2 已取消 / 3 已释放 / 4 已签到 */
     private Integer reserveStatus;
 
     /** 状态中文名〔派生〕 */
     private String reserveStatusName;
+
+    /**
+     * 签到时刻（接口文档字段名固定为 {@code checkinTime}，对应列 {@code check_in_time}）。
+     *
+     * <p><b>字段名为什么不是 checkInTime：</b>契约自 V1.0 起就写的是 {@code checkinTime}，
+     * 前端按此取值；改大小写等于破坏已发布字段。DB 列名 {@code check_in_time} 由
+     * {@code map-underscore-to-camel-case} 映射成 {@code checkinTime}，二者刚好对上。</p>
+     *
+     * <p>可空：null 表示从未签到（待使用 / 已取消 / 已释放，以及 V1.1 上线前的历史已完成记录）。
+     * 前端<b>不得</b>用本字段判断「是否已完成」，必须看 {@code reserveStatus}。</p>
+     */
+    private LocalDateTime checkinTime;
 
     /** 结单时刻（仅 reserveStatus=1 有值） */
     private LocalDateTime settleTime;

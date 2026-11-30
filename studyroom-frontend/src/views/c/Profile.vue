@@ -4,6 +4,7 @@
  *
  * C16 GET /reservations/my     我的预约（分页）
  * C17 PUT /reservations/{id}/cancel
+ * C32 POST /reservations/{id}/check-in  到馆签到
  * C22 GET /posts               我的帖子（后端无「按 token 取我的」接口，取一页后按 authorId 过滤）
  * C28 GET /comments/my         我的评论
  * C30 GET /feedbacks/my        我的反馈
@@ -16,12 +17,13 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { ChatDotRound, Collection, Document, EditPen, Lock, Tickets, User } from '@element-plus/icons-vue'
 
 import { createFeedback, getMyComments, getMyFeedbacks, getPosts } from '@/api/community'
-import { cancelReservation, getMyReservations } from '@/api/reservation'
+import { cancelReservation, checkInReservation, getMyReservations } from '@/api/reservation'
 import FileUpload from '@/components/FileUpload.vue'
 import { useSystemStore } from '@/stores/system'
 import { useUserStore } from '@/stores/user'
-import { feedbackType, feedbackTypeLabel, optionsOf, reserveStatusLabel } from '@/utils/constants'
-import { cancelAvailability } from '@/utils/reservation'
+import { feedbackType, feedbackTypeLabel, optionsOf, reserveStatus, reserveStatusLabel } from '@/utils/constants'
+import { checkInAvailability, slotTimeline } from '@/utils/reservation'
+import { handleTagClass, reserveTagClass, tagClass } from '@/utils/tag'
 import { dateTimeFormat, now as serverNow } from '@/utils/time'
 
 const route = useRoute()
@@ -48,7 +50,11 @@ const reservationPage = ref(1)
 const reservationPageSize = ref(10)
 const reservationLoading = ref(false)
 const cancelingId = ref(null)
+const checkingInId = ref(null)
 const reservationLoaded = ref(false)
+/** 状态筛选：'' 表示全部；4=已签到 */
+const reservationStatusFilter = ref('')
+const reservationStatusOptions = optionsOf(reserveStatus)
 
 /* ---------------- 我的帖子 / 评论 / 反馈 ---------------- */
 const myPosts = ref([])
@@ -73,40 +79,73 @@ const displayName = computed(() => userStore.displayName)
 const initial = computed(() => (displayName.value || '学').slice(0, 1))
 const statusText = computed(() => (info.value.accountStatus === 0 ? '已封禁' : '正常'))
 
-/** 状态 -> el-tag 类型：0 待使用 / 1 已完成 / 2 已取消 / 3 已释放 */
-const statusTagType = { 0: 'warning', 1: 'success', 2: 'info', 3: 'info' }
+/**
+ * 状态标签颜色集中在 @/utils/tag 里（reserveTagClass）：
+ * 0 待使用=暖橙 / 4 已签到=清新绿 / 1 已完成=品牌蓝 / 2 已取消与 3 已释放=柔和红。
+ *
+ * 与 B 端预约管理完全同源，C 端看到的颜色和后台一致，沟通时不产生歧义。
+ */
 
 /**
- * 取消按钮的判定（C17 同口径）
- *
- * 每一行独立计算：时段开始时刻来自 C09 字典（1=08:00 / 2=13:00 / 3=18:00 由字典决定，
- * 不写死），当前时间取服务端时钟（systemStore.serverTime 快照 + 本地流逝量）。
- *
- * 为什么要有 clockTick：页面停着不动时，13:00 一到「下午」的按钮应当自己消失。
- * 每 30 秒推进一次，让它重新渲染；同时 systemStore.timeSlots 是响应式的，
- * 字典晚到也会自动重算。
+ * 时钟脉冲：页面停着不动时，13:00（签到开放）与 13:30（签到截止）也要自动切换按钮。
+ * 每 30 秒推进一次触发重渲染；systemStore.timeSlots 是响应式的，字典晚到也会重算。
  */
 const clockTick = ref(0)
 let clockTimer = null
 
-function cancelInfo(row) {
-  clockTick.value // 建立对时钟的依赖，否则时间流逝不会触发重渲染
-  return cancelAvailability(row, {
-    timeSlots: systemStore.timeSlots,
-    now: serverNow(),
-  })
+/**
+ * 操作列的唯一判定入口：把「状态 + 当前时间」收敛成一个动作
+ *
+ * 只认 0（待使用）与 4（已签到）两种需要渲染的形态，其余一律横杠：
+ *   0 + now < startTime              只能取消（还没开始，取消是合法的）
+ *   0 + 窗口内                       只能签到（已在窗口内，取消会被后端拒；隐藏避免误点）
+ *   0 + now > startTime+30min        两者都不行 -> 灰字「已超时未签到」
+ *   4                                签到完成 -> 横杠
+ *
+ * 判定顺序与后端一致：**先状态、后时间**（否则已取消的预约在 12:00 会误判成「未到签到时间」）。
+ *
+ * @param {object} row 预约行
+ * @param {import('dayjs').Dayjs} nowValue 服务端当前时间
+ * @returns {{ key:'checkin'|'cancel'|'timeout'|'none', label:string, hint:string }}
+ */
+function buildAction(row, nowValue) {
+  if (Number(row?.reserveStatus) !== 0) return { key: 'none', label: '—', hint: '' }
+
+  const info = checkInAvailability(row, { timeSlots: systemStore.timeSlots, now: nowValue })
+  if (info.state === 'open') {
+    return { key: 'checkin', label: '去签到', hint: `签到截止 ${info.deadlineText}，超时座位将被释放` }
+  }
+  if (info.state === 'not-started') {
+    return { key: 'cancel', label: '取消预约', hint: '' }
+  }
+  if (info.state === 'expired') {
+    return {
+      key: 'timeout',
+      label: '已超时未签到',
+      hint: `签到窗口已于 ${info.deadlineText} 关闭，时段结束后座位自动释放`,
+    }
+  }
+  if (info.state === 'dictionary-missing') {
+    return { key: 'timeout', label: '时段字典未加载', hint: '时段字典加载失败，无法判断签到时间，请刷新页面' }
+  }
+  return { key: 'timeout', label: '时间待确认', hint: '预约日期或时段异常，无法判断签到时间' }
 }
 
-function canCancel(row) {
-  return cancelInfo(row).cancelable
-}
+/**
+ * 每行算一次动作，模板里多次读取也只做一次时间运算。
+ * clockTick 建立依赖：时间推进时整张表自动重算。
+ */
+const rowActions = computed(() => {
+  clockTick.value
+  const nowValue = serverNow()
+  const map = {}
+  for (const row of reservations.value) map[row.id] = buildAction(row, nowValue)
+  return map
+})
 
-/** 横杠 / 提示文案：区分「状态不可取消」与「已过时段开始时间」 */
-function cancelHint(row) {
-  const info = cancelInfo(row)
-  if (info.reason === 'expired') return `已过 ${info.startTime} 的取消截止时间`
-  if (info.reason === 'dictionary-missing') return '时段字典未加载，无法判断'
-  return ''
+/** @param {object} row @returns {{ key:string, label:string, hint:string }} */
+function actionOf(row) {
+  return rowActions.value[row?.id] || { key: 'none', label: '—', hint: '' }
 }
 
 /** 帖子分类名（C11） */
@@ -120,12 +159,16 @@ function categoryName(categoryId) {
 async function loadReservations() {
   reservationLoading.value = true
   try {
-    const data = await getMyReservations({
+    const params = {
       page: reservationPage.value,
       pageSize: reservationPageSize.value,
       sort: 'createTime',
       order: 'desc',
-    })
+    }
+    if (reservationStatusFilter.value !== '' && reservationStatusFilter.value !== null) {
+      params.reserveStatus = reservationStatusFilter.value
+    }
+    const data = await getMyReservations(params)
     reservations.value = data?.rows || []
     reservationTotal.value = data?.total || 0
     reservationLoaded.value = true
@@ -198,6 +241,14 @@ function changeReservationPage(next) {
   loadReservations()
 }
 
+/** 切换状态筛选：回到第 1 页再请求，否则可能停在一个空页 */
+function changeReservationStatus(value) {
+  // clearable 清空时 el-select 可能给 undefined，统一归一成空串，避免「筛选中」与「全部」两套判断
+  reservationStatusFilter.value = value === '' || value === null || value === undefined ? '' : value
+  reservationPage.value = 1
+  loadReservations()
+}
+
 watch(
   () => route.query.tab,
   (tab) => {
@@ -224,7 +275,7 @@ onMounted(async () => {
   if (!feedbackForm.contact) feedbackForm.contact = info.value.phone || ''
   ensureTabData(activeTab.value)
 
-  // 时段开始时刻一到，取消按钮要自动隐去
+  // 时段开始时刻一到，签到按钮与取消按钮都要自动切换
   clockTimer = window.setInterval(() => {
     clockTick.value += 1
   }, 30_000)
@@ -243,7 +294,13 @@ async function handleCancel(row) {
     await ElMessageBox.confirm(
       `确定取消「${row.roomName} ${row.seatNo}」在 ${row.reserveDate} ${row.slotName} 的预约？`,
       '取消预约',
-      { type: 'warning', confirmButtonText: '取消预约', cancelButtonText: '再想想' },
+      {
+        type: 'warning',
+        confirmButtonText: '取消预约',
+        cancelButtonText: '再想想',
+        // 取消预约会立即释放座位、不可撤销，按危险操作配色（红图标 + 红按钮）
+        confirmButtonClass: 'el-button--danger',
+      },
     )
   } catch {
     return
@@ -263,6 +320,56 @@ async function handleCancel(row) {
     console.warn('[profile] 取消失败', error?.code, error?.message)
   } finally {
     cancelingId.value = null
+  }
+}
+
+/**
+ * C32 到馆签到
+ *
+ * 二次确认是必需的：签到后 `reserveStatus` 变 4，记录会继续占用座位到时段结束，
+ * 用户既不能取消、也不能换座，是一次不可撤销的操作。
+ *
+ * 请求用 silent：2008/2009/2010 需要区分文案，交给下面按 code 分支，避免拦截器
+ * 先弹一条裸文案、页面再弹一条，出现两条 toast。
+ */
+async function handleCheckIn(row) {
+  const { endText } = slotTimeline(row, systemStore.timeSlots)
+
+  try {
+    await ElMessageBox.confirm(
+      `确认已到达「${row.roomName} ${row.seatNo}」并签到吗？签到后座位将为您锁定至 ${endText || '时段结束'}，期间不可取消。`,
+      '到馆签到',
+      { type: 'info', confirmButtonText: '确认签到', cancelButtonText: '再想想' },
+    )
+  } catch {
+    return
+  }
+
+  checkingInId.value = row.id
+  try {
+    const updated = await checkInReservation(row.id, { silent: true })
+    ElMessage.success('签到成功')
+    // 接口直接返回更新后的 VO，就地替换该行即可，不必再打一次列表
+    const index = reservations.value.findIndex((item) => item.id === row.id)
+    if (index !== -1 && updated) reservations.value.splice(index, 1, { ...row, ...updated })
+    else await loadReservations()
+  } catch (error) {
+    // 业务码在 BizError.code（HTTP 200 业务失败）或 AxiosError.bizCode（HTTP 4xx/5xx）上
+    const code = error?.code ?? error?.bizCode
+    if (code === 2008) {
+      ElMessage.warning('未到签到时间，请到时段开始后再签到')
+    } else if (code === 2009) {
+      ElMessage.warning('已过签到时间，座位将被释放')
+    } else if (code === 2010) {
+      ElMessage.warning('该预约当前状态不可签到')
+      await loadReservations() // 状态可能已被定时任务结单/释放，刷新回真实状态
+    } else if (code === 2007) {
+      ElMessage.error('预约不存在或无权操作')
+    } else {
+      ElMessage.error(error?.message || '签到失败，请稍后重试')
+    }
+  } finally {
+    checkingInId.value = null
   }
 }
 
@@ -475,7 +582,7 @@ async function handleLogout() {
               <div>
                 <dt>账号状态</dt>
                 <dd>
-                  <el-tag :type="info.accountStatus === 0 ? 'danger' : 'success'" size="small" effect="light">
+                  <el-tag size="small" :class="tagClass(info.accountStatus === 0 ? 'danger' : 'success')">
                     {{ statusText }}
                   </el-tag>
                 </dd>
@@ -488,40 +595,81 @@ async function handleLogout() {
         <template v-else-if="activeTab === 'reservation'">
           <header class="content__head">
             <h1>我的预约</h1>
-            <p>仅「待使用」且未到时段开始时间的预约可以取消。</p>
+            <p>
+              时段开始前可取消；时段开始后 30 分钟内可到馆签到，签到后座位锁定至时段结束，不可再取消。
+            </p>
           </header>
 
           <div class="cardbox cardbox--flush">
+            <!-- 筛选 -->
+            <div class="rtoolbar">
+              <span class="rtoolbar__label">状态</span>
+              <el-select
+                v-model="reservationStatusFilter"
+                class="rtoolbar__select"
+                placeholder="全部状态"
+                size="small"
+                clearable
+                @change="changeReservationStatus"
+              >
+                <el-option
+                  v-for="item in reservationStatusOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+              <span class="rtoolbar__count">共 {{ reservationTotal }} 条</span>
+            </div>
+
             <!-- PC：表格 -->
             <el-table v-loading="reservationLoading" :data="reservations" class="rtable" :border="false">
-              <el-table-column prop="roomName" label="自习室" min-width="170" show-overflow-tooltip />
-              <el-table-column label="座位号" width="92">
+              <el-table-column prop="roomName" label="自习室" min-width="160" show-overflow-tooltip />
+              <el-table-column label="座位号" width="86">
                 <template #default="{ row }">
                   <span class="seatno">{{ row.seatNo }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="日期" width="118">
+              <el-table-column label="日期" width="112">
                 <template #default="{ row }">{{ row.reserveDate }}</template>
               </el-table-column>
-              <el-table-column label="时段" width="86">
+              <el-table-column label="时段" width="80">
                 <template #default="{ row }">{{ row.slotName }}</template>
               </el-table-column>
-              <el-table-column label="状态" width="96">
+              <el-table-column label="状态" width="92">
                 <template #default="{ row }">
-                  <el-tag :type="statusTagType[row.reserveStatus]" size="small" effect="light">
+                  <el-tag size="small" :class="reserveTagClass(row.reserveStatus)">
                     {{ row.reserveStatusName || reserveStatusLabel(row.reserveStatus) }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="创建时间" width="150">
+              <el-table-column label="签到时间" width="118">
+                <template #default="{ row }">
+                  <span :class="row.checkinTime ? 'checkin-at' : 'muted'">
+                    {{ row.checkinTime ? dateTimeFormat(row.checkinTime, 'MM-DD HH:mm') : '—' }}
+                  </span>
+                </template>
+              </el-table-column>
+              <el-table-column label="创建时间" width="140">
                 <template #default="{ row }">
                   <span class="muted">{{ dateTimeFormat(row.createTime) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="118" align="center">
+              <el-table-column label="操作" width="120" align="center">
                 <template #default="{ row }">
                   <el-button
-                    v-if="canCancel(row)"
+                    v-if="actionOf(row).key === 'checkin'"
+                    type="primary"
+                    link
+                    size="small"
+                    :loading="checkingInId === row.id"
+                    :disabled="cancelingId === row.id"
+                    @click="handleCheckIn(row)"
+                  >
+                    去签到
+                  </el-button>
+                  <el-button
+                    v-else-if="actionOf(row).key === 'cancel'"
                     type="danger"
                     link
                     size="small"
@@ -530,8 +678,8 @@ async function handleLogout() {
                   >
                     取消预约
                   </el-button>
-                  <el-tooltip v-else-if="cancelHint(row)" :content="cancelHint(row)" placement="top">
-                    <span class="muted cancel-hint">已过取消时间</span>
+                  <el-tooltip v-else-if="actionOf(row).hint" :content="actionOf(row).hint" placement="top">
+                    <span class="muted cancel-hint">{{ actionOf(row).label }}</span>
                   </el-tooltip>
                   <span v-else class="muted">—</span>
                 </template>
@@ -543,7 +691,7 @@ async function handleLogout() {
               <li v-for="row in reservations" :key="row.id" class="rcard">
                 <div class="rcard__head">
                   <strong>{{ row.roomName }}</strong>
-                  <el-tag :type="statusTagType[row.reserveStatus]" size="small" effect="light">
+                  <el-tag size="small" :class="reserveTagClass(row.reserveStatus)">
                     {{ row.reserveStatusName || reserveStatusLabel(row.reserveStatus) }}
                   </el-tag>
                 </div>
@@ -552,9 +700,21 @@ async function handleLogout() {
                   <span>{{ row.reserveDate }} · {{ row.slotName }}</span>
                 </div>
                 <div class="rcard__foot">
-                  <span class="muted">创建于 {{ dateTimeFormat(row.createTime, 'MM-DD HH:mm') }}</span>
+                  <span class="muted">
+                    {{ row.checkinTime ? `签到于 ${dateTimeFormat(row.checkinTime, 'HH:mm')}` : `创建于 ${dateTimeFormat(row.createTime, 'MM-DD HH:mm')}` }}
+                  </span>
                   <el-button
-                    v-if="canCancel(row)"
+                    v-if="actionOf(row).key === 'checkin'"
+                    type="primary"
+                    link
+                    size="small"
+                    :loading="checkingInId === row.id"
+                    @click="handleCheckIn(row)"
+                  >
+                    去签到
+                  </el-button>
+                  <el-button
+                    v-else-if="actionOf(row).key === 'cancel'"
                     type="danger"
                     link
                     size="small"
@@ -563,17 +723,22 @@ async function handleLogout() {
                   >
                     取消预约
                   </el-button>
-                  <span v-else-if="cancelHint(row)" class="muted cancel-hint">已过取消时间</span>
+                  <el-tooltip v-else-if="actionOf(row).hint" :content="actionOf(row).hint" placement="top">
+                    <span class="muted cancel-hint">{{ actionOf(row).label }}</span>
+                  </el-tooltip>
                 </div>
               </li>
             </ul>
 
             <el-empty
               v-if="!reservationLoading && !reservations.length"
-              description="还没有预约记录"
+              :description="reservationStatusFilter === '' ? '还没有预约记录' : '该状态下没有预约记录'"
               :image-size="80"
             >
-              <el-button type="primary" @click="router.push('/rooms')">去选座</el-button>
+              <el-button v-if="reservationStatusFilter === ''" type="primary" @click="router.push('/rooms')">
+                去选座
+              </el-button>
+              <el-button v-else @click="reservationStatusFilter = ''; changeReservationStatus()">查看全部</el-button>
             </el-empty>
 
             <div v-if="reservationTotal > reservationPageSize" class="pager">
@@ -677,7 +842,7 @@ async function handleLogout() {
                   <p>{{ feedbackTypeLabel(item.type) }} · {{ dateTimeFormat(item.createTime) }}</p>
                   <p v-if="item.reply" class="reply">官方回复：{{ item.reply }}</p>
                 </div>
-                <el-tag :type="item.handleStatus === 1 ? 'success' : 'warning'" size="small" effect="light">
+                <el-tag size="small" :class="handleTagClass(item.handleStatus)">
                   {{ item.handleStatus === 1 ? '已处理' : '未处理' }}
                 </el-tag>
               </li>
@@ -844,7 +1009,7 @@ async function handleLogout() {
   width: 40px;
   height: 40px;
   overflow: hidden;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   color: #fff;
   background-color: var(--color-primary);
@@ -875,7 +1040,7 @@ async function handleLogout() {
 
 .side__ident span {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -883,7 +1048,7 @@ async function handleLogout() {
   flex-shrink: 0;
   margin-left: auto;
   padding: 1px 6px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--color-success);
   background-color: #ecfdf5;
   border-radius: var(--radius-sm);
@@ -906,7 +1071,7 @@ async function handleLogout() {
   gap: 9px;
   height: 40px;
   padding: 0 10px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-secondary);
   text-align: left;
   background: none;
@@ -917,14 +1082,14 @@ async function handleLogout() {
 }
 
 .side__item .el-icon {
-  font-size: 15px;
+  font-size: 14px;
   color: #9ca3af;
 }
 
 .side__item em {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-style: normal;
   color: #b6bec9;
 }
@@ -947,7 +1112,7 @@ async function handleLogout() {
 .side__logout {
   width: 100%;
   height: 44px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
   background: none;
   border: none;
@@ -975,7 +1140,7 @@ async function handleLogout() {
 
 .content__head p {
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -999,7 +1164,7 @@ async function handleLogout() {
   max-width: 460px;
   margin-top: 6px;
   padding-top: 14px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.7;
   color: #9ca3af;
   border-top: 1px solid #f1f3f6;
@@ -1007,7 +1172,7 @@ async function handleLogout() {
 
 .profile-dialog__tip {
   margin: 2px 0 0 72px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-muted);
 }
@@ -1039,13 +1204,13 @@ async function handleLogout() {
 }
 
 .infolist dt {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .infolist dd {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-main);
 }
 
@@ -1054,20 +1219,53 @@ async function handleLogout() {
   width: 100%;
 }
 
-.seatno {
+/* 状态筛选条 */
+.rtoolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.rtoolbar__label {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.rtoolbar__select {
+  width: 132px;
+}
+
+.rtoolbar__count {
+  margin-left: auto;
   font-family: var(--font-mono);
   font-size: 12px;
+  color: #9ca3af;
+}
+
+/* 签到时刻：比创建时间重要，用主色；未签到仍用灰 */
+.checkin-at {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-success);
+}
+
+.seatno {
+  font-family: var(--font-mono);
+  font-size: 14px;
   color: var(--color-primary);
 }
 
 .muted {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 /* 「已过取消时间」：比横杠多一层信息，颜色压到最浅，不抢待使用标签 */
 .cancel-hint {
-  font-size: 12px;
+  font-size: 13px;
   color: #b0b8c4;
   cursor: help;
 }
@@ -1102,7 +1300,7 @@ async function handleLogout() {
 .feed__main strong {
   display: block;
   overflow: hidden;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-main);
   white-space: nowrap;
@@ -1111,14 +1309,14 @@ async function handleLogout() {
 
 .feed__main p {
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .feed__main .reply {
   margin-top: 6px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-primary-deep);
   background-color: var(--color-primary-soft);
   border-radius: var(--radius-sm);
@@ -1158,7 +1356,7 @@ async function handleLogout() {
 }
 
 .fbox__head span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -1167,7 +1365,7 @@ async function handleLogout() {
 }
 
 .fbox :deep(.el-textarea__inner) {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -1187,13 +1385,13 @@ async function handleLogout() {
   gap: 6px;
   align-items: baseline;
   padding: 2px 2px 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .flabel em {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   color: #9ca3af;
 }
@@ -1237,7 +1435,7 @@ async function handleLogout() {
     gap: 0;
     height: 34px;
     padding: 0 7px;
-    font-size: 12px;
+    font-size: 14px;
     white-space: nowrap;
     background-color: #f5f7fa;
   }
@@ -1256,11 +1454,11 @@ async function handleLogout() {
   }
 
   .content__head h1 {
-    font-size: 17px;
+    font-size: 18px;
   }
 
   .content__head p {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .content__head--row {
@@ -1301,7 +1499,7 @@ async function handleLogout() {
 
   .rcard__head strong {
     overflow: hidden;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-main);
     white-space: nowrap;
@@ -1313,7 +1511,7 @@ async function handleLogout() {
     align-items: center;
     gap: 12px;
     margin-top: 6px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
   }
 
@@ -1343,7 +1541,7 @@ async function handleLogout() {
   }
 
   .feed__main strong {
-    font-size: 13px;
+    font-size: 14px;
     white-space: normal;
   }
 

@@ -22,6 +22,14 @@ public enum AuditAction {
     CHANGE_PASSWORD("changePassword", "修改密码"),
     /** 强制取消预约（B27） */
     FORCE_CANCEL_RESERVATION("forceCancelReservation", "强制取消预约"),
+    /**
+     * 强制代核销（B52）：管理员代替无法自助签到的用户完成核销。
+     *
+     * <p>与 {@link #FORCE_CANCEL_RESERVATION} 同属管理端强制动作，必须可追溯操作人。
+     * <b>C32 用户自助签到不写审计</b>——审计只覆盖 B 端敏感操作，
+     * 两者写入的是同一个 {@code check_in_time} 字段，来源差异只体现在本枚举。</p>
+     */
+    FORCE_CHECK_IN("forceCheckIn", "强制代核销"),
     /** 封禁用户 */
     BAN_USER("banUser", "封禁用户"),
     /** 解封用户 */

@@ -7,7 +7,9 @@
 .ap {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  /* 页头 → 筛选 → 表格之间统一 18px 呼吸：比 16 多 2px，
+     字号收紧后这点「空」正好把密集的表格托起来。 */
+  gap: 18px;
 }
 
 /* ---------------- 页头 ---------------- */
@@ -19,15 +21,15 @@
 }
 
 .ap__title {
-  font-size: 18px;
+  font-size: var(--font-size-xl);
   font-weight: 700;
   line-height: 1.3;
   color: var(--text-main);
 }
 
 .ap__desc {
-  margin-top: 3px;
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
@@ -42,24 +44,24 @@
 .ap-filter {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
-  padding: 14px 16px;
+  padding: 16px 24px;
   background-color: var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
 }
 
 .ap-filter__input {
-  width: 240px;
+  width: 250px;
 }
 
 .ap-filter__select {
-  width: 150px;
+  width: 160px;
 }
 
 .ap-filter__date {
-  width: 150px;
+  width: 168px;
 }
 
 .ap-filter__spacer {
@@ -79,14 +81,45 @@
 }
 
 .ap-table th.el-table__cell {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
+  height: 42px;
+  padding: 7px 0;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--table-head-text);
   background-color: #fafbfc;
 }
 
+/* 行高固定：单元格内容一行还是两行，行与行都保持同一基线，
+   长表格扫读时视线不会被高低不齐的行带着跳。
+   56px = 14px 正文行(22.4) + 副行(15~17) + 1px 间距 + 上下 7px 内边距，
+   留 ~2px 余量刚好不裁切；副行靠 1.25 行高与 1px 间距压出来，不缩字号。 */
 .ap-table td.el-table__cell {
+  height: 56px;
+  padding: 7px 0;
+  color: var(--table-cell-text);
   border-bottom: 1px solid #f1f3f6;
+}
+
+/* hover 三态统一在 styles/index.css 的 .admin .el-table__body 规则里，
+   这里不再单独上色——两处各写一种灰，调的时候必漏一处。 */
+
+/* 操作列：文字按钮与正文同档 14px、500 字重。
+   一排加粗蓝字会把整张表拉成「按钮墙」，克制一点反而更像后台。 */
+.ap-table .el-button.is-link {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Element 默认给 .el-icon + span 留 6px，再叠我们的 margin-right 会松到 9px，
+   这里把间距收敛到 4px：图标贴着文字，像一枚可点的动作而不是两个独立元素 */
+.ap-table .el-button.is-link .el-icon {
+  margin-right: 0;
+  font-size: 1em;
+}
+
+.ap-table .el-button.is-link .el-icon + span {
+  margin-left: 4px;
 }
 
 .ap-table__foot {
@@ -94,30 +127,48 @@
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: 12px 24px;
 }
 
 .ap-table__total {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
 /* ---------------- 单元格排版 ---------------- */
 .ap-strong {
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   color: var(--text-main);
 }
 
 .ap-muted {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
 .ap-mono {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   color: var(--color-text-secondary);
+}
+
+/* 表格里的「人」列：有账号名就显示账号名，拿不到回退成用户 ID。
+   账号名走正文常规体、ID 走等宽，两种形态一眼可分；
+   颜色只用次级正文色（#4E5969）——作者是被看的信息，不该和主标题抢注意力。 */
+.ap-author {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-base);
+  color: var(--table-head-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ap-author--id {
+  font-family: var(--font-mono);
 }
 
 .ap-clamp {
@@ -131,7 +182,7 @@
 .ap-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 10px;
   align-items: center;
   justify-content: center;
 }
@@ -140,9 +191,9 @@
 .ap-thumb {
   display: grid;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  font-size: 13px;
+  width: 34px;
+  height: 34px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: #64748b;
   background-color: #eef2f7;
@@ -171,9 +222,31 @@
 .ap-cell__sub {
   margin-top: 1px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
+  letter-spacing: 0.03em;
   color: #9ca3af;
+}
+
+/* 行内小徽标：UID / 编号这类「标识型」文本，比纯灰字更像可识别的字段 */
+.ap-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.03em;
+  color: #6b7280;
+  background-color: #f4f4f5;
+  border-radius: 4px;
+}
+
+/* 表格里的自习室名：与正文同档但加 500，靠字重而不是字号区分主次 */
+.ap-room {
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--table-cell-text);
 }
 
 /* ---------------- 弹窗表单 ---------------- */
@@ -187,43 +260,62 @@
 
 .ap-tip {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   line-height: 1.5;
   color: var(--text-muted);
 }
 
 .ap-preview {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
 /* 审计日志 target 解析结果：单行截断，避免长 URL 把列撑开 */
+/* 审计日志「操作对象」：[类型标签] 对象名。
+   类型走马卡龙槽位（见 utils/tag.js 的 targetTagClass），对象名保持正文色——
+   整块再包一层灰胶囊会让「类型」和「名字」抢同一条视觉基线，扫读反而变慢。 */
 .ap-target {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   max-width: 100%;
-  padding: 1px 7px;
+  vertical-align: middle;
+}
+
+/* 类型标签给个最小宽度：2 字（用户/座位）与 3 字（自习室/轮播图）混排时，
+   不加这条对象名的左边缘会参差不齐，整列像被锯齿切过。 */
+.ap-target > .el-tag {
+  flex: 0 0 auto;
+  /* 56px 是最长类型「自习室 / 轮播图」3 字 + 左右 8px 内边距的实宽，
+     统一到这个宽度后，对象名的左边缘才是一条直线 */
+  min-width: 56px;
+}
+
+/* 类型标签给个最小宽度：2 字（用户/座位）与 3 字（自习室/轮播图）混排时，
+   不加这条对象名的左边缘会参差不齐，整列像被锯齿切过。 */
+.ap-target > .el-tag {
+  flex: 0 0 auto;
+  /* 56px 是最长类型「自习室 / 轮播图」3 字 + 左右 8px 内边距的实宽，
+     统一到这个宽度后，对象名的左边缘才是一条直线 */
+  min-width: 56px;
+}
+
+.ap-target__name {
+  /* min-width:0 是关键：flex 子项默认 min-width:auto，
+     遇到轮播图那种超长 URL 时不肯收缩，反过来把左侧类型标签挤成两行。 */
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
-  vertical-align: middle;
-  background-color: #f3f5f8;
-  border-radius: var(--radius-pill);
-}
-
-.ap-target em {
-  margin-right: 5px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-style: normal;
-  color: #94a3b8;
 }
 
 /* 分类页 Tab 卡片 */
 .ap-tabs {
-  padding: 4px 16px 0;
+  padding: 4px 24px 0;
   background-color: var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);

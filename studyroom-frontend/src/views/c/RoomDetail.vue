@@ -23,6 +23,7 @@ import SeatMap from '@/components/SeatMap.vue'
 import { useSystemStore } from '@/stores/system'
 import { useUserStore } from '@/stores/user'
 import { categoryTone } from '@/utils/display'
+import { tagClass } from '@/utils/tag'
 import { DATE_FORMAT, isBeforeNow, now } from '@/utils/time'
 
 const route = useRoute()
@@ -271,11 +272,11 @@ onMounted(async () => {
         <div class="room__body">
           <div class="room__titleline">
             <h1 class="room__name">{{ room.name }}</h1>
-            <el-tag v-if="room.roomStatus === 1" type="success" effect="light" size="small" round>
+            <el-tag v-if="room.roomStatus === 1" size="small" :class="tagClass('success')">
               开放预约
             </el-tag>
-            <el-tag v-else type="info" effect="light" size="small" round>已关闭</el-tag>
-            <el-tag v-if="room.isNew" type="primary" effect="plain" size="small" round>NEW</el-tag>
+            <el-tag v-else size="small" :class="tagClass('neutral')">已关闭</el-tag>
+            <el-tag v-if="room.isNew" size="small" :class="tagClass('info', { dot: false, flat: true })">NEW</el-tag>
           </div>
 
           <div class="room__tags">
@@ -389,7 +390,7 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   align-self: flex-start;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
   background: none;
   border: none;
@@ -446,7 +447,7 @@ onMounted(async () => {
 }
 
 .room__name {
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-main);
@@ -461,7 +462,7 @@ onMounted(async () => {
 
 .room__tag {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   background-color: #f5f7fa;
   border-radius: var(--radius-sm);
@@ -474,7 +475,7 @@ onMounted(async () => {
 
 .room__desc {
   margin-top: 12px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text-secondary);
 }
@@ -492,7 +493,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -517,14 +518,14 @@ onMounted(async () => {
 }
 
 .booking__title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-main);
 }
 
 .booking__clock {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -552,14 +553,14 @@ onMounted(async () => {
 }
 
 .date strong {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
 }
 
 .date span {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -622,14 +623,14 @@ onMounted(async () => {
 }
 
 .slot__name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-main);
 }
 
 .slot__time {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -655,7 +656,7 @@ onMounted(async () => {
 
 .slots-empty {
   margin-top: 14px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--color-danger);
 }
 
@@ -666,7 +667,7 @@ onMounted(async () => {
   gap: 18px;
   max-width: 620px;
   margin: 20px auto 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -679,7 +680,7 @@ onMounted(async () => {
 .legend__stat {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -726,28 +727,28 @@ onMounted(async () => {
 }
 
 .booking__picked {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .booking__picked strong {
   margin-left: 4px;
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-main);
 }
 
 .booking__picked em {
   margin-left: 8px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-style: normal;
   color: #b6bec9;
 }
 
 .booking__when {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-primary);
 }
 
@@ -781,12 +782,12 @@ onMounted(async () => {
   }
 
   .room__name {
-    font-size: 18px;
+    font-size: 21px;
   }
 
   .room__desc {
     margin-top: 8px;
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.65;
   }
 
@@ -797,7 +798,7 @@ onMounted(async () => {
   }
 
   .room__meta li {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .booking {
@@ -805,7 +806,7 @@ onMounted(async () => {
   }
 
   .booking__clock {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   /* 7 天横向滚动，不做压缩变形 */
@@ -829,11 +830,11 @@ onMounted(async () => {
   }
 
   .date strong {
-    font-size: 12.5px;
+    font-size: 14px;
   }
 
   .date span {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .slots {
@@ -857,11 +858,11 @@ onMounted(async () => {
   }
 
   .slot__name {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .slot__time {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: -0.02em;
   }
 
@@ -869,11 +870,11 @@ onMounted(async () => {
     gap: 12px;
     max-width: none;
     margin-top: 16px;
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   .legend__stat {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .booking__map {

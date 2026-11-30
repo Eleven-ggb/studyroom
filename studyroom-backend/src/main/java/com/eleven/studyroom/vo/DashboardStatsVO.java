@@ -13,10 +13,15 @@ import java.math.BigDecimal;
  *
  * <p><b>指标口径（界面文案不得混称）：</b></p>
  * <ul>
- *   <li>有效预约数 effectiveCount = 待使用(0) + 已完成(1)，<b>不含</b>已取消/已释放；</li>
+ *   <li>有效预约数 effectiveCount = 待使用(0) + 已完成(1) + 已签到(4)，<b>不含</b>已取消/已释放；</li>
+ *   <li>已签到 checkedInCount = 4（时段进行中，尚未结单）；</li>
  *   <li>结单量 completedCount = 已完成(1)；</li>
- *   <li>取消率 cancelRate = 已取消(2) / (有效 + 已取消 + 已释放)，分母为 0 时返回 0。</li>
+ *   <li>取消率 cancelRate = 已取消(2) / (0+1+2+3+4 五类之和)，分母为 0 时返回 0。</li>
  * </ul>
+ *
+ * <p><b>五类状态互斥且并集为全部预约</b>，因此分母就是总条数；新增 checkedInCount 后
+ * 原先「pending + completed」的算法必须同步改，否则签到中的单子会从分母里凭空消失，
+ * 取消率被系统性放大。</p>
  *
  * <p>用 {@link BigDecimal} 而不是 double 是为了让 0.0476 这种「4 位小数」在 JSON 里
  * 稳定输出成 {@code 0.0476}，避免 double 二进制误差出现 0.04760000000000001。</p>
@@ -34,11 +39,14 @@ public class DashboardStatsVO {
     /** 现存帖子数（帖子物理删除，故等于全表条数） */
     private Long postCount;
 
-    /** 有效预约数 = reserveStatus IN (0,1) */
+    /** 有效预约数 = reserveStatus IN (0,1,4)：待使用 + 已完成 + 已签到 */
     private Long effectiveCount;
 
     /** 待使用 = 0 */
     private Long pendingCount;
+
+    /** 已签到 = 4（时段进行中，尚未结单） */
+    private Long checkedInCount;
 
     /** 已完成 = 1（结单量） */
     private Long completedCount;
@@ -46,7 +54,7 @@ public class DashboardStatsVO {
     /** 已取消 = 2 */
     private Long cancelCount;
 
-    /** 已释放 = 3（v1 恒为 0，字段保留以免前端改版） */
+    /** 已释放 = 3（爽约：时段结束仍未签到） */
     private Long releasedCount;
 
     /** 0 ~ 1，4 位小数；分母为 0 时返回 0 */

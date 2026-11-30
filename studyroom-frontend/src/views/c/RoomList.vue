@@ -206,7 +206,7 @@ onMounted(async () => {
 }
 
 .rooms__title {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-main);
@@ -214,13 +214,13 @@ onMounted(async () => {
 
 .rooms__desc {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .rooms__count {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -286,7 +286,7 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: #059669;
   background-color: rgba(255, 255, 255, 0.94);
@@ -315,7 +315,7 @@ onMounted(async () => {
   left: 10px;
   padding: 2px 7px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: #fff;
   background-color: var(--color-primary);
@@ -328,7 +328,7 @@ onMounted(async () => {
 
 .roomcard__name {
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
   color: var(--text-main);
@@ -338,7 +338,7 @@ onMounted(async () => {
 
 .roomcard__category {
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -354,7 +354,7 @@ onMounted(async () => {
   align-items: center;
   gap: 6px;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -380,7 +380,7 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-main);
 }
 
@@ -405,7 +405,7 @@ onMounted(async () => {
 }
 
 .rooms__total {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -436,7 +436,7 @@ onMounted(async () => {
   }
 
   .rooms__desc {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .rooms__count {

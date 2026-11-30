@@ -7,11 +7,12 @@
  */
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search } from '@element-plus/icons-vue'
+import { Lock, Search, Unlock } from '@element-plus/icons-vue'
 
 import { getUsers, updateUserStatus } from '@/api/admin/users'
 import { usePagedList } from '@/composables/usePagedList'
 import { bizCodeOf } from '@/utils/biz'
+import { accountTagClass } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 const filters = reactive({ name: '', accountStatus: '' })
@@ -94,7 +95,6 @@ onMounted(load)
     <header class="ap__head">
       <div>
         <h1 class="ap__title">用户管理</h1>
-        <p class="ap__desc">查看注册用户并处理封禁；封禁会级联取消该用户全部待使用预约</p>
       </div>
     </header>
 
@@ -141,7 +141,7 @@ onMounted(load)
               </span>
               <div class="ap-cell__text">
                 <p class="username">{{ row.name || '未设置昵称' }}</p>
-                <p class="ap-cell__sub">@{{ row.username }}</p>
+                <!-- <p class="ap-cell__sub">@{{ row.username }}</p> -->
               </div>
             </div>
           </template>
@@ -155,7 +155,7 @@ onMounted(load)
 
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.accountStatus === 1 ? 'success' : 'danger'" size="small" effect="light">
+            <el-tag size="small" :class="accountTagClass(row.accountStatus)">
               {{ row.accountStatus === 1 ? '正常' : '封禁' }}
             </el-tag>
           </template>
@@ -173,6 +173,7 @@ onMounted(load)
               :type="row.accountStatus === 1 ? 'danger' : 'success'"
               link
               size="small"
+              :icon="row.accountStatus === 1 ? Lock : Unlock"
               :loading="togglingId === row.id"
               @click="toggleBan(row)"
             >
@@ -207,8 +208,10 @@ onMounted(load)
 
 .username {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1.3;
+  line-height: 1.3;
   color: var(--text-main);
   white-space: nowrap;
   text-overflow: ellipsis;

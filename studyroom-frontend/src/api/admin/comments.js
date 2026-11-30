@@ -8,13 +8,13 @@ import request from '../request'
  * B30 评论列表（分页）
  * @param {Object} [params]
  * @param {number} [params.postId]
- * @param {number} [params.authorId]
+ * @param {string|number} [params.author] 作者：用户 ID 或账号名（后端先精确后模糊）
  * @param {number} [params.page]
  * @param {number} [params.pageSize]
  * @param {string} [params.sort]
  * @param {'asc'|'desc'} [params.order]
  * @returns {Promise<{ total:number, rows:Array<{
- *   id:number, postId:number, content:string, authorId:number, createTime:string
+ *   id:number, postId:number, content:string, authorId:number, authorName:string, createTime:string
  * }> }>}
  */
 export function getComments(params) {

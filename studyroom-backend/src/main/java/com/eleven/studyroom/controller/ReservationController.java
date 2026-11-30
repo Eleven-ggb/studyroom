@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 预约接口（契约 C15 提交 / C16 我的预约 / C17 取消）。
+ * 预约接口（契约 C15 提交 / C16 我的预约 / C17 取消 / C32 到馆签到）。
  *
  * <p><b>鉴权：</b>三个接口都需要登录。{@code /api/reservations/**} 不在
  * {@code SecurityPaths.PUBLIC_MATCHERS} 里，因此被 {@code anyRequest().authenticated()} 拦住；
@@ -49,7 +49,7 @@ public class ReservationController {
     /**
      * GET /api/reservations/my —— 我的预约（C16）。
      *
-     * @param reserveStatus 状态筛选 0/1/2/3，可空
+     * @param reserveStatus 状态筛选 0/1/2/3/4（4=已签到），可空
      * @param page          页码，非整数/越界静默归一化
      * @param pageSize      每页条数，默认 10、最大 100
      * @param sort          仅支持 createTime（默认）
@@ -77,5 +77,21 @@ public class ReservationController {
     public Result<Void> cancel(@PathVariable Long id) {
         reservationService.cancel(UserContext.getUserId(), id);
         return Result.success(null);
+    }
+
+    /**
+     * POST /api/reservations/{id}/check-in —— 到馆签到（C32）。
+     *
+     * <p><b>为什么用 POST 而取消用 PUT：</b>这是契约里显式登记的 RESTful 例外。
+     * 签到的动作语义强（一次性事件、写 checkin_time、幂等），C 端自 V1.1 起即发布为 POST；
+     * B 端同名动作（B52 代核销）按「B 端动作型接口统一 PUT」的约定用 PUT。
+     * <b>两端方法不同是有意为之</b>，不得为「对称」改动已发布的 C32（接口文档 2.1、PRD 3.4）。</p>
+     *
+     * <p>返回 <b>更新后的 ReservationVO</b>（不是 null）：前端可就地替换该行，
+     * 不必整表刷新，签到按钮随即消失。</p>
+     */
+    @PostMapping("/{id}/check-in")
+    public Result<ReservationVO> checkIn(@PathVariable Long id) {
+        return Result.success(reservationService.checkIn(UserContext.getUserId(), id));
     }
 }

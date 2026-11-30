@@ -18,6 +18,8 @@ import com.eleven.studyroom.mapper.ViewRecordMapper;
 import com.eleven.studyroom.security.LoginUser;
 import com.eleven.studyroom.service.AdminPostService;
 import com.eleven.studyroom.service.AuditLogService;
+import com.eleven.studyroom.service.support.AuthorFilter;
+import com.eleven.studyroom.service.support.UserNameResolver;
 import com.eleven.studyroom.vo.CommentVO;
 import com.eleven.studyroom.vo.PostVO;
 import lombok.extern.slf4j.Slf4j;
@@ -51,15 +53,25 @@ public class AdminPostServiceImpl implements AdminPostService {
     private ViewRecordMapper viewRecordMapper;
     @Autowired
     private AuditLogService auditLogService;
+    @Autowired
+    private UserNameResolver userNameResolver;
 
     // ==================== B28 帖子列表 ====================
 
     @Override
     public PageResult<PostVO> pagePosts(AdminPostQuery query) {
+        // 作者筛选收的是「ID 或账号名」原文，这里统一解析成 ID 集合；
+        // 查无此人时直接返回空页 —— 不能让空集合进 IN，那会拼出 IN () 变成 500
+        AuthorFilter author = userNameResolver.resolveAuthorIds(query.getAuthor());
+        if (author.matchesNothing()) {
+            log.debug("[B端帖子列表] 作者筛选无匹配：author={}", query.getAuthor());
+            return PageResult.empty();
+        }
+
         LambdaQueryWrapper<Post> wrapper = new LambdaQueryWrapper<Post>()
                 .like(query.getTitle() != null, Post::getTitle, query.getTitle())
                 .eq(query.getCategoryId() != null, Post::getCategoryId, query.getCategoryId())
-                .eq(query.getAuthorId() != null, Post::getAuthorId, query.getAuthorId());
+                .in(author.applied(), Post::getAuthorId, author.ids());
 
         // 排序字段已在 DTO 里白名单校验，这里只会命中四个分支之一
         switch (query.getSort()) {
@@ -72,9 +84,11 @@ public class AdminPostServiceImpl implements AdminPostService {
         Page<Post> result = postMapper.selectPage(
                 new Page<>(query.getPage(), query.getPageSize()), wrapper);
         List<PostVO> rows = result.getRecords().stream().map(AdminPostServiceImpl::toVO).toList();
+        // authorId → 账号名：一页一次 IN 查询，避免 N+1；查不到的名字留空由前端回落 ID
+        userNameResolver.fillAuthorNames(rows, PostVO::getAuthorId, PostVO::setAuthorName);
 
-        log.debug("[B端帖子列表] title={} categoryId={} authorId={} sort={} total={}",
-                query.getTitle(), query.getCategoryId(), query.getAuthorId(),
+        log.debug("[B端帖子列表] title={} categoryId={} author={} ids={} sort={} total={}",
+                query.getTitle(), query.getCategoryId(), query.getAuthor(), author.ids(),
                 query.getSort(), result.getTotal());
         return PageResult.of(result.getTotal(), rows);
     }
@@ -111,10 +125,17 @@ public class AdminPostServiceImpl implements AdminPostService {
     // ==================== B30 评论列表 ====================
 
     @Override
-    public PageResult<CommentVO> pageComments(Long postId, Long authorId, AdminPageQuery query) {
+    public PageResult<CommentVO> pageComments(Long postId, String author, AdminPageQuery query) {
+        // 与 B28 同一套解析：作者列显示账号名，筛选框就必须能按账号名查
+        AuthorFilter filter = userNameResolver.resolveAuthorIds(author);
+        if (filter.matchesNothing()) {
+            log.debug("[B端评论列表] 作者筛选无匹配：author={}", author);
+            return PageResult.empty();
+        }
+
         LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<Comment>()
                 .eq(postId != null, Comment::getPostId, postId)
-                .eq(authorId != null, Comment::getAuthorId, authorId);
+                .in(filter.applied(), Comment::getAuthorId, filter.ids());
         if (query.isAsc()) {
             wrapper.orderByAsc(Comment::getCreateTime).orderByAsc(Comment::getId);
         } else {
@@ -124,8 +145,10 @@ public class AdminPostServiceImpl implements AdminPostService {
         Page<Comment> result = commentMapper.selectPage(
                 new Page<>(query.getPage(), query.getPageSize()), wrapper);
         List<CommentVO> rows = result.getRecords().stream().map(AdminPostServiceImpl::toVO).toList();
+        userNameResolver.fillAuthorNames(rows, CommentVO::getAuthorId, CommentVO::setAuthorName);
 
-        log.debug("[B端评论列表] postId={} authorId={} total={}", postId, authorId, result.getTotal());
+        log.debug("[B端评论列表] postId={} author={} ids={} total={}",
+                postId, author, filter.ids(), result.getTotal());
         return PageResult.of(result.getTotal(), rows);
     }
 

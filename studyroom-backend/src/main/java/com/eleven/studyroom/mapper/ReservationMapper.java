@@ -3,7 +3,9 @@ package com.eleven.studyroom.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.eleven.studyroom.entity.Reservation;
+import com.eleven.studyroom.vo.HotRoomVO;
 import com.eleven.studyroom.vo.ReservationVO;
+import com.eleven.studyroom.vo.TimeSlotPreferenceVO;
 import com.eleven.studyroom.vo.TrendPointVO;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -96,6 +98,78 @@ public interface ReservationMapper extends BaseMapper<Reservation> {
     int forceCancelById(@Param("id") Long id);
 
     /**
+     * 按 id + userId 查单条 VO（签到幂等分支用）。
+     *
+     * <p>为什么不在 Service 里用 {@code selectById} 再查 room/seat 拼 VO：签到成功后前端要
+     * 「就地更新该行」，需要与列表完全一致的派生字段（roomName / seatNo / slotName / checkinTime）。
+     * 复用 {@code listColumns} 的 JOIN，一次性取全，避免三次额外查询与两端口径漂移。</p>
+     *
+     * @return 未命中返回 null（调用方按 2007 处理）
+     */
+    ReservationVO selectVoByIdAndUser(@Param("id") Long id, @Param("userId") Long userId);
+
+    /**
+     * 用户自助签到（C32）：CAS {@code 0 → 4} 并写 check_in_time。
+     *
+     * <p>带 {@code user_id} 防越权，带 {@code reserve_status = 0} 防重复/并发：
+     * 返回 0 行说明该预约已被取消、被定时任务释放，或已被另一个并发请求签过，
+     * Service 据此重查一次区分「幂等成功」与「状态不符」。</p>
+     *
+     * <p><b>不改 active_key</b>：0→4 时生成列值不变（表达式已含 IN (0,4)），
+     * 座位继续占用到 endTime；手写生成列会触发 MySQL ERROR 3105。</p>
+     *
+     * @param checkInTime 签到时刻，由调用方按业务时区生成（不依赖 DB 的 NOW()）
+     * @return 受影响行数（0 表示未命中 CAS 条件）
+     */
+    int checkInByIdAndUser(@Param("id") Long id,
+                           @Param("userId") Long userId,
+                           @Param("checkInTime") LocalDateTime checkInTime);
+
+    /**
+     * 管理员代核销（B52）：CAS {@code 0 → 4} 并写 check_in_time，<b>不带 userId</b>。
+     *
+     * <p>与 {@link #checkInByIdAndUser} 的唯一差别是权限维度：B 端已由 token + 角色鉴权，
+     * 管理员可核销任何人的预约。时间窗校验（[startTime, endTime]）在 Service 完成，
+     * SQL 只负责原子状态迁移。</p>
+     *
+     * @return 受影响行数（0 表示未命中 CAS 条件）
+     */
+    int forceCheckInById(@Param("id") Long id, @Param("checkInTime") LocalDateTime checkInTime);
+
+    /**
+     * 定时任务：把「时段已结束且仍未签到」的待使用预约置为已释放(3)（爽约）。
+     *
+     * <p><b>时点为什么是 endTime 而不是 startTime + 30 分钟</b>：签到窗口 13:30 关闭后，
+     * 记录仍是待使用(0)，直到 endTime 才释放。这样 13:30–endTime 之间调用签到能稳定返回
+     * 2009「已过签到时间」而非 2010「状态不可签到」；且该时段已开始、系统禁止再预约（2006），
+     * 提前释放不会产生可再售座位。详见 PRD V2.9 的 6.3 / 6.4。</p>
+     *
+     * <p>SQL 用相关子查询从 {@code time_slot_dictionary} 取 endTime，让 DB 自己算时段结束时刻，
+     * 避免把三个时段硬编码进 Java；{@code now} 由调用方传入（业务时区），
+     * 不依赖 DB 会话时区，部署到 UTC 容器也不会偏 8 小时。</p>
+     *
+     * <p><b>为什么是「单表 UPDATE + 子查询」而不是 JOIN：</b>MySQL 的多表 UPDATE 不支持
+     * {@code ORDER BY / LIMIT}，而分批限流又必须要 LIMIT，二者只能二选一 ——
+     * 选 LIMIT，把 JOIN 降级成标量子查询。</p>
+     *
+     * @param now   业务当前时刻
+     * @param limit 单批上限，防止一次锁过多行
+     * @return 本批实际更新行数（&lt; limit 说明已处理完）
+     */
+    int releaseExpired(@Param("now") LocalDateTime now, @Param("limit") int limit);
+
+    /**
+     * 定时任务：把「时段已结束且已签到」的预约置为已完成(1) 并写 settle_time。
+     *
+     * <p>必须与 {@link #releaseExpired} 按状态分流成两条 SQL：合写成一条
+     * {@code SET status = CASE ...} 会让 settle_time 无法只对 4 生效，
+     * 而且 B49 趋势图按 settle_time 分组，漏写会让 used 曲线恒为 0。</p>
+     *
+     * @return 本批实际更新行数
+     */
+    int settleCheckedIn(@Param("now") LocalDateTime now, @Param("limit") int limit);
+
+    /**
      * 近 7 天「新增预约」趋势（契约 B49，type=create）。
      *
      * <p>按 {@code create_time} 分组：统计的是「每天有多少人下单」，与预约日期无关 ——
@@ -139,4 +213,56 @@ public interface ReservationMapper extends BaseMapper<Reservation> {
             """)
     List<TrendPointVO> countTrendBySettleTime(@Param("start") LocalDateTime start,
                                               @Param("end") LocalDateTime end);
+
+    /**
+     * 热门自习室 TOP5（契约 B53）。
+     *
+     * <p><b>口径是累计预约单量，不过滤 reserve_status</b>：热门榜要回答「哪间自习室
+     * 最被需要」，约了又取消本身就说明需求存在。若只算有效预约，取消高峰之后
+     * 榜单会突然塌掉，运营会误判成「这间没人去了」。</p>
+     *
+     * <p><b>JOIN 带 {@code is_deleted = 0}</b>：自习室软删后要退出榜单，否则一个
+     * 已经下线的名字会长期占据第一名。这里不能靠 {@code @TableLogic} ——
+     * 它只改写 BaseMapper 生成的 SQL，自定义 SQL 必须自己写条件。</p>
+     *
+     * <p>{@code ORDER BY COUNT(*) DESC, r.room_id ASC}：第二排序键让并列时顺序稳定，
+     * 避免同一份数据每次刷新名次乱跳（图表的条形位置跟着跳会很廉价）。</p>
+     *
+     * <p>LIMIT 5 硬编码在 SQL 里而不是参数化：契约写死 TOP5，
+     * 暴露成参数只会让前端有机会传 100 拖垮一次看板请求。</p>
+     */
+    @Select("""
+            SELECT r.room_id AS roomId, rm.name AS roomName, COUNT(*) AS count
+            FROM reservation r
+            JOIN room rm ON rm.id = r.room_id AND rm.is_deleted = 0
+            GROUP BY r.room_id, rm.name
+            ORDER BY COUNT(*) DESC, r.room_id ASC
+            LIMIT 5
+            """)
+    List<HotRoomVO> countHotRooms();
+
+    /**
+     * 用户预约时段偏好（契约 B54）。
+     *
+     * <p>以时段字典为左表 LEFT JOIN 预约，保证<b>三个时段恒定三行</b>：
+     * 用 INNER JOIN 的话，某个时段当期没有预约就会整块从环形图消失，
+     * 运营看到「只有两块」会以为系统丢数据。</p>
+     *
+     * <p>起止时刻用 DATE_FORMAT 直接转成 {@code HH:mm} 字符串，交给前端图例展示。
+     * 不在 Java 里再格式化一遍 —— 少一次转换就少一处时区/格式走样的可能。</p>
+     *
+     * <p>与 B53 同口径：累计单量，含已取消 / 已释放。</p>
+     */
+    @Select("""
+            SELECT t.code AS timeSlot,
+                   t.name AS slotName,
+                   DATE_FORMAT(t.start_time, '%H:%i') AS startTime,
+                   DATE_FORMAT(t.end_time, '%H:%i') AS endTime,
+                   COUNT(r.id) AS count
+            FROM time_slot_dictionary t
+            LEFT JOIN reservation r ON r.time_slot = t.code
+            GROUP BY t.code, t.name, t.start_time, t.end_time
+            ORDER BY t.code
+            """)
+    List<TimeSlotPreferenceVO> countTimeSlotPreference();
 }

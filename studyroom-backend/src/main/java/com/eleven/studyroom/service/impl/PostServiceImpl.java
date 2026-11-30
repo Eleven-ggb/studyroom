@@ -12,6 +12,7 @@ import com.eleven.studyroom.mapper.PostCategoryMapper;
 import com.eleven.studyroom.mapper.PostLikeMapper;
 import com.eleven.studyroom.mapper.PostMapper;
 import com.eleven.studyroom.service.PostService;
+import com.eleven.studyroom.service.support.UserNameResolver;
 import com.eleven.studyroom.service.support.ViewCounter;
 import com.eleven.studyroom.vo.PostLikeVO;
 import com.eleven.studyroom.vo.PostVO;
@@ -46,6 +47,8 @@ public class PostServiceImpl implements PostService {
     private PostCategoryMapper postCategoryMapper;
     @Autowired
     private ViewCounter viewCounter;
+    @Autowired
+    private UserNameResolver userNameResolver;
 
     // ==================== C22 列表 ====================
 
@@ -58,6 +61,9 @@ public class PostServiceImpl implements PostService {
         List<PostVO> rows = result.getRecords();
         // 默认 false：未登录、或本页没有任何点赞记录时都是这个值（契约 C22「未登录固定 false」）
         rows.forEach(vo -> vo.setLiked(false));
+        // authorName 不是内容表的列，靠一次 IN 查询补齐（XML 里不 JOIN user，
+        // 免得这个热点列表的 SQL 因为多一张表而变复杂）
+        userNameResolver.fillAuthorNames(rows, PostVO::getAuthorId, PostVO::setAuthorName);
 
         if (currentUserId != null && !rows.isEmpty()) {
             List<Long> postIds = rows.stream().map(PostVO::getId).toList();
@@ -103,7 +109,9 @@ public class PostServiceImpl implements PostService {
         log.info("[C端发帖] id={} authorId={} categoryId={} images={}",
                 post.getId(), authorId, post.getCategoryId(),
                 post.getImages() == null ? 0 : post.getImages().size());
-        return toVO(post);
+        PostVO vo = toVO(post);
+        userNameResolver.fillAuthorNames(List.of(vo), PostVO::getAuthorId, PostVO::setAuthorName);
+        return vo;
     }
 
     // ==================== C24 详情 ====================
@@ -132,6 +140,7 @@ public class PostServiceImpl implements PostService {
         // 未登录固定 false；已登录才查一次 post_like
         vo.setLiked(currentUserId != null
                 && postLikeMapper.countByPostAndUser(id, currentUserId) > 0);
+        userNameResolver.fillAuthorNames(List.of(vo), PostVO::getAuthorId, PostVO::setAuthorName);
         return vo;
     }
 

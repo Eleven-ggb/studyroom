@@ -96,7 +96,7 @@ const coverOk = computed(() => Boolean(props.cover))
   align-items: center;
   margin-bottom: 12px;
   padding: 0;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
   background: none;
   border: none;
@@ -127,7 +127,7 @@ const coverOk = computed(() => Boolean(props.cover))
 .reader__kind {
   display: inline-block;
   padding: 2px 9px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--color-primary);
@@ -137,7 +137,7 @@ const coverOk = computed(() => Boolean(props.cover))
 
 .reader__title {
   margin-top: 14px;
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.38;
   letter-spacing: -0.01em;
@@ -147,7 +147,7 @@ const coverOk = computed(() => Boolean(props.cover))
 .reader__meta {
   margin-top: 12px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: #9ca3af;
 }
 
@@ -171,7 +171,7 @@ const coverOk = computed(() => Boolean(props.cover))
 
 .reader__body p {
   margin-bottom: 1em;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.9;
   color: #374151;
   white-space: pre-line;
@@ -193,14 +193,14 @@ const coverOk = computed(() => Boolean(props.cover))
   gap: 12px;
   margin-top: 18px;
   padding-top: 18px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
   border-top: 1px solid var(--border-color);
 }
 
 .reader__more {
   padding: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-primary);
   background: none;
   border: none;
@@ -214,17 +214,17 @@ const coverOk = computed(() => Boolean(props.cover))
 
   .reader__title {
     margin-top: 12px;
-    font-size: 21px;
+    font-size: 22px;
     line-height: 1.42;
   }
 
   .reader__meta {
     margin-top: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .reader__body p {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.85;
   }
 

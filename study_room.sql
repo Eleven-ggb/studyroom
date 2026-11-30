@@ -5,6 +5,11 @@
 -- 统一口径：InnoDB / utf8mb4 / utf8mb4_unicode_ci / Asia/Shanghai(+08:00)
 -- 全部表无 FOREIGN KEY（逻辑外键，关联由应用层维护）
 -- 执行方式：mysql -u<user> -p < study_room_schema.sql  或整段粘贴执行
+--
+-- 版本说明（2026-11-28 签到核销）：
+--   reservation 增加 check_in_time 列与 reserve_status=4「已签到」，
+--   两个生成列的求值范围由 =0 扩为 IN (0,4)（已签到仍占用座位）。
+--   已建库的老环境请改跑 study_room_migration_checkin.sql。
 -- ============================================================
 
 -- ---------- 0. 建库 ----------
@@ -113,20 +118,21 @@ CREATE TABLE `reservation` (
   `seat_id`         BIGINT UNSIGNED NOT NULL COMMENT '座位 id（唯一键以此为准；无 seat_no 冗余字段）【逻辑外键 → seat.id；原 ON DELETE RESTRICT，DB 无外键约束；已补 idx_seat】',
   `reserve_date`    DATE NOT NULL COMMENT '预约自然日',
   `time_slot`       TINYINT UNSIGNED NOT NULL COMMENT '时段编码 1/2/3',
-  `reserve_status`  TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 待使用 / 1 已完成 / 2 已取消 / 3 已释放',
+  `reserve_status`  TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 待使用 / 1 已完成 / 2 已取消 / 3 已释放 / 4 已签到（使用中）',
+  `check_in_time`   DATETIME DEFAULT NULL COMMENT '签到时刻，普通字段（非生成列）；C32 自助签到与 B52 代核销都写此列，签到一次写入后不再变更；仅 reserve_status 为 4 或 1 时非空；重复签到幂等不覆盖',
   `settle_time`     DATETIME DEFAULT NULL COMMENT '结单时刻，普通字段（非生成列）；仅 reserve_status=1 有值，定时结单写 NOW()，趋势图 type=used 按此分组',
   `create_time`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  -- 生成列：仅对 reserve_status=0 的有效预约求值，其余状态为 NULL（NULL 不互斥，天然跳出唯一键）
+  -- 生成列：仅对 reserve_status IN (0,4)（待使用 / 已签到）求值，其余状态为 NULL（NULL 不互斥，天然跳出唯一键）
   `active_key`      VARCHAR(64) GENERATED ALWAYS AS (
-                      CASE WHEN `reserve_status` = 0
+                      CASE WHEN `reserve_status` IN (0, 4)
                            THEN CONCAT(`seat_id`, '_', `reserve_date`, '_', `time_slot`)
                            ELSE NULL END
-                    ) STORED COMMENT '座位维度键：座位+日期+时段，防同一座位同时段超卖',
+                    ) STORED COMMENT '座位维度键：座位+日期+时段，防同一座位同时段超卖（已签到仍占用）',
   `user_active_key` VARCHAR(64) GENERATED ALWAYS AS (
-                      CASE WHEN `reserve_status` = 0
+                      CASE WHEN `reserve_status` IN (0, 4)
                            THEN CONCAT(`user_id`, '_', `reserve_date`, '_', `time_slot`)
                            ELSE NULL END
-                    ) STORED COMMENT '用户维度键：用户+日期+时段，防同一用户占多个座位',
+                    ) STORED COMMENT '用户维度键：用户+日期+时段，防同一用户占多个座位（已签到仍占用）',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_active` (`active_key`),
   UNIQUE KEY `uk_user_active` (`user_active_key`),

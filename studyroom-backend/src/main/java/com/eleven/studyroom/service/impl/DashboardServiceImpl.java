@@ -13,6 +13,8 @@ import com.eleven.studyroom.service.DashboardService;
 import com.eleven.studyroom.service.support.ReserveTimeRules;
 import com.eleven.studyroom.vo.CategoryDistVO;
 import com.eleven.studyroom.vo.DashboardStatsVO;
+import com.eleven.studyroom.vo.HotRoomVO;
+import com.eleven.studyroom.vo.TimeSlotPreferenceVO;
 import com.eleven.studyroom.vo.TrendPointVO;
 import com.eleven.studyroom.vo.TrendVO;
 import lombok.extern.slf4j.Slf4j;
@@ -34,8 +36,8 @@ import java.util.stream.Collectors;
  *
  * <p><b>三个口径陷阱，都在代码里显式处理：</b></p>
  * <ol>
- *   <li><b>取消率的分母不是「全部预约」</b>，而是「有效 + 已取消 + 已释放」——
- *       已释放(3) 在 v1 恒为 0，公式保留是为了将来加「释放」逻辑时不用改口径；
+ *   <li><b>取消率的分母是五类状态之和</b>（0 待使用 + 1 已完成 + 2 已取消 + 3 已释放 + 4 已签到），
+ *       即全部预约。五类互斥且并集为全量，所以分母 = 总条数；
  *       分母为 0 时必须返回 0 而不是 NaN/异常。</li>
  *   <li><b>{@code type=used} 按 settleTime 分组</b>，不按 reserveDate。按预约日期分组会让
  *       「昨天的结单量」随着定时任务跑批不断变大，曲线永远对不上历史。</li>
@@ -83,9 +85,12 @@ public class DashboardServiceImpl implements DashboardService {
         long completed = countByStatus(ReservationStatus.COMPLETED);
         long cancelled = countByStatus(ReservationStatus.CANCELED);
         long released = countByStatus(ReservationStatus.RELEASED);
+        long checkedIn = countByStatus(ReservationStatus.CHECKED_IN);
 
-        // 有效预约 = 待使用 + 已完成（不含已取消/已释放）
-        long effective = pending + completed;
+        // 有效预约 = 待使用 + 已完成 + 已签到（不含已取消/已释放）。
+        // 必须显式加上 checkedIn：五类状态互斥且并集为全部预约，漏掉它会让
+        // 「取消率」的分母凭空少一块，数值被系统性放大
+        long effective = pending + completed + checkedIn;
 
         DashboardStatsVO vo = new DashboardStatsVO();
         vo.setRoomCount(roomCount);
@@ -93,18 +98,20 @@ public class DashboardServiceImpl implements DashboardService {
         vo.setPostCount(postCount);
         vo.setEffectiveCount(effective);
         vo.setPendingCount(pending);
+        vo.setCheckedInCount(checkedIn);
         vo.setCompletedCount(completed);
         vo.setCancelCount(cancelled);
         vo.setReleasedCount(released);
         vo.setCancelRate(cancelRate(cancelled, effective + cancelled + released));
 
-        log.debug("[看板统计] rooms={} news={} posts={} effective={} pending={} completed={} cancel={} rate={}",
-                roomCount, newsCount, postCount, effective, pending, completed, cancelled, vo.getCancelRate());
+        log.debug("[看板统计] rooms={} news={} posts={} effective={} pending={} checkedIn={} completed={} cancel={} released={} rate={}",
+                roomCount, newsCount, postCount, effective, pending, checkedIn,
+                completed, cancelled, released, vo.getCancelRate());
         return vo;
     }
 
     /**
-     * 取消率 = 已取消 / (有效 + 已取消 + 已释放)。
+     * 取消率 = 已取消 / (有效 + 已取消 + 已释放)，其中有效 = 待使用 + 已完成 + 已签到。
      *
      * <p><b>分母必须包含 cancelled 本身</b>：漏掉它会让「取消 5 单、有效 1 单」算出 5.0
      * 这种大于 1 的荒谬值（正确值是 5/6=0.8333）。分母恒 ≥ 分子，结果天然落在 0~1。</p>
@@ -176,5 +183,24 @@ public class DashboardServiceImpl implements DashboardService {
     @Override
     public List<CategoryDistVO> postCategoryDist() {
         return postMapper.countCategoryDist();
+    }
+
+    // ==================== B53 热门自习室 / B54 时段偏好 ====================
+
+    @Override
+    public List<HotRoomVO> hotRooms() {
+        List<HotRoomVO> rows = reservationMapper.countHotRooms();
+        log.debug("[看板热门自习室] 返回 {} 条（TOP5 上限）", rows.size());
+        return rows;
+    }
+
+    @Override
+    public List<TimeSlotPreferenceVO> timeSlotPreference() {
+        List<TimeSlotPreferenceVO> rows = reservationMapper.countTimeSlotPreference();
+        // 字典本身是 3 条固定记录，理论上恒为 3 行；这里不补行、不排序 ——
+        // 排序交给 SQL 的 ORDER BY t.code，补行交给 LEFT JOIN。
+        // Java 再兜一层只会掩盖「字典被误删」这种真正需要暴露的问题
+        log.debug("[看板时段偏好] 返回 {} 条", rows.size());
+        return rows;
     }
 }

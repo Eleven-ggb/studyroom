@@ -10,6 +10,7 @@ import { ElMessage } from 'element-plus'
 import { getFeedbacks, handleFeedback } from '@/api/admin/feedbacks'
 import { usePagedList } from '@/composables/usePagedList'
 import { bizCodeOf } from '@/utils/biz'
+import { handleTagClass, tagClass } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 const filters = reactive({ handleStatus: '', type: '' })
@@ -83,7 +84,6 @@ onMounted(load)
     <header class="ap__head">
       <div>
         <h1 class="ap__title">用户反馈</h1>
-        <p class="ap__desc">处理用户提交的问题与建议，回复会展示在用户「我的反馈」中</p>
       </div>
     </header>
 
@@ -135,7 +135,7 @@ onMounted(load)
 
         <el-table-column label="类型" width="110">
           <template #default="{ row }">
-            <el-tag size="small" effect="plain" :type="row.type === 1 ? 'danger' : 'primary'">
+            <el-tag size="small" :class="tagClass(row.type === 1 ? 'danger' : 'info', { dot: false, flat: true })">
               {{ row.type === 1 ? '系统问题' : '环境建议' }}
             </el-tag>
           </template>
@@ -149,7 +149,7 @@ onMounted(load)
 
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.handleStatus === 1 ? 'success' : 'warning'" size="small" effect="light">
+            <el-tag size="small" :class="handleTagClass(row.handleStatus)">
               {{ row.handleStatus === 1 ? '已处理' : '未处理' }}
             </el-tag>
           </template>
@@ -196,7 +196,7 @@ onMounted(load)
       <div v-if="current" class="quote">
         <div class="quote__head">
           <span class="quote__user">用户 #{{ current.userId }}</span>
-          <el-tag size="small" effect="plain" :type="current.type === 1 ? 'danger' : 'primary'">
+          <el-tag size="small" :class="tagClass(current.type === 1 ? 'danger' : 'info', { dot: false, flat: true })">
             {{ current.type === 1 ? '系统问题' : '环境建议' }}
           </el-tag>
           <span class="quote__time">{{ dateTimeFormat(current.createTime) }}</span>
@@ -235,7 +235,7 @@ onMounted(load)
 .fb-text {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--color-text-secondary);
   -webkit-box-orient: vertical;
@@ -247,7 +247,7 @@ onMounted(load)
   display: -webkit-box;
   margin-top: 4px;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--color-primary-deep);
   -webkit-box-orient: vertical;
@@ -269,7 +269,7 @@ onMounted(load)
 }
 
 .quote__user {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -277,13 +277,13 @@ onMounted(load)
 .quote__time {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
 .quote__text {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--color-text-secondary);
   word-break: break-word;
@@ -292,12 +292,12 @@ onMounted(load)
 .quote__contact {
   margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .reply :deep(.el-textarea__inner) {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 </style>

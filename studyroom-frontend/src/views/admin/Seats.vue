@@ -20,6 +20,7 @@ import { ArrowLeft, Download, Plus, Refresh, Upload } from '@element-plus/icons-
 
 import { deleteSeat, generateSeats, getSeats, importSeats, updateSeat } from '@/api/admin/seats'
 import { bizCodeOf, bizMessageOf } from '@/utils/biz'
+import { tagClass } from '@/utils/tag'
 
 const props = defineProps({
   roomId: { type: [String, Number], required: true },
@@ -94,11 +95,9 @@ function landmarkLabel(value) {
   return landmarkOptions.find((item) => item.value === (value ?? 0))?.label || '普通'
 }
 
-function landmarkTag(value) {
-  if (value === 1) return 'warning'
-  if (value === 2) return 'success'
-  return 'info'
-}
+/** 地标 -> 马卡龙槽位：讲台暖橙、入口清新绿，普通座位退到浅灰 */
+const LANDMARK_TONE = { 0: 'neutral', 1: 'warning', 2: 'success' }
+const landmarkTag = (value) => LANDMARK_TONE[value] || 'neutral'
 
 /* ==========================================================================
    批量生成（B22）
@@ -466,7 +465,7 @@ onMounted(loadSeats)
 
           <el-table-column label="标识" width="100" align="center">
             <template #default="{ row }">
-              <el-tag :type="landmarkTag(row.landmark)" size="small" effect="light">
+              <el-tag size="small" :class="tagClass(landmarkTag(row.landmark), { dot: false, flat: true })">
                 {{ landmarkLabel(row.landmark) }}
               </el-tag>
             </template>
@@ -674,7 +673,7 @@ onMounted(loadSeats)
   align-items: center;
   margin-bottom: 8px;
   padding: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
   background: none;
   border: none;
@@ -690,7 +689,7 @@ onMounted(loadSeats)
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 4px 0;
+  padding: 8px 0;
   background-color: var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
@@ -700,7 +699,7 @@ onMounted(loadSeats)
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 20px;
+  padding: 16px 24px;
   border-right: 1px solid #f1f3f6;
 }
 
@@ -709,32 +708,32 @@ onMounted(loadSeats)
 }
 
 .stats__item span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .stats__item strong {
   font-family: var(--font-mono);
-  font-size: 20px;
+  font-size: var(--font-size-xl);
   font-weight: 600;
   line-height: 1.2;
   color: var(--text-main);
 }
 
 .stats__pair {
-  font-size: 16px !important;
+  font-size: var(--font-size-lg) !important;
 }
 
 .stats__pair em {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   color: var(--text-muted);
 }
 
 /* ---------------- 布局预览 ---------------- */
 .preview {
-  padding: 14px 18px 16px;
+  padding: 20px 24px;
   background-color: var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
@@ -745,11 +744,11 @@ onMounted(loadSeats)
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .preview__head h2 {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -758,7 +757,7 @@ onMounted(loadSeats)
   display: flex;
   gap: 6px;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -799,7 +798,7 @@ onMounted(loadSeats)
   display: grid;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
   background-color: #f4f7fb;
@@ -828,24 +827,31 @@ onMounted(loadSeats)
 }
 
 /* ---------------- 表格 ---------------- */
+/* 与预约页的座位号同一套色：同一条数据在两页必须长得一样，
+   否则运营在两边核对时会怀疑是不是不同字段 */
 .seatno {
+  display: inline-block;
+  padding: 0 7px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
-  color: var(--text-main);
+  line-height: 20px;
+  color: var(--tag-info-fg);
+  background-color: var(--tag-info-bg);
+  border-radius: 4px;
 }
 
 /* ---------------- 弹窗 ---------------- */
 .inline-tip {
   margin-left: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
 .gen-preview {
   margin-top: 4px;
   padding: 10px 14px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-secondary);
   background-color: var(--color-primary-soft);
   border-radius: var(--radius-sm);
@@ -853,14 +859,14 @@ onMounted(loadSeats)
 
 .gen-preview strong {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--color-primary-deep);
 }
 
 .gen-preview__range {
   margin-left: 10px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #6b8cbe;
 }
 
@@ -891,13 +897,13 @@ onMounted(loadSeats)
 }
 
 .steps__text strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
 }
 
 .steps__text span {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -920,7 +926,7 @@ onMounted(loadSeats)
 
 .importer__text {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -937,14 +943,14 @@ onMounted(loadSeats)
 
 .import-result__ok {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-success);
 }
 
 .import-result__fail {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-danger);
 }

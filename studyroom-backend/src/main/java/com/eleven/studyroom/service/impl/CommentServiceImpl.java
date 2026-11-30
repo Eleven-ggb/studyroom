@@ -11,6 +11,7 @@ import com.eleven.studyroom.exception.BusinessException;
 import com.eleven.studyroom.mapper.CommentMapper;
 import com.eleven.studyroom.mapper.PostMapper;
 import com.eleven.studyroom.service.CommentService;
+import com.eleven.studyroom.service.support.UserNameResolver;
 import com.eleven.studyroom.vo.CommentVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,8 @@ public class CommentServiceImpl implements CommentService {
     private CommentMapper commentMapper;
     @Autowired
     private PostMapper postMapper;
+    @Autowired
+    private UserNameResolver userNameResolver;
 
     @Override
     public PageResult<CommentVO> pageByPost(Long postId, PageQuery query) {
@@ -69,7 +72,9 @@ public class CommentServiceImpl implements CommentService {
         postMapper.incrementCommentCount(postId);
 
         log.info("[C端评论] id={} postId={} authorId={}", comment.getId(), postId, authorId);
-        return toVO(comment);
+        CommentVO vo = toVO(comment);
+        userNameResolver.fillAuthorNames(List.of(vo), CommentVO::getAuthorId, CommentVO::setAuthorName);
+        return vo;
     }
 
     @Override
@@ -85,6 +90,7 @@ public class CommentServiceImpl implements CommentService {
                 new Page<>(query.getPage(), query.getPageSize()), wrapper);
         List<CommentVO> rows = result.getRecords().stream()
                 .map(CommentServiceImpl::toVO).toList();
+        userNameResolver.fillAuthorNames(rows, CommentVO::getAuthorId, CommentVO::setAuthorName);
         return PageResult.of(result.getTotal(), rows);
     }
 

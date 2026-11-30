@@ -302,10 +302,12 @@ public class AdminSeatServiceImpl implements AdminSeatService {
             throw BusinessException.fail("座位不存在");
         }
 
-        // 2) 存在待使用预约则禁止删除（契约 4004）
+        // 2) 存在有效占用（待使用 0 或已签到 4）则禁止删除（契约 4004）。
+        //    含已签到：人还在座位上，删座位会让签到记录失去座位关联
         long activeCount = reservationMapper.selectCount(new LambdaQueryWrapper<Reservation>()
                 .eq(Reservation::getSeatId, seatId)
-                .eq(Reservation::getReserveStatus, ReservationStatus.PENDING.getCode()));
+                .in(Reservation::getReserveStatus,
+                        ReservationStatus.PENDING.getCode(), ReservationStatus.CHECKED_IN.getCode()));
         if (activeCount > 0) {
             log.info("[B端删除座位] 拒绝：存在 {} 条未完成预约 seatId={}", activeCount, seatId);
             throw BusinessException.of(BizCode.SEAT_HAS_ACTIVE_RESERVATION);

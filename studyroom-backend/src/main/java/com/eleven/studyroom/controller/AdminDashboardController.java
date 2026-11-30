@@ -4,6 +4,8 @@ import com.eleven.studyroom.common.Result;
 import com.eleven.studyroom.service.DashboardService;
 import com.eleven.studyroom.vo.CategoryDistVO;
 import com.eleven.studyroom.vo.DashboardStatsVO;
+import com.eleven.studyroom.vo.HotRoomVO;
+import com.eleven.studyroom.vo.TimeSlotPreferenceVO;
 import com.eleven.studyroom.vo.TrendVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,9 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * B 端数据看板（契约 B48 ~ B51）。
+ * B 端数据看板（契约 B48 ~ B54）。
  *
- * <p>四个接口都是只读聚合，无需操作人信息，因此不接收 {@code HttpServletRequest}、
+ * <p>六个接口都是只读聚合，无需操作人信息，因此不接收 {@code HttpServletRequest}、
  * 也不写审计 —— 查看看板不改变任何状态，记账只会把审计表刷满。</p>
  */
 @RestController
@@ -64,5 +66,25 @@ public class AdminDashboardController {
     @GetMapping("/post-category")
     public Result<List<CategoryDistVO>> postCategory() {
         return Result.success(dashboardService.postCategoryDist());
+    }
+
+    /**
+     * GET /api/admin/dashboard/hot-rooms —— 热门自习室 TOP5（B53）。
+     *
+     * <p>按累计预约单量倒序，已软删自习室不参与；可能少于 5 条，也可能为空。</p>
+     */
+    @GetMapping("/hot-rooms")
+    public Result<List<HotRoomVO>> hotRooms() {
+        return Result.success(dashboardService.hotRooms());
+    }
+
+    /**
+     * GET /api/admin/dashboard/time-slots —— 用户预约时段偏好（B54）。
+     *
+     * <p>恒定返回 3 条（上午/下午/晚间），无预约的时段 count=0。</p>
+     */
+    @GetMapping("/time-slots")
+    public Result<List<TimeSlotPreferenceVO>> timeSlots() {
+        return Result.success(dashboardService.timeSlotPreference());
     }
 }

@@ -215,7 +215,7 @@ async function submit() {
 .mark__text {
   display: flex;
   flex-direction: column;
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
   color: #fff;
@@ -223,7 +223,7 @@ async function submit() {
 
 .mark__text em {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 10px;
   font-style: normal;
   letter-spacing: 0.16em;
   color: rgba(255, 255, 255, 0.42);
@@ -235,21 +235,21 @@ async function submit() {
 
 .pwd__eyebrow {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   color: rgba(147, 189, 251, 0.75);
 }
 
 .pwd__head h1 {
   margin-top: 8px;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
   color: #fff;
 }
 
 .pwd__tip {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.7;
   color: rgba(255, 255, 255, 0.5);
 }
@@ -259,7 +259,7 @@ async function submit() {
 }
 
 .pwd__panel :deep(.el-form-item__label) {
-  font-size: 12.5px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.62);
 }
 
@@ -272,7 +272,7 @@ async function submit() {
 .pwd__foot {
   margin-top: 22px;
   padding-top: 16px;
-  font-size: 12px;
+  font-size: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 

@@ -21,6 +21,10 @@ import java.time.LocalDateTime;
  * {@code insertStrategy/updateStrategy = NEVER} 双保险把它从写入语句里彻底排除，
  * 同时 {@code select = false} 避免无谓地把生成列读回来。</p>
  *
+ * <p><b>1.1 占用窗口是 {@code IN (0,4)}：</b>待使用(0) 与已签到(4) 都算「有效占用」。
+ * 签到是 0→4 的原地更新，键值不变，座位继续锁到 endTime；若生成列仍只认 0，
+ * 用户一签到座位图就会把「正在使用」的座位显示成可选，直接导致重复售卖。</p>
+ *
  * <p><b>2. 关于乐观锁：</b>本表<b>没有 version 列</b>（DDL 里 search 不到 version，
  * 只有 user/admin 的 token_version，那是 JWT 吊销版本号）。
  * 并发正确性由「数据库唯一索引 + CAS UPDATE」保证：
@@ -53,8 +57,22 @@ public class Reservation {
     /** 时段编码 1/2/3 */
     private Integer timeSlot;
 
-    /** 0 待使用 / 1 已完成 / 2 已取消 / 3 已释放 */
+    /** 0 待使用 / 1 已完成 / 2 已取消 / 3 已释放 / 4 已签到（使用中） */
     private Integer reserveStatus;
+
+    /**
+     * 签到时刻（普通字段，非生成列）；仅 reserve_status 为 4 或 1 时非空。
+     *
+     * <p><b>为什么显式声明列名：</b>字段是 {@code checkInTime}，MySQL 列是 {@code check_in_time}。
+     * MyBatis-Plus 的驼峰推导会把 {@code checkInTime} 拼成 {@code checkin_time}（少一个下划线），
+     * 与真实列名不符；显式 {@code @TableField} 直接消除这个歧义。</p>
+     *
+     * <p><b>只写一次：</b>签到（C32 自助 / B52 代核销）首次写入 {@code NOW()}；
+     * 重复签到幂等返回成功，<b>不覆盖</b>本字段；定时结单（4 → 1）也不改写它。
+     * 因此该字段一旦有值即为「真实到馆时刻」，可用于迟到时长分析。</p>
+     */
+    @TableField("check_in_time")
+    private LocalDateTime checkInTime;
 
     /** 结单时刻（普通字段，非生成列）；仅 reserve_status=1 有值 */
     private LocalDateTime settleTime;
@@ -63,7 +81,7 @@ public class Reservation {
     private LocalDateTime createTime;
 
     /**
-     * 生成列 active_key：seatId_reserveDate_timeSlot，仅 reserve_status=0 时非 NULL。
+     * 生成列 active_key：seatId_reserveDate_timeSlot，仅 reserve_status IN (0,4) 时非 NULL。
      * 唯一索引 uk_active 由此保证「一座位一时段仅一个有效预约」。
      * 只读，永不写。
      */
@@ -72,7 +90,7 @@ public class Reservation {
     private String activeKey;
 
     /**
-     * 生成列 user_active_key：userId_reserveDate_timeSlot，仅 reserve_status=0 时非 NULL。
+     * 生成列 user_active_key：userId_reserveDate_timeSlot，仅 reserve_status IN (0,4) 时非 NULL。
      * 唯一索引 uk_user_active 由此保证「一用户一天一时段仅一个有效预约」。
      * 只读，永不写。
      */

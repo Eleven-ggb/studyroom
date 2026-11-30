@@ -31,8 +31,12 @@ public interface AdminPostService {
      */
     void deletePost(LoginUser operator, Long id, String ip);
 
-    /** 评论分页列表（B30） */
-    PageResult<CommentVO> pageComments(Long postId, Long authorId, AdminPageQuery query);
+    /**
+     * 评论分页列表（B30）。
+     *
+     * @param author 作者筛选原文：用户 ID 或账号名（见 {@code UserNameResolver#resolveAuthorIds}）
+     */
+    PageResult<CommentVO> pageComments(Long postId, String author, AdminPageQuery query);
 
     /**
      * 删除评论（B31）：物理删除 + 同事务把 post.comment_count 原子减 1。

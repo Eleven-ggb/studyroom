@@ -9,7 +9,7 @@ import request from '../request'
  * @param {Object} [params]
  * @param {string} [params.title] 标题模糊
  * @param {number} [params.categoryId]
- * @param {number} [params.authorId]
+ * @param {string|number} [params.author] 作者：用户 ID 或账号名（后端先精确后模糊）
  * @param {number} [params.page]
  * @param {number} [params.pageSize]
  * @param {string} [params.sort] 默认 createTime；亦可 likeCount 等真实字段

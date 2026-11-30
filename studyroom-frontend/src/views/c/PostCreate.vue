@@ -184,7 +184,7 @@ onMounted(() => {
   align-items: center;
   margin-bottom: 14px;
   padding: 4px 0;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
   cursor: pointer;
   background: none;
@@ -214,14 +214,14 @@ onMounted(() => {
 
 .editor__eyebrow {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--color-primary);
 }
 
 .editor__title {
   margin-top: 4px;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-main);
@@ -229,7 +229,7 @@ onMounted(() => {
 
 .editor__desc {
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -243,7 +243,7 @@ onMounted(() => {
 
 .editor__form :deep(.el-form-item__label) {
   padding-bottom: 6px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -288,7 +288,7 @@ onMounted(() => {
 .guide__list li {
   position: relative;
   padding-left: 22px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.65;
   color: var(--text-muted);
   counter-increment: guide;
@@ -313,7 +313,7 @@ onMounted(() => {
 .guide__list b {
   display: block;
   margin-bottom: 2px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-text-secondary);
 }

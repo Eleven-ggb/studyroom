@@ -16,6 +16,7 @@ import { getPosts } from '@/api/community'
 import { useSystemStore } from '@/stores/system'
 import { useUserStore } from '@/stores/user'
 import { excerpt } from '@/utils/display'
+import { categoryTint } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 const router = useRouter()
@@ -179,7 +180,9 @@ onMounted(() => {
             >
               <div class="post__body">
                 <div class="post__top">
-                  <span class="post__cat">{{ categoryName(post.categoryId) }}</span>
+                  <span class="post__cat" :class="categoryTint(categoryName(post.categoryId))">
+                    {{ categoryName(post.categoryId) }}
+                  </span>
                   <h2 class="post__title">{{ post.title }}</h2>
                 </div>
                 <p class="post__excerpt">{{ excerpt(post.content, 96) }}</p>
@@ -281,14 +284,14 @@ onMounted(() => {
 
 .community__eyebrow {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--color-primary);
 }
 
 .community__title {
   margin-top: 6px;
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -336,7 +339,7 @@ onMounted(() => {
 
 .toolbar__sort :deep(.el-radio-button__inner) {
   padding: 8px 14px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .chips {
@@ -347,7 +350,7 @@ onMounted(() => {
 
 .chip {
   padding: 5px 13px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -420,16 +423,18 @@ onMounted(() => {
 .post__cat {
   flex-shrink: 0;
   padding: 1px 7px;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 18px;
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  /* 颜色与后台「帖子管理」同源：categoryTint 注入 --tag-bg / --tag-fg */
+  color: var(--tag-fg, var(--color-primary));
+  background-color: var(--tag-bg, var(--color-primary-soft));
   border-radius: var(--radius-sm);
 }
 
 .post__title {
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
   color: var(--text-main);
@@ -445,7 +450,7 @@ onMounted(() => {
 .post__excerpt {
   margin-top: 4px;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--text-muted);
   text-overflow: ellipsis;
@@ -458,7 +463,7 @@ onMounted(() => {
   gap: 12px;
   align-items: center;
   margin-top: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -501,7 +506,7 @@ onMounted(() => {
 }
 
 .pager__total {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -520,7 +525,7 @@ onMounted(() => {
 }
 
 .sidecard__title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -535,7 +540,7 @@ onMounted(() => {
 .sidecat button {
   width: 100%;
   padding: 7px 10px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--color-text-secondary);
   text-align: left;
   cursor: pointer;
@@ -563,7 +568,7 @@ onMounted(() => {
 
 .sidecard__text {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text-muted);
 }
@@ -601,11 +606,11 @@ onMounted(() => {
   }
 
   .community__title {
-    font-size: 21px;
+    font-size: 22px;
   }
 
   .community__desc {
-    font-size: 12.5px;
+    font-size: 14px;
   }
 
   .community__head .el-button {

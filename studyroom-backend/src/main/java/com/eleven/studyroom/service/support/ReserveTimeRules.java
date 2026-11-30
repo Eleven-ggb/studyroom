@@ -42,6 +42,18 @@ public class ReserveTimeRules {
     /** 可预约窗口：含当天连续 7 个自然日（D0~D6） */
     public static final int BOOKING_WINDOW_DAYS = 7;
 
+    /**
+     * 签到宽限期（分钟）：用户自助签到窗口 = {@code [startTime, startTime + 30min]}。
+     *
+     * <p><b>系统常量，不是字典字段</b>（PRD 1.3）：不随自习室或时段变化。
+     * 它<b>只约束 C32 自助签到</b>；B52 代核销的上界是 {@code endTime}，与本常量无关
+     * （两者下界同为 {@code startTime}）。</p>
+     *
+     * <p>实现须用 {@code startTime.plus(30, MINUTE)} 计算，<b>不得写死 13:30</b>：
+     * 上午 08:00 场应为 08:30，晚间 18:00 场应为 18:30。</p>
+     */
+    public static final int CHECK_IN_GRACE_MINUTES = 30;
+
     /** 业务时区：与数据源 serverTimezone 保持一致 */
     public static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
 
@@ -132,6 +144,64 @@ public class ReserveTimeRules {
         }
         LocalDateTime startAt = reserveDate.atTime(slot.getStartTime());
         return now().isBefore(startAt);
+    }
+
+    // ==================== 签到时间窗（C32 / B52 共用下界） ====================
+
+    /**
+     * 时段开始时刻 = {@code reserveDate + startTime}。
+     *
+     * <p><b>C32 与 B52 的签到下界都是它</b>：早于该时刻，用户不可能到馆，
+     * 管理员也不得代签（提前代签会把座位锁到 endTime，构成占座漏洞）。</p>
+     *
+     * @return 字典缺行或日期为空时返回 null（调用方按数据异常处理）
+     */
+    public LocalDateTime slotStartAt(LocalDate reserveDate, TimeSlotDictionary slot) {
+        if (reserveDate == null || slot == null || slot.getStartTime() == null) {
+            return null;
+        }
+        return reserveDate.atTime(slot.getStartTime());
+    }
+
+    /**
+     * 时段结束时刻 = {@code reserveDate + endTime}。
+     *
+     * <p>三种用途：B52 代核销上界、定时释放（0→3）、定时结单（4→1）。</p>
+     */
+    public LocalDateTime slotEndAt(LocalDate reserveDate, TimeSlotDictionary slot) {
+        if (reserveDate == null || slot == null || slot.getEndTime() == null) {
+            return null;
+        }
+        return reserveDate.atTime(slot.getEndTime());
+    }
+
+    /**
+     * 用户自助签到截止时刻 = {@code startTime + 30 分钟}（C32 的 2009 边界）。
+     *
+     * <p>与 {@link #slotEndAt} 的区别是本文档最容易被实现搞错的地方：
+     * C32 的上界是 <b>startTime + 30min</b>（如 13:30），B52 的上界才是 <b>endTime</b>（如 17:00）。
+     * 同一个 2009，两种触发条件，见接口文档 2.4。</p>
+     */
+    public LocalDateTime checkInDeadlineAt(LocalDate reserveDate, TimeSlotDictionary slot) {
+        LocalDateTime startAt = slotStartAt(reserveDate, slot);
+        return startAt == null ? null : startAt.plusMinutes(CHECK_IN_GRACE_MINUTES);
+    }
+
+    /**
+     * 取时段字典，找不到即视为数据异常。
+     *
+     * <p>reservation 里的 time_slot 一定是建档时从字典校验过的，查不到说明字典被删过或
+     * 数据被脏改。此时不能静默放过（否则签到永远算不出时间窗），按 400 参数错误抛出，
+     * 让运维在日志里一眼看到。</p>
+     */
+    public TimeSlotDictionary requireSlot(Integer code) {
+        TimeSlotDictionary slot = findByCode(code);
+        if (slot == null || slot.getStartTime() == null || slot.getEndTime() == null) {
+            log.error("[时段字典缺失] timeSlot={}，签到/结单无法计算时间窗", code);
+            throw new BusinessException(BizCode.FAIL.getCode(),
+                    "预约时段数据异常，请联系管理员", org.springframework.http.HttpStatus.BAD_REQUEST);
+        }
+        return slot;
     }
 
     /** 便于日志与前端兜底：时段名，字典缺失时返回空串 */

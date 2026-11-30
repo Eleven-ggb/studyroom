@@ -160,14 +160,14 @@ onMounted(load)
 
 .nlist__eyebrow {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--color-primary);
 }
 
 .nlist__title {
   margin-top: 8px;
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-main);
@@ -175,7 +175,7 @@ onMounted(load)
 
 .nlist__desc {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -197,7 +197,7 @@ onMounted(load)
 .toolbar__count {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -245,7 +245,7 @@ onMounted(load)
 .item__title {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 600;
   line-height: 1.45;
   color: #1f2937;
@@ -275,7 +275,7 @@ onMounted(load)
   gap: 7px;
   align-items: center;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: #9ca3af;
 }
 
@@ -320,7 +320,7 @@ onMounted(load)
 
 .item__ph {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.88);
 }
@@ -336,11 +336,11 @@ onMounted(load)
   }
 
   .nlist__title {
-    font-size: 21px;
+    font-size: 22px;
   }
 
   .nlist__desc {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .toolbar {
@@ -378,19 +378,19 @@ onMounted(load)
   }
 
   .item__title {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.5;
   }
 
   .item__excerpt {
     margin-top: 5px;
-    font-size: 12.5px;
+    font-size: 14px;
     line-height: 1.6;
   }
 
   .item__meta {
     margin-top: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 

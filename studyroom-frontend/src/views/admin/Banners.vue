@@ -133,7 +133,6 @@ onMounted(load)
     <header class="ap__head">
       <div>
         <h1 class="ap__title">轮播图管理</h1>
-        <p class="ap__desc">C 端首页轮播位，按排序值升序展示；建议尺寸 1200×420</p>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新增轮播图</el-button>
     </header>
@@ -270,7 +269,7 @@ onMounted(load)
   display: block;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -279,7 +278,7 @@ onMounted(load)
 .link {
   display: block;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -287,7 +286,7 @@ onMounted(load)
 
 .sorttip {
   margin-left: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 </style>

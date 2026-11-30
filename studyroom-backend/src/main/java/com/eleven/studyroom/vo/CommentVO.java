@@ -24,6 +24,12 @@ public class CommentVO {
     /** 评论人 id */
     private Long authorId;
 
+    /**
+     * 评论人账号名（{@code user.username}），由 {@code UserNameResolver} 回填。
+     * 用户不存在时为 null，前端回落显示 authorId。
+     */
+    private String authorName;
+
     /** 评论时间 */
     private LocalDateTime createTime;
 }

@@ -20,6 +20,12 @@
         r.reserve_date,
         r.time_slot,
         r.reserve_status,
+        <!--
+          必须显式别名：map-underscore-to-camel-case 会把 check_in_time 转成 checkInTime（大写 I），
+          而 VO 字段是契约规定的 checkinTime（小写 i），不加别名就映射不上、字段恒为 null。
+          别名本身不含下划线，MyBatis 按属性名精确匹配，正好命中。
+        -->
+        r.check_in_time   AS checkinTime,
         r.settle_time,
         r.create_time,
         u.username       AS username,
@@ -122,6 +128,93 @@
         SET reserve_status = 2
         WHERE id = #{id}
           AND reserve_status = 0
+    </update>
+
+    <!--
+      按 (id, userId) 查单条 VO（C32 幂等分支 / 签到成功后回填）。
+
+      复用 listColumns，保证与列表返回的字段完全一致：前端「就地更新该行」时
+      不需要再判断哪些字段缺失，roomName / seatNo / slotName / checkinTime 都在。
+      check_in_time 经 map-underscore-to-camel-case 映射为 VO 的 checkinTime。
+    -->
+    <select id="selectVoByIdAndUser" resultType="com.eleven.studyroom.vo.ReservationVO">
+        SELECT
+        <include refid="listColumns"/>
+        FROM reservation r
+        LEFT JOIN `user` u ON u.id = r.user_id
+        LEFT JOIN room rm ON rm.id = r.room_id
+        LEFT JOIN seat s ON s.id = r.seat_id
+        LEFT JOIN time_slot_dictionary t ON t.code = r.time_slot
+        WHERE r.id = #{id}
+          AND r.user_id = #{userId}
+    </select>
+
+    <!--
+      用户自助签到（C32）：CAS 0 → 4，带 user_id 防越权、带 reserve_status=0 防重复。
+
+      · 只 SET reserve_status 与 check_in_time；生成列不得出现（MySQL ERROR 3105），
+        且 0→4 时 active_key 表达式结果不变（已是 IN (0,4)），座位继续占用到 endTime。
+      · affectedRows=0 时由 Service 重查一次：仍是 4 → 幂等成功；1/2/3 → 2010。
+      · 不做「先查后改」：并发下两次签到请求都查到 0 会双双成功，这里是单条原子 UPDATE。
+    -->
+    <update id="checkInByIdAndUser">
+        UPDATE reservation
+        SET reserve_status = 4,
+            check_in_time = #{checkInTime}
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND reserve_status = 0
+    </update>
+
+    <!--
+      管理员代核销（B52）：与上面同一条 CAS，唯一差别是不带 user_id。
+      时间窗（[startTime, endTime]）已在 Service 校验，SQL 只做原子状态迁移。
+    -->
+    <update id="forceCheckInById">
+        UPDATE reservation
+        SET reserve_status = 4,
+            check_in_time = #{checkInTime}
+        WHERE id = #{id}
+          AND reserve_status = 0
+    </update>
+
+    <!--
+      定时释放（爽约）：0 → 3，时段结束仍未签到。
+
+      为什么是 endTime 而不是 startTime + 30 分钟：
+        13:30 只关闭签到入口，记录仍为 0，直到 endTime 才释放 —— 这样 13:30–endTime 之间
+        调用签到稳定返回 2009（已过签到时间），而不是 2010（状态不可签到）。
+      为什么用相关子查询而不是 JOIN：
+        MySQL 的多表 UPDATE **不支持 ORDER BY / LIMIT**，而分批限流必须要 LIMIT。
+        改成单表 UPDATE + 标量子查询即可合法使用 LIMIT；字典只有 3 行且走主键，
+        逐行求值的开销可以忽略。
+      LIMIT 单批上限 + Service 循环，避免一次性锁住大量行拖慢其它写入。
+      只更新 reserve_status，生成列自动变 NULL，座位回收。
+    -->
+    <update id="releaseExpired">
+        UPDATE reservation
+        SET reserve_status = 3
+        WHERE reserve_status = 0
+          AND TIMESTAMP(reserve_date,
+                (SELECT t.end_time FROM time_slot_dictionary t WHERE t.code = reservation.time_slot)) &lt;= #{now}
+        LIMIT #{limit}
+    </update>
+
+    <!--
+      定时结单（履约）：4 → 1，写 settle_time。
+
+      与释放必须分成两条：B49 趋势图 type=used 按 settle_time 分组，
+      若与释放合写成一条 CASE 语句，settle_time 无法只对已签到生效，used 曲线会恒为 0。
+      未签到的那批写 3 且不写 settle_time（爽约不是履约）。
+    -->
+    <update id="settleCheckedIn">
+        UPDATE reservation
+        SET reserve_status = 1,
+            settle_time = #{now}
+        WHERE reserve_status = 4
+          AND TIMESTAMP(reserve_date,
+                (SELECT t.end_time FROM time_slot_dictionary t WHERE t.code = reservation.time_slot)) &lt;= #{now}
+        LIMIT #{limit}
     </update>
 
 </mapper>

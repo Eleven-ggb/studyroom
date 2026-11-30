@@ -35,14 +35,14 @@ const router = useRouter()
 }
 
 .nf__title {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--color-primary-ink);
 }
 
 .nf__desc {
   margin-bottom: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-muted);
 }
 </style>

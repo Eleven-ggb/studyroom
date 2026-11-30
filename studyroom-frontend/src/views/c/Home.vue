@@ -290,7 +290,7 @@ const latestNotice = () => announcements.value[0] || null
 .slide__tag {
   display: inline-block;
   padding: 3px 10px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: #fff;
   background-color: rgba(255, 255, 255, 0.18);
@@ -300,7 +300,7 @@ const latestNotice = () => announcements.value[0] || null
 
 .slide__title {
   margin-top: 16px;
-  font-size: 38px;
+  font-size: 42px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -334,14 +334,14 @@ const latestNotice = () => announcements.value[0] || null
   bottom: 38px;
   z-index: 1;
   font-family: var(--font-mono);
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.9);
 }
 
 .slide__no em {
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
   color: rgba(255, 255, 255, 0.5);
 }
@@ -352,7 +352,7 @@ const latestNotice = () => announcements.value[0] || null
   right: 48px;
   z-index: 1;
   padding: 5px 14px;
-  font-size: 12px;
+  font-size: 14px;
   color: #fff;
   background-color: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.32);
@@ -368,14 +368,14 @@ const latestNotice = () => announcements.value[0] || null
 
 .hero__eyebrow {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.24em;
   color: rgba(255, 255, 255, 0.6);
 }
 
 .hero__title {
   margin-top: 12px;
-  font-size: 36px;
+  font-size: 40px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -401,7 +401,7 @@ const latestNotice = () => announcements.value[0] || null
 .notice__badge {
   flex-shrink: 0;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-primary);
   background-color: var(--color-primary-soft);
@@ -412,7 +412,7 @@ const latestNotice = () => announcements.value[0] || null
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-main);
   text-align: left;
   white-space: nowrap;
@@ -434,14 +434,14 @@ const latestNotice = () => announcements.value[0] || null
 .notice__date {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
 .notice__more {
   flex-shrink: 0;
   padding-left: 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
   background: none;
   border: none;
@@ -480,7 +480,7 @@ const latestNotice = () => announcements.value[0] || null
 .panel__title {
   position: relative;
   padding-left: 11px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-main);
 }
@@ -498,7 +498,7 @@ const latestNotice = () => announcements.value[0] || null
 }
 
 .panel__more {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
   background: none;
   border: none;
@@ -513,7 +513,8 @@ const latestNotice = () => announcements.value[0] || null
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 46px;
+  /* 行高跟着 15px 标题抬到 52：46 在放大字号后会让分隔线贴住文字下缘 */
+  height: 52px;
   border-bottom: 1px solid #f1f3f6;
 }
 
@@ -525,7 +526,7 @@ const latestNotice = () => announcements.value[0] || null
   flex-shrink: 0;
   width: 18px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   color: #b6bec9;
   text-align: center;
 }
@@ -539,7 +540,7 @@ const latestNotice = () => announcements.value[0] || null
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-main);
   text-align: left;
   white-space: nowrap;
@@ -557,7 +558,7 @@ const latestNotice = () => announcements.value[0] || null
 .rank__meta {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -568,7 +569,7 @@ const latestNotice = () => announcements.value[0] || null
   }
 
   .slide__title {
-    font-size: 30px;
+    font-size: 32px;
   }
 
   .slide__no {
@@ -596,7 +597,7 @@ const latestNotice = () => announcements.value[0] || null
 
   .slide__tag {
     padding: 2px 8px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .slide__title {
@@ -607,7 +608,7 @@ const latestNotice = () => announcements.value[0] || null
 
   .slide__desc {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.5;
   }
 
@@ -615,20 +616,20 @@ const latestNotice = () => announcements.value[0] || null
     height: 34px;
     margin-top: 14px;
     padding: 0 18px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .slide__no {
     right: 18px;
     bottom: 18px;
-    font-size: 20px;
+    font-size: 22px;
   }
 
   .slide__link {
     top: 14px;
     right: 14px;
     padding: 3px 10px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .hero {
@@ -640,7 +641,7 @@ const latestNotice = () => announcements.value[0] || null
   }
 
   .hero__desc {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .notice {
@@ -650,7 +651,7 @@ const latestNotice = () => announcements.value[0] || null
   }
 
   .notice__text {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .notice__date {
@@ -659,7 +660,7 @@ const latestNotice = () => announcements.value[0] || null
 
   .notice__more {
     padding-left: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .columns {
@@ -686,11 +687,11 @@ const latestNotice = () => announcements.value[0] || null
   }
 
   .rank__title {
-    font-size: 12.5px;
+    font-size: 14px;
   }
 
   .rank__meta {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 </style>

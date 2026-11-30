@@ -31,6 +31,15 @@ public class PostVO {
     /** 作者 id */
     private Long authorId;
 
+    /**
+     * 作者账号名（{@code user.username}）。
+     *
+     * <p>由 {@code UserNameResolver} 从 authorId 回填，不是内容表的列 ——
+     * 内容表不冗余用户名，改名时不会出现「帖子里的旧名字」。
+     * 作者已被清理时可能为 null，前端回落显示 authorId。</p>
+     */
+    private String authorName;
+
     /** 配图 URL 数组，无配图为空数组 */
     private List<String> images;
 

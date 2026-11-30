@@ -13,11 +13,12 @@ import { deletePost, getPosts } from '@/api/admin/posts'
 import { usePagedList } from '@/composables/usePagedList'
 import { useSystemStore } from '@/stores/system'
 import { bizCodeOf } from '@/utils/biz'
+import { categoryTagClass } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 const systemStore = useSystemStore()
 
-const filters = reactive({ title: '', categoryId: '' })
+const filters = reactive({ title: '', categoryId: '', author: '' })
 
 const { rows, total, loading, page, pageSize, load, search, onPageChange, onSizeChange, afterDelete } =
   usePagedList({
@@ -27,19 +28,38 @@ const { rows, total, loading, page, pageSize, load, search, onPageChange, onSize
       const title = filters.title.trim()
       if (title) params.title = title
       if (filters.categoryId) params.categoryId = filters.categoryId
+      // 作者列显示的是账号名，筛选框就吃同一份输入；是 ID 还是名字由后端判断
+      const author = filters.author.trim()
+      if (author) params.author = author
       return params
     },
   })
 
 const categories = computed(() => systemStore.postCategories || [])
 
-function categoryName(id) {
-  return categories.value.find((item) => item.id === id)?.name || '未分类'
-}
+/**
+ * 分类 id → { name, tag }
+ *
+ * 颜色由分类名决定（categoryTagClass），不是 id——分类是运营随时可改名的字典，
+ * 名称才是语义，改名后颜色自动跟着语义走。
+ * 用 Map 预建索引而不是模板里反复 find：翻页 20 行 × 2 次调用也只是一次 O(1) 查找。
+ */
+const UNKNOWN_CATEGORY = { name: '未分类', tag: categoryTagClass('未分类') }
+
+const categoryIndex = computed(() => {
+  const map = new Map()
+  categories.value.forEach((item) => {
+    map.set(item.id, { name: item.name, tag: categoryTagClass(item.name) })
+  })
+  return map
+})
+
+const categoryOf = (id) => categoryIndex.value.get(id) || UNKNOWN_CATEGORY
 
 function reset() {
   filters.title = ''
   filters.categoryId = ''
+  filters.author = ''
   search()
 }
 
@@ -102,7 +122,6 @@ onMounted(() => {
     <header class="ap__head">
       <div>
         <h1 class="ap__title">帖子管理</h1>
-        <p class="ap__desc">审核论坛内容，违规帖子可物理删除（级联评论与点赞，不可恢复）</p>
       </div>
     </header>
 
@@ -125,6 +144,14 @@ onMounted(() => {
       >
         <el-option v-for="item in categories" :key="item.id" :label="item.name" :value="item.id" />
       </el-select>
+      <el-input
+        v-model="filters.author"
+        class="ap-filter__input"
+        placeholder="按作者 ID / 账号名筛选"
+        clearable
+        @keyup.enter="search"
+        @clear="search"
+      />
       <el-button type="primary" @click="search">查询</el-button>
       <el-button @click="reset">重置</el-button>
     </div>
@@ -146,24 +173,32 @@ onMounted(() => {
           </template>
         </el-table-column>
 
-        <el-table-column label="分类" width="110">
+        <el-table-column label="分类" width="124" align="center">
           <template #default="{ row }">
-            <el-tag size="small" effect="plain" type="primary">{{ categoryName(row.categoryId) }}</el-tag>
+            <el-tag size="small" class="cate" :class="categoryOf(row.categoryId).tag">
+              {{ categoryOf(row.categoryId).name }}
+            </el-tag>
           </template>
         </el-table-column>
 
         <el-table-column label="作者" width="100">
           <template #default="{ row }">
-            <span class="ap-mono">#{{ row.authorId }}</span>
+            <!-- authorName 由后端随 PostVO 一起返回；作者已被清理时回落 ID。
+                 两种形态都保留「用户 ID: x」提示，方便去用户管理里核对。 -->
+            <el-tooltip :content="`用户 ID: ${row.authorId}`" placement="top" :show-after="150">
+              <span class="ap-author" :class="{ 'ap-author--id': !row.authorName }">{{ row.authorName || row.authorId || '—' }}</span>
+            </el-tooltip>
           </template>
         </el-table-column>
 
         <el-table-column label="数据" width="150">
           <template #default="{ row }">
             <div class="metrics">
-              <span title="浏览">{{ row.viewCount ?? 0 }} 阅</span>
-              <span title="点赞">{{ row.likeCount ?? 0 }} 赞</span>
-              <span title="评论">{{ row.commentCount ?? 0 }} 评</span>
+              <span class="metric" title="浏览"><b>{{ row.viewCount ?? 0 }}</b>阅</span>
+              <i class="metrics__sep" aria-hidden="true">·</i>
+              <span class="metric" title="点赞"><b>{{ row.likeCount ?? 0 }}</b>赞</span>
+              <i class="metrics__sep" aria-hidden="true">·</i>
+              <span class="metric" title="评论"><b>{{ row.commentCount ?? 0 }}</b>评</span>
             </div>
           </template>
         </el-table-column>
@@ -174,7 +209,7 @@ onMounted(() => {
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="130" align="center" fixed="right">
+        <el-table-column label="操作" width="150" align="center" fixed="right">
           <template #default="{ row }">
             <div class="ap-actions">
               <el-button type="primary" link size="small" :icon="View" @click="openDetail(row)">
@@ -212,14 +247,29 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* 分类名由运营自拟，长名字用省略号收住，不让标签把列撑变形 */
+.cate {
+  max-width: 100%;
+}
+
+.cate :deep(.el-tag__content) {
+  /* flex 子项默认 min-width:auto，不加这行会撑破列而不省略 */
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .postcell {
   min-width: 0;
 }
 
 .postcell__title {
   overflow: hidden;
-  font-size: 13px;
+  /* 1.35 而不是继承 1.6：标题是单行加粗，行间距留太多会和摘要「断开」 */
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1.35;
   color: var(--text-main);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -227,20 +277,42 @@ onMounted(() => {
 
 .postcell__text {
   display: -webkit-box;
-  margin-top: 3px;
+  /* 4px 让标题与摘要之间有一道可见的呼吸缝；
+     两行合计 18.9 + 4 + 16.9 = 39.8，配 14px 上下内边距仍在 56px 行高内 */
+  margin-top: 4px;
   overflow: hidden;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
   color: var(--text-muted);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
 }
 
+/* 数据列：数字深、单位浅，中间用 3px 圆点分隔。
+   整块原来是 12px 浅灰单色，扫读时三个数字会糊成一条线。 */
 .metrics {
   display: flex;
   gap: 8px;
+  align-items: center;
+  font-size: var(--font-size-xs);
+  color: var(--table-head-text);
+  white-space: nowrap;
+}
+
+.metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.metric b {
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--table-cell-text);
+}
+
+.metrics__sep {
+  font-style: normal;
+  color: #c9cdd4;
 }
 </style>

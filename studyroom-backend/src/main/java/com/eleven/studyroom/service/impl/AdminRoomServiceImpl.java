@@ -207,11 +207,17 @@ public class AdminRoomServiceImpl implements AdminRoomService {
 
     // ==================== 私有工具 ====================
 
-    /** 该自习室下 reserve_status=0 的预约数（单表条件查询，按约定留在 Service） */
+    /**
+     * 该自习室下「有效占用」的预约数：{@code reserve_status IN (0,4)}。
+     *
+     * <p>含已签到(4)：人正在里面用，此时删自习室必须拦住（4002）。
+     * 若只数 0，运营删完自习室才会发现有人还在签到状态，数据就断链了。</p>
+     */
     private long countActiveReservationsByRoom(Long roomId) {
         return reservationMapper.selectCount(new LambdaQueryWrapper<Reservation>()
                 .eq(Reservation::getRoomId, roomId)
-                .eq(Reservation::getReserveStatus, ReservationStatus.PENDING.getCode()));
+                .in(Reservation::getReserveStatus,
+                        ReservationStatus.PENDING.getCode(), ReservationStatus.CHECKED_IN.getCode()));
     }
 
     /** 分类必须存在，否则前端下拉框传了脏 id 也能建出自习室，后续 JOIN 出空白 */

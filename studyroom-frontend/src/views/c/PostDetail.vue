@@ -15,6 +15,7 @@ import { ArrowLeft, ChatDotRound, Star, StarFilled, View } from '@element-plus/i
 import { createComment, getPostComments, getPostDetail, setPostLike } from '@/api/community'
 import { useSystemStore } from '@/stores/system'
 import { useUserStore } from '@/stores/user'
+import { categoryTint } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 const route = useRoute()
@@ -216,7 +217,7 @@ onBeforeUnmount(() => {
         <!-- 正文 -->
         <article class="article">
           <header class="article__head">
-            <span class="article__cat">{{ categoryName }}</span>
+            <span class="article__cat" :class="categoryTint(categoryName)">{{ categoryName }}</span>
             <h1 class="article__title">{{ post.title }}</h1>
             <div class="article__meta">
               <span class="article__avatar" aria-hidden="true">
@@ -364,7 +365,7 @@ onBeforeUnmount(() => {
   align-items: center;
   margin-bottom: 14px;
   padding: 4px 0;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--text-muted);
   cursor: pointer;
   background: none;
@@ -398,16 +399,17 @@ onBeforeUnmount(() => {
 .article__cat {
   display: inline-block;
   padding: 2px 9px;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   line-height: 19px;
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  color: var(--tag-fg, var(--color-primary));
+  background-color: var(--tag-bg, var(--color-primary-soft));
   border-radius: var(--radius-sm);
 }
 
 .article__title {
   margin-top: 10px;
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.02em;
@@ -420,7 +422,7 @@ onBeforeUnmount(() => {
   gap: 10px;
   align-items: center;
   margin-top: 14px;
-  font-size: 12px;
+  font-size: 13px;
   color: #9ca3af;
 }
 
@@ -429,7 +431,7 @@ onBeforeUnmount(() => {
   width: 24px;
   height: 24px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: #fff;
   background: linear-gradient(135deg, #1677ff, #5ca0ff);
   border-radius: 50%;
@@ -455,7 +457,7 @@ onBeforeUnmount(() => {
 
 .article__content p {
   margin-bottom: 14px;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.85;
   color: #374151;
   word-break: break-word;
@@ -495,7 +497,7 @@ onBeforeUnmount(() => {
   gap: 6px;
   align-items: center;
   padding: 9px 18px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -523,17 +525,17 @@ onBeforeUnmount(() => {
 }
 
 .likebtn__icon {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .likebtn b {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .article__hint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #b0b7c3;
 }
 
@@ -556,14 +558,14 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 6px;
   align-items: baseline;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-main);
 }
 
 .comments__title em {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
   font-weight: 400;
   color: var(--text-muted);
@@ -584,7 +586,7 @@ onBeforeUnmount(() => {
 
 .editor :deep(.el-textarea__inner) {
   padding: 4px 6px;
-  font-size: 13px;
+  font-size: 14px;
   background-color: transparent;
   border: none;
   box-shadow: none;
@@ -602,7 +604,7 @@ onBeforeUnmount(() => {
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -628,7 +630,7 @@ onBeforeUnmount(() => {
   width: 30px;
   height: 30px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: #64748b;
   background-color: #eef2f7;
   border-radius: 50%;
@@ -646,19 +648,19 @@ onBeforeUnmount(() => {
 }
 
 .comment__meta b {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-text-secondary);
 }
 
 .comment__meta span {
-  font-size: 11px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
 .comment__text {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: #374151;
   word-break: break-word;
@@ -680,7 +682,7 @@ onBeforeUnmount(() => {
   }
 
   .article__title {
-    font-size: 20px;
+    font-size: 22px;
   }
 
   .gallery {

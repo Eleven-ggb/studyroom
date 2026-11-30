@@ -17,6 +17,7 @@ import { createAdmin, getAdmins, updateAdmin } from '@/api/admin/admins'
 import { usePagedList } from '@/composables/usePagedList'
 import { useAdminStore } from '@/stores/admin'
 import { bizCodeOf } from '@/utils/biz'
+import { tagClass } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 const adminStore = useAdminStore()
@@ -170,7 +171,6 @@ onMounted(load)
     <header class="ap__head">
       <div>
         <h1 class="ap__title">管理员管理</h1>
-        <p class="ap__desc">新增账号默认强制首登改密；停用即回收登录权限，不提供物理删除</p>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新增管理员</el-button>
     </header>
@@ -200,7 +200,7 @@ onMounted(load)
 
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.adminStatus === 1 ? 'success' : 'info'" size="small" effect="light">
+            <el-tag size="small" :class="tagClass(row.adminStatus === 1 ? 'success' : 'neutral')">
               {{ row.adminStatus === 1 ? '启用' : '停用' }}
             </el-tag>
           </template>
@@ -208,7 +208,7 @@ onMounted(load)
 
         <el-table-column label="密码状态" width="130" align="center">
           <template #default="{ row }">
-            <el-tag v-if="row.pwdChangeRequired === 1" type="warning" size="small" effect="plain">
+            <el-tag v-if="row.pwdChangeRequired === 1" size="small" :class="tagClass('warning', { flat: true })">
               待首次改密
             </el-tag>
             <span v-else class="ap-muted">已设置</span>
@@ -303,7 +303,7 @@ onMounted(load)
   gap: 6px;
   align-items: center;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-main);
   white-space: nowrap;
@@ -312,7 +312,7 @@ onMounted(load)
 
 .selfmark {
   padding: 0 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 17px;
   color: var(--color-primary);

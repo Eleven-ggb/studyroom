@@ -40,21 +40,21 @@ public class AdminPostController {
      *
      * @param title      标题模糊
      * @param categoryId 分类精确
-     * @param authorId   作者精确
+     * @param author     作者：用户 ID 或账号名（支持 {@code #} 前缀；先精确后模糊）
      * @param sort       createTime / likeCount / viewCount / commentCount
      */
     @GetMapping("/posts")
     public Result<PageResult<PostVO>> pagePosts(
             @RequestParam(required = false) String title,
             @RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false) Long authorId,
+            @RequestParam(required = false) String author,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String pageSize,
             @RequestParam(required = false) String sort,
             @RequestParam(required = false) String order) {
 
         return Result.success(adminPostService.pagePosts(
-                AdminPostQuery.from(title, categoryId, authorId, page, pageSize, sort, order)));
+                AdminPostQuery.from(title, categoryId, author, page, pageSize, sort, order)));
     }
 
     /**
@@ -72,12 +72,12 @@ public class AdminPostController {
      * GET /api/admin/comments —— 评论分页列表（B30）。
      *
      * @param postId   所属帖子精确
-     * @param authorId 评论人精确
+     * @param author   作者：用户 ID 或账号名（支持 {@code #} 前缀；先精确后模糊）
      */
     @GetMapping("/comments")
     public Result<PageResult<CommentVO>> pageComments(
             @RequestParam(required = false) Long postId,
-            @RequestParam(required = false) Long authorId,
+            @RequestParam(required = false) String author,
             @RequestParam(required = false) String page,
             @RequestParam(required = false) String pageSize,
             @RequestParam(required = false) String sort,
@@ -85,7 +85,7 @@ public class AdminPostController {
 
         AdminPageQuery query = AdminPageQuery.from(page, pageSize, sort, order,
                 COMMENT_SORTABLE, AdminPageQuery.SORT_CREATE_TIME, false);
-        return Result.success(adminPostService.pageComments(postId, authorId, query));
+        return Result.success(adminPostService.pageComments(postId, author, query));
     }
 
     /**

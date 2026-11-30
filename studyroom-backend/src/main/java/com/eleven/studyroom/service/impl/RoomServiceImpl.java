@@ -185,9 +185,13 @@ public class RoomServiceImpl implements RoomService {
     /**
      * 查「该自习室 + 该日期 + 该时段」已被有效占用的座位 id。
      *
-     * <p>只认 {@code reserve_status=0}：取消/完成/释放的记录生成列已被 DB 置 NULL，
-     * 本就不占用座位；这里显式带上条件只是为了让 SQL 能走 {@code idx_room_date}，
-     * 不必扫全表再过滤。</p>
+     * <p><b>有效占用 = {@code reserve_status IN (0,4)}</b>（待使用 + 已签到）：
+     * 已签到的人还坐在那儿，若只认 0，座位图会把正在使用的座位画成「可选」，
+     * 用户点下去虽然会被唯一索引挡住（2001），但体验上等于系统在骗人。
+     * 该口径必须与生成列 {@code active_key} 的表达式（{@code IN (0,4)}）严格一致。</p>
+     *
+     * <p>取消/完成/释放的记录生成列已被 DB 置 NULL，本就不占用座位；
+     * 这里显式带上条件只是为了让 SQL 能走 {@code idx_room_date}，不必扫全表再过滤。</p>
      *
      * <p>{@code select(Reservation::getSeatId)} 只取一列，避免把整行（含 created 等）拉回来。</p>
      */
@@ -197,7 +201,8 @@ public class RoomServiceImpl implements RoomService {
                 .eq(Reservation::getRoomId, roomId)
                 .eq(Reservation::getReserveDate, reserveDate)
                 .eq(Reservation::getTimeSlot, timeSlot)
-                .eq(Reservation::getReserveStatus, ReservationStatus.PENDING.getCode()));
+                .in(Reservation::getReserveStatus,
+                        ReservationStatus.PENDING.getCode(), ReservationStatus.CHECKED_IN.getCode()));
         return reserved.stream()
                 .map(Reservation::getSeatId)
                 .filter(Objects::nonNull)

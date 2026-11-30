@@ -400,7 +400,7 @@ async function confirmLogout() {
 .admin-side__name {
   display: flex;
   flex-direction: column;
-  font-size: 15px;
+  font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.2;
   color: #111827;
@@ -411,7 +411,7 @@ async function confirmLogout() {
 .admin-side__name em {
   margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
   letter-spacing: 0.12em;
@@ -435,9 +435,9 @@ async function confirmLogout() {
   --el-menu-text-color: var(--admin-sidebar-text);
   --el-menu-active-color: var(--color-primary);
   --el-menu-hover-bg-color: var(--admin-sidebar-hover);
-  --el-menu-item-height: 46px;
-  --el-menu-sub-item-height: 40px;
-  --el-menu-item-font-size: 14px;
+  --el-menu-item-height: 50px;
+  --el-menu-sub-item-height: 44px;
+  --el-menu-item-font-size: var(--font-size-base);
   --el-menu-base-level-padding: 12px;
   /* 二级缩进 = base + level-padding = 12 + 28 = 40px */
   --el-menu-level-padding: 28px;
@@ -491,12 +491,12 @@ async function confirmLogout() {
 /* 一级「折叠组」标题：与菜单项同高同圆角，视觉上就是一行可展开的导航 */
 .admin-menu :deep(.el-sub-menu__title) {
   position: relative;
-  height: 46px;
+  height: 50px;
   margin: 3px 0;
   padding: 0 12px !important;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 500;
-  line-height: 46px;
+  line-height: 50px;
   color: var(--admin-sidebar-text);
   border-radius: var(--radius);
   transition: color var(--duration-fast) ease;
@@ -531,11 +531,11 @@ async function confirmLogout() {
 }
 
 .admin-menu :deep(.el-menu-item) {
-  height: 46px;
+  height: 50px;
   margin: 3px 0;
   padding: 0 12px !important;
-  font-size: 14px;
-  line-height: 46px;
+  font-size: var(--font-size-base);
+  line-height: 50px;
   color: var(--admin-sidebar-text);
   border-radius: var(--radius);
   transition:
@@ -545,23 +545,23 @@ async function confirmLogout() {
 
 /* 二级项：文字缩进到 40px，浅蓝块仍与一级项同宽（与图二一致） */
 .admin-menu :deep(.el-sub-menu .el-menu-item) {
-  height: 40px;
+  height: 44px;
   margin: 2px 0;
-  padding: 0 12px 0 40px !important;
-  font-size: 13px;
-  line-height: 40px;
+  padding: 0 12px 0 42px !important;
+  font-size: var(--font-size-sm);
+  line-height: 44px;
 }
 
 .admin-menu__icon {
-  margin-right: 10px;
-  font-size: 16px;
+  margin-right: 11px;
+  font-size: 18px;
   color: inherit;
   transition: color var(--duration-fast) ease;
 }
 
 .admin-menu :deep(.el-sub-menu .el-menu-item .admin-menu__icon) {
-  margin-right: 9px;
-  font-size: 15px;
+  margin-right: 10px;
+  font-size: 16px;
 }
 
 /* Hover：浅灰底 + 主色字 */
@@ -584,7 +584,7 @@ async function confirmLogout() {
   top: 50%;
   left: 0; /* 导轨贴激活块左缘，与图二一致（块高 40/46px、导轨 20px 居中，避开 8px 圆角） */
   width: 3px;
-  height: 20px;
+  height: 22px;
   content: '';
   background-color: var(--color-primary);
   border-radius: 0 3px 3px 0;
@@ -632,7 +632,7 @@ async function confirmLogout() {
   top: 50%;
   left: 0;
   width: 3px;
-  height: 20px;
+  height: 22px;
   content: '';
   background-color: var(--color-primary);
   border-radius: 0 3px 3px 0;
@@ -648,11 +648,11 @@ async function confirmLogout() {
   flex-shrink: 0;
   gap: 7px;
   align-items: center;
-  height: 44px;
+  height: 46px;
   padding: 0 18px;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: #b0b7c3;
   white-space: nowrap;
   border-top: 1px solid #f1f3f6;
@@ -710,9 +710,9 @@ async function confirmLogout() {
 
 .admin-toggle {
   display: grid;
-  width: 34px;
-  height: 34px;
-  font-size: 18px;
+  width: 38px;
+  height: 38px;
+  font-size: 19px;
   color: var(--admin-sidebar-text);
   cursor: pointer;
   background: none;
@@ -735,7 +735,7 @@ async function confirmLogout() {
 
 .admin-header__crumb {
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
 }
 
 .admin-header__crumb :deep(.el-breadcrumb__inner),
@@ -763,7 +763,7 @@ async function confirmLogout() {
 
 .admin-header__date {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   color: #9ca3af;
   font-variant-numeric: tabular-nums;
 }
@@ -792,9 +792,9 @@ async function confirmLogout() {
 
 .admin-header__avatar {
   display: grid;
-  width: 32px;
-  height: 32px;
-  font-size: 13px;
+  width: 34px;
+  height: 34px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: #fff;
   background-image: linear-gradient(135deg, #4096ff, #1677ff);
@@ -812,14 +812,14 @@ async function confirmLogout() {
 }
 
 .admin-header__id b {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: #1f2937;
 }
 
 .admin-header__id i {
   margin-top: 1px;
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-style: normal;
   font-weight: 400;
   color: #9ca3af;
@@ -834,7 +834,8 @@ async function confirmLogout() {
 .admin-content {
   flex: 1;
   min-height: 0; /* 允许在 flex 列里收缩，滚动条才会落到内容区 */
-  padding: 24px;
+  /* 字号收小后，内容区四边各让出 4px：表格不再顶到侧栏和滚动条上 */
+  padding: 28px;
   overflow-x: hidden;
   overflow-y: auto;
   background-color: var(--app-bg);

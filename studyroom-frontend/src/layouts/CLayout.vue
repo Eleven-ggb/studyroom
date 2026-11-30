@@ -327,7 +327,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .brand__text {
   display: flex;
   flex-direction: column;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0.01em;
@@ -336,7 +336,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 .brand__text em {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 10px;
   font-style: normal;
   font-weight: 400;
   letter-spacing: 0.18em;
@@ -450,7 +450,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 }
 
 .c-user__caret {
-  font-size: 11px;
+  font-size: 12px;
   color: #9ca3af;
   transition: transform var(--duration-fast) ease;
 }
@@ -465,7 +465,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   width: 30px;
   height: 30px;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #fff;
   background-color: var(--color-primary);
@@ -482,7 +482,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .c-user__name {
   max-width: 96px;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -537,13 +537,13 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   gap: 16px;
   padding-top: 20px;
   padding-bottom: 20px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .c-footer__meta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.02em;
 }
 
@@ -596,7 +596,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   gap: 12px;
   min-height: 52px;
   padding: 0 20px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-main);
   text-decoration: none;
   transition: background-color var(--duration-fast) ease;
@@ -604,7 +604,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
 .c-drawer__index {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-style: normal;
   letter-spacing: 0.06em;
   color: #c3cdda;
@@ -615,7 +615,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 }
 
 .c-drawer__arrow {
-  font-size: 16px;
+  font-size: 17px;
   color: #c3cdda;
 }
 
@@ -658,7 +658,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .c-drawer__link {
   flex: 1;
   padding: 8px 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary, #4b5563);
   text-align: center;
   text-decoration: none;
@@ -686,7 +686,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
   .c-nav__item {
     padding: 0 10px;
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .c-nav__item::after {
@@ -711,7 +711,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   }
 
   .brand__text {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .c-nav {
@@ -724,7 +724,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
   .c-login {
     padding: 8px 6px;
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .c-burger {

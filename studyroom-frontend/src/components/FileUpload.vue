@@ -236,7 +236,7 @@ function removeAt(index) {
 }
 
 .fu__spin {
-  font-size: 18px;
+  font-size: 21px;
   animation: fu-spin 1s linear infinite;
 }
 
@@ -248,7 +248,7 @@ function removeAt(index) {
 
 .fu__percent {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* 删除按钮：平时半隐，hover / 键盘聚焦时完全显现 */
@@ -260,7 +260,7 @@ function removeAt(index) {
   width: 20px;
   height: 20px;
   padding: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: #fff;
   cursor: pointer;
   background-color: rgba(15, 23, 42, 0.62);
@@ -286,7 +286,7 @@ function removeAt(index) {
   left: 4px;
   padding: 0 5px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 16px;
   color: #fff;
   background-color: rgba(15, 23, 42, 0.5);
@@ -303,7 +303,7 @@ function removeAt(index) {
   gap: 4px;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   cursor: pointer;
   background-color: #fafbfc;
@@ -319,12 +319,12 @@ function removeAt(index) {
 }
 
 .fu__plus {
-  font-size: 18px;
+  font-size: 21px;
 }
 
 .fu__tip {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text-muted);
 }

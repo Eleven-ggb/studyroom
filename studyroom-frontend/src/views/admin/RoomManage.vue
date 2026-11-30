@@ -17,6 +17,7 @@ import { Plus, Search } from '@element-plus/icons-vue'
 import { createRoom, deleteRoom, getRooms, updateRoom } from '@/api/admin/rooms'
 import { useSystemStore } from '@/stores/system'
 import { optionsOf, roomStatus } from '@/utils/constants'
+import { roomTagClass } from '@/utils/tag'
 
 const router = useRouter()
 const systemStore = useSystemStore()
@@ -277,7 +278,6 @@ onMounted(async () => {
     <header class="manage__head">
       <div>
         <h1 class="manage__title">自习室管理</h1>
-        <p class="manage__desc">维护自习室基础信息、开放状态与座位规模</p>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新增自习室</el-button>
     </header>
@@ -336,7 +336,7 @@ onMounted(async () => {
               <div class="roomcell__text">
                 <p class="roomcell__name">{{ row.name }}</p>
                 <p class="roomcell__id">
-                  {{ row.categoryName }} · ROOM-{{ String(row.id).padStart(3, '0') }}
+                  {{ row.categoryName }}
                 </p>
               </div>
             </div>
@@ -351,21 +351,21 @@ onMounted(async () => {
           </template>
         </el-table-column>
 
-        <el-table-column label="座位数" width="64" align="center">
+        <el-table-column label="座位数" width="86" align="center">
           <template #default="{ row }">
             <span class="mono">{{ row.totalSeats ?? 0 }}</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="70" align="center">
+        <el-table-column label="状态" width="92" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.roomStatus === 1 ? 'success' : 'info'" size="small" effect="light">
+            <el-tag size="small" :class="roomTagClass(row.roomStatus)">
               {{ roomStatus[row.roomStatus] }}
             </el-tag>
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="204" align="center" fixed="right">
+        <el-table-column label="操作" width="216" align="center" fixed="right">
           <template #default="{ row }">
             <div class="rowactions">
               <el-button type="primary" link size="small" @click="openSeats(row)">座位管理</el-button>
@@ -490,7 +490,7 @@ onMounted(async () => {
 .manage {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .manage__head {
@@ -501,23 +501,18 @@ onMounted(async () => {
 }
 
 .manage__title {
-  font-size: 18px;
+  font-size: var(--font-size-xl);
   font-weight: 700;
   color: var(--text-main);
 }
 
-.manage__desc {
-  margin-top: 3px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
 
 /* ---------------- 筛选 ---------------- */
 .filter {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 16px 24px;
   background-color: var(--card-bg);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
@@ -544,13 +539,16 @@ onMounted(async () => {
 }
 
 .tablebox :deep(.el-table th.el-table__cell) {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
+  height: 42px;
+  padding: 7px 0;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--table-head-text);
   background-color: #fafbfc;
 }
 
 .tablebox :deep(.el-table td.el-table__cell) {
+  height: 56px;
   border-bottom: 1px solid #f1f3f6;
 }
 
@@ -586,7 +584,7 @@ onMounted(async () => {
 
 .roomcell__name {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-main);
   text-overflow: ellipsis;
@@ -594,9 +592,10 @@ onMounted(async () => {
 }
 
 .roomcell__id {
-  margin-top: 2px;
+  margin-top: 1px;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: 12px;
+  line-height: 1.25;
   color: #9ca3af;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -604,7 +603,7 @@ onMounted(async () => {
 
 .mono {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -613,18 +612,18 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 14px 24px;
 }
 
 .tablebox__total {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
 .rowactions {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 10px;
   align-items: center;
   justify-content: center;
 }
@@ -641,7 +640,7 @@ onMounted(async () => {
 }
 
 .dialog__time span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 

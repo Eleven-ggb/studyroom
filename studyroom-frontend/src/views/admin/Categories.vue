@@ -23,6 +23,7 @@ import {
   updatePostCategory,
   updateRoomCategory,
 } from '@/api/admin/categories'
+import { categoryTint } from '@/utils/tag'
 import { useSystemStore } from '@/stores/system'
 import { bizCodeOf } from '@/utils/biz'
 import { dateTimeFormat } from '@/utils/time'
@@ -174,7 +175,6 @@ onMounted(loadCategories)
     <header class="ap__head">
       <div>
         <h1 class="ap__title">分类管理</h1>
-        <p class="ap__desc">自习室与帖子共用一套分类命名规则，名称全站唯一</p>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新增{{ tabLabel }}</el-button>
     </header>
@@ -197,7 +197,13 @@ onMounted(loadCategories)
         <el-table-column label="分类名称" min-width="220">
           <template #default="{ row }">
             <div class="ap-cell">
-              <span class="catmark" aria-hidden="true">{{ (row.name || '?').slice(0, 1) }}</span>
+              <span
+                class="catmark"
+                :class="categoryTint(row.name)"
+                aria-hidden="true"
+              >
+                {{ (row.name || '?').slice(0, 1) }}
+              </span>
               <span class="ap-strong">{{ row.name }}</span>
             </div>
           </template>
@@ -229,7 +235,6 @@ onMounted(loadCategories)
 
       <footer class="ap-table__foot">
         <span class="ap-table__total">共 {{ rows.length }} 个{{ tabLabel }}</span>
-        <span class="ap-muted">分类为全量字典，不支持分页</span>
       </footer>
     </div>
 
@@ -252,7 +257,6 @@ onMounted(loadCategories)
           />
         </el-form-item>
       </el-form>
-      <p class="ap-tip">名称全站唯一，重名会被后端拒绝（4007）。</p>
 
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -268,10 +272,12 @@ onMounted(loadCategories)
   flex-shrink: 0;
   width: 26px;
   height: 26px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  /* 两个 tab 走同一套映射：自习室分类（自习区/研讨区/静音区）也在 CATEGORY_TONE 里，
+     未命中的自定义分类退成 neutral 灰 —— 品牌蓝只留给「没有背景色」的最后兜底 */
+  color: var(--tag-fg, var(--color-primary));
+  background-color: var(--tag-bg, var(--color-primary-soft));
   border-radius: 6px;
   place-items: center;
 }

@@ -18,6 +18,7 @@ import {
 import FileUpload from '@/components/FileUpload.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { bizCodeOf } from '@/utils/biz'
+import { publishTagClass } from '@/utils/tag'
 import { dateTimeFormat } from '@/utils/time'
 
 const filters = reactive({ title: '', publishStatus: '' })
@@ -177,7 +178,6 @@ onMounted(load)
     <header class="ap__head">
       <div>
         <h1 class="ap__title">资讯管理</h1>
-        <p class="ap__desc">面向 C 端的内容运营位；草稿发布后才对外可见</p>
       </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新建资讯</el-button>
     </header>
@@ -234,7 +234,7 @@ onMounted(load)
 
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.publishStatus === 1 ? 'success' : 'info'" size="small" effect="light">
+            <el-tag size="small" :class="publishTagClass(row.publishStatus)">
               {{ row.publishStatus === 1 ? '已发布' : '草稿' }}
             </el-tag>
           </template>
@@ -325,7 +325,6 @@ onMounted(load)
         </el-form-item>
       </el-form>
 
-      <p class="ap-tip">保存后为草稿状态，需在列表中点击「发布」才会推送到 C 端。</p>
 
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -340,7 +339,7 @@ onMounted(load)
 <style scoped>
 .newscell__title {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-main);
   white-space: nowrap;
@@ -349,10 +348,10 @@ onMounted(load)
 
 .newscell__text {
   display: -webkit-box;
-  margin-top: 3px;
+  margin-top: 1px;
   overflow: hidden;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
   color: var(--text-muted);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;

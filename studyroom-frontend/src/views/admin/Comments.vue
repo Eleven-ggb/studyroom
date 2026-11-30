@@ -2,7 +2,7 @@
 /**
  * 评论审核（B30 / B31）
  *
- * 支持按帖子 ID、作者 ID 定位；删除为物理删除，帖子 commentCount 同事务 -1。
+ * 支持按帖子 ID、作者（ID 或账号名）定位；删除为物理删除，帖子 commentCount 同事务 -1。
  */
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -12,7 +12,7 @@ import { usePagedList } from '@/composables/usePagedList'
 import { bizCodeOf } from '@/utils/biz'
 import { dateTimeFormat } from '@/utils/time'
 
-const filters = reactive({ postId: '', authorId: '' })
+const filters = reactive({ postId: '', author: '' })
 
 const { rows, total, loading, page, pageSize, load, search, onPageChange, onSizeChange, afterDelete } =
   usePagedList({
@@ -20,14 +20,16 @@ const { rows, total, loading, page, pageSize, load, search, onPageChange, onSize
     params: () => {
       const params = {}
       if (filters.postId !== '' && filters.postId !== null) params.postId = filters.postId
-      if (filters.authorId !== '' && filters.authorId !== null) params.authorId = filters.authorId
+      // 账号名原样上送，由后端判断是 ID 还是用户名（前端不猜，免得中文名被当 ID 拒掉）
+      const author = filters.author.trim()
+      if (author) params.author = author
       return params
     },
   })
 
 function reset() {
   filters.postId = ''
-  filters.authorId = ''
+  filters.author = ''
   search()
 }
 
@@ -79,7 +81,6 @@ onMounted(load)
     <header class="ap__head">
       <div>
         <h1 class="ap__title">评论管理</h1>
-        <p class="ap__desc">按帖子或作者定位评论，删除后帖子评论数同步更新</p>
       </div>
     </header>
 
@@ -93,9 +94,9 @@ onMounted(load)
         @clear="search"
       />
       <el-input
-        v-model="filters.authorId"
+        v-model="filters.author"
         class="ap-filter__input"
-        placeholder="按作者 ID 筛选"
+        placeholder="按作者 ID / 账号名筛选"
         clearable
         @keyup.enter="search"
         @clear="search"
@@ -124,9 +125,13 @@ onMounted(load)
           </template>
         </el-table-column>
 
-        <el-table-column label="作者" width="110">
+        <el-table-column label="作者" width="120">
           <template #default="{ row }">
-            <span class="ap-mono">#{{ row.authorId }}</span>
+            <!-- authorName 由后端随 CommentVO 一起返回；作者已注销时回落 ID。
+                 两种形态都挂「用户 ID: x」提示，方便去用户管理里核对 -->
+            <el-tooltip :content="`用户 ID: ${row.authorId}`" placement="top" :show-after="150">
+              <span class="ap-author" :class="{ 'ap-author--id': !row.authorName }">{{ row.authorName || row.authorId || '—' }}</span>
+            </el-tooltip>
           </template>
         </el-table-column>
 
@@ -169,16 +174,23 @@ onMounted(load)
 </template>
 
 <style scoped>
+/* 帖子引用号：浅蓝胶囊，与座位号同族（都是「编号」而非「状态」） */
 .postref {
+  display: inline-block;
+  padding: 0 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--tag-info-fg);
+  background-color: var(--tag-info-bg);
+  border-radius: 4px;
 }
 
 .comment-text {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--color-text-secondary);
   -webkit-box-orient: vertical;

@@ -132,14 +132,14 @@ onMounted(load)
 
 .alist__eyebrow {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   color: var(--color-primary);
 }
 
 .alist__title {
   margin-top: 8px;
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-main);
@@ -147,7 +147,7 @@ onMounted(load)
 
 .alist__desc {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -169,7 +169,7 @@ onMounted(load)
 .toolbar__count {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -226,7 +226,7 @@ onMounted(load)
 
 .item__date span {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   color: #9ca3af;
 }
 
@@ -236,7 +236,7 @@ onMounted(load)
 
 .item__title {
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
   color: var(--text-main);
@@ -253,7 +253,7 @@ onMounted(load)
   display: -webkit-box;
   margin-top: 5px;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--text-muted);
   -webkit-box-orient: vertical;
@@ -284,11 +284,11 @@ onMounted(load)
   }
 
   .alist__title {
-    font-size: 21px;
+    font-size: 22px;
   }
 
   .alist__desc {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .toolbar {
@@ -322,7 +322,7 @@ onMounted(load)
   }
 
   .item__date strong {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .item__title {
@@ -330,7 +330,7 @@ onMounted(load)
   }
 
   .item__excerpt {
-    font-size: 12px;
+    font-size: 14px;
     -webkit-line-clamp: 2;
   }
 

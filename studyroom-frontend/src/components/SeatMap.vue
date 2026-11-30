@@ -107,7 +107,7 @@ function pick(seat) {
 }
 
 .seatmap__landmark-text {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.32em;
   color: var(--text-muted);
 }
@@ -121,7 +121,7 @@ function pick(seat) {
 
 .seatmap__row {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #9ca3af;
   text-align: center;
 }
@@ -137,7 +137,7 @@ function pick(seat) {
   padding: 0;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-primary);
   background-color: #fff;
   border: 1px solid #b9d6ff;
@@ -181,7 +181,7 @@ function pick(seat) {
 
   .seat {
     height: 32px;
-    font-size: 9px;
+    font-size: 11px;
     border-radius: 3px;
   }
 
@@ -195,7 +195,7 @@ function pick(seat) {
   }
 
   .seatmap__landmark-text {
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.24em;
   }
 }

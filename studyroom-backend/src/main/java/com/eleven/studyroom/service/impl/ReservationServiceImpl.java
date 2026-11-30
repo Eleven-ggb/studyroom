@@ -28,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -40,7 +41,7 @@ import java.util.Objects;
  * <ul>
  *   <li>{@code uk_active(active_key = seatId_date_slot)}：同一座位同一时段只能有一条有效预约；</li>
  *   <li>{@code uk_user_active(user_active_key = userId_date_slot)}：同一用户同一天同一时段只能有一条；</li>
- *   <li>两者只对 {@code reserve_status=0} 求值，取消/结单后自动变 NULL，天然释放。</li>
+ *   <li>两者只对 {@code reserve_status IN (0,4)}（待使用/已签到）求值，取消/结单/释放后自动变 NULL。</li>
  * </ul>
  * <p>冲突时 MySQL 抛 1062，Spring 转成 {@link DuplicateKeyException}，按索引名映射成 2004 / 2001。
  * 「先 select 再 insert」的写法在并发下必然漏判（两个请求同时查到「没人约」），所以这里坚决不写。</p>
@@ -148,11 +149,14 @@ public class ReservationServiceImpl implements ReservationService {
             return BizCode.ALREADY_RESERVED_SLOT;
         }
         if (seatKeyHit) {
+            // 补一次归属确认：已签到(4) 也占用 userActiveKey，必须与生成列口径（IN (0,4)）一致，
+            // 否则「用户已签到后又来约同一时段」会被误判成 2001「座位已被预约」而不是 2004
             boolean sameUserSameSlot = reservationMapper.exists(new LambdaQueryWrapper<Reservation>()
                     .eq(Reservation::getUserId, userId)
                     .eq(Reservation::getReserveDate, reserveDate)
                     .eq(Reservation::getTimeSlot, timeSlot)
-                    .eq(Reservation::getReserveStatus, ReservationStatus.PENDING.getCode()));
+                    .in(Reservation::getReserveStatus,
+                            ReservationStatus.PENDING.getCode(), ReservationStatus.CHECKED_IN.getCode()));
             return sameUserSameSlot ? BizCode.ALREADY_RESERVED_SLOT : BizCode.SEAT_OCCUPIED;
         }
         return null;
@@ -220,6 +224,87 @@ public class ReservationServiceImpl implements ReservationService {
         log.info("[取消预约] 成功 id={} userId={} seatId={} date={} slot={}",
                 reservationId, userId, reservation.getSeatId(),
                 reservation.getReserveDate(), reservation.getTimeSlot());
+    }
+
+    // ==================== C32 到馆签到 ====================
+
+    /**
+     * 到馆签到。
+     *
+     * <p><b>不加 @Transactional：</b>全程只有一条 CAS UPDATE，天然原子。
+     * 若包了事务，幂等分支的「回查 + 返回 VO」会把事务拉长，而这里没有任何多语句一致性需求。</p>
+     *
+     * <p><b>时间窗与「释放时点」是两件事：</b>窗口 {@code [startTime, startTime+30min]} 只关签到入口；
+     * 13:30 之后记录仍是待使用(0)，要到 endTime 才被定时任务置为已释放(3)。
+     * 正因如此，13:31 调用会命中第 5 条 → 2009「已过签到时间」，
+     * 而不是被状态码拦成 2010「状态不可签到」。</p>
+     */
+    @Override
+    public ReservationVO checkIn(Long userId, Long reservationId) {
+        LocalDateTime now = reserveTimeRules.now();
+
+        // 1) 归属校验：不存在与属于他人返回同一个 2007（防枚举）。带 userId 的 VO 查询顺带拿到派生字段
+        ReservationVO vo = reservationMapper.selectVoByIdAndUser(reservationId, userId);
+        if (vo == null) {
+            log.debug("[签到] 不存在或无权 userId={} id={}", userId, reservationId);
+            throw BusinessException.of(BizCode.RESERVATION_NOT_FOUND);
+        }
+        // 2) 幂等：已是已签到 → 成功返回，不覆盖 checkinTime（双击/重试不应报错）
+        if (ReservationStatus.isCheckedIn(vo.getReserveStatus())) {
+            log.debug("[签到] 幂等命中 id={} userId={} checkinTime={}",
+                    reservationId, userId, vo.getCheckinTime());
+            reservationVoAssembler.decorate(List.of(vo));
+            return vo;
+        }
+        // 3) 终态（1 已完成 / 2 已取消 / 3 已释放）→ 2010。必须早于时间判定
+        if (ReservationStatus.isTerminal(vo.getReserveStatus())) {
+            log.debug("[签到] 状态不可签到 id={} status={}", reservationId, vo.getReserveStatus());
+            throw BusinessException.of(BizCode.CANNOT_CHECK_IN);
+        }
+
+        // 4/5) 时间窗：[startTime, startTime + 30min]，两端闭区间
+        TimeSlotDictionary slot = reserveTimeRules.requireSlot(vo.getTimeSlot());
+        LocalDateTime startAt = reserveTimeRules.slotStartAt(vo.getReserveDate(), slot);
+        LocalDateTime deadline = reserveTimeRules.checkInDeadlineAt(vo.getReserveDate(), slot);
+        if (now.isBefore(startAt)) {
+            log.debug("[签到] 未到签到时间 id={} startAt={} now={}", reservationId, startAt, now);
+            throw BusinessException.of(BizCode.NOT_REACHED_CHECK_IN);
+        }
+        if (now.isAfter(deadline)) {
+            log.debug("[签到] 已过签到时间 id={} deadline={} now={}", reservationId, deadline, now);
+            throw BusinessException.of(BizCode.PASSED_CHECK_IN);
+        }
+
+        // 6) CAS 0 → 4：带 userId 与 reserve_status=0，并发下只有一条能成功
+        int rows = reservationMapper.checkInByIdAndUser(reservationId, userId, now);
+        if (rows == 0) {
+            // 被并发签到 / 刚被取消 / 刚被定时任务释放。重查一次区分「幂等成功」与「状态不符」
+            Reservation latest = reservationMapper.selectById(reservationId);
+            if (latest != null && ReservationStatus.isCheckedIn(latest.getReserveStatus())) {
+                log.debug("[签到] CAS 未命中但已是已签到，按幂等成功处理 id={}", reservationId);
+                ReservationVO current = reservationMapper.selectVoByIdAndUser(reservationId, userId);
+                if (current != null) {
+                    reservationVoAssembler.decorate(List.of(current));
+                    return current;
+                }
+            }
+            log.info("[签到] CAS 未命中 id={} userId={}（已被并发签到/取消/释放）", reservationId, userId);
+            throw BusinessException.of(BizCode.CANNOT_CHECK_IN);
+        }
+
+        log.info("[签到] 成功 id={} userId={} seatId={} date={} slot={} checkinTime={}",
+                reservationId, userId, vo.getSeatId(), vo.getReserveDate(), vo.getTimeSlot(), now);
+        // 回查取最新的 checkinTime 与派生字段，直接给前端就地更新
+        ReservationVO updated = reservationMapper.selectVoByIdAndUser(reservationId, userId);
+        if (updated != null) {
+            reservationVoAssembler.decorate(List.of(updated));
+            return updated;
+        }
+        // 极端兜底（回查瞬间被删）：用签到前的 VO 打上本地状态，保证响应结构不破
+        vo.setReserveStatus(ReservationStatus.CHECKED_IN.getCode());
+        vo.setReserveStatusName(ReservationStatus.CHECKED_IN.getName());
+        vo.setCheckinTime(now);
+        return vo;
     }
 
     // ==================== 私有工具 ====================
