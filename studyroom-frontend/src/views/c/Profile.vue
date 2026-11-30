@@ -7,7 +7,6 @@
  * C32 POST /reservations/{id}/check-in  到馆签到
  * C22 GET /posts               我的帖子（后端无「按 token 取我的」接口，取一页后按 authorId 过滤）
  * C28 GET /comments/my         我的评论
- * C30 GET /feedbacks/my        我的反馈
  *
  * 各页签懒加载：切到哪个才请求哪个，避免一进页面打 4 个接口。
  */
@@ -35,7 +34,6 @@ const tabs = [
   { key: 'info', label: '个人信息', icon: User },
   { key: 'reservation', label: '我的预约', icon: Tickets },
   { key: 'posts', label: '我的帖子', icon: Document },
-  { key: 'feedbacks', label: '我的反馈', icon: Collection },
   { key: 'comments', label: '我的评论', icon: ChatDotRound },
   { key: 'password', label: '修改密码', icon: Lock },
 ]
@@ -373,36 +371,7 @@ async function handleCheckIn(row) {
   }
 }
 
-/**
- * C29 提交反馈：成功后清空输入并刷新「我的反馈」
- * 联系方式默认带出手机号，用户可改；留空则不下发 contact（保持后端默认行为）
- * @returns {Promise<void>}
- */
-async function submitFeedback() {
-  if (feedbackSubmitting.value) return
-  const content = feedbackForm.content.trim()
-  if (!content) {
-    ElMessage.warning('请先填写反馈内容')
-    return
-  }
 
-  feedbackSubmitting.value = true
-  try {
-    const payload = { content, type: Number(feedbackForm.type) }
-    const contact = feedbackForm.contact.trim()
-    if (contact) payload.contact = contact
-
-    await createFeedback(payload)
-    ElMessage.success('反馈已提交，处理结果会在这里更新')
-    feedbackForm.content = ''
-    feedbacksLoaded.value = true
-    await loadMyFeedbacks()
-  } catch {
-    // 400 / 401 已由拦截器提示，保留内容让用户重试
-  } finally {
-    feedbackSubmitting.value = false
-  }
-}
 
 /* ---------------- 编辑资料（C07） ---------------- */
 const profileVisible = ref(false)
@@ -562,7 +531,6 @@ async function handleLogout() {
           <header class="content__head content__head--row">
             <div>
               <h1>个人信息</h1>
-              <p>昵称、头像与手机号可自行修改；用户名与注册时间由系统维护。</p>
             </div>
             <el-button :icon="EditPen" @click="openProfileEdit">编辑资料</el-button>
           </header>
@@ -625,37 +593,37 @@ async function handleLogout() {
             <!-- PC：表格 -->
             <el-table v-loading="reservationLoading" :data="reservations" class="rtable" :border="false">
               <el-table-column prop="roomName" label="自习室" min-width="160" show-overflow-tooltip />
-              <el-table-column label="座位号" width="86">
+              <el-table-column label="座位号" width="72">
                 <template #default="{ row }">
                   <span class="seatno">{{ row.seatNo }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="日期" width="112">
+              <el-table-column label="日期" width="104">
                 <template #default="{ row }">{{ row.reserveDate }}</template>
               </el-table-column>
-              <el-table-column label="时段" width="80">
+              <el-table-column label="时段" width="64">
                 <template #default="{ row }">{{ row.slotName }}</template>
               </el-table-column>
-              <el-table-column label="状态" width="92">
+              <el-table-column label="状态" width="96">
                 <template #default="{ row }">
                   <el-tag size="small" :class="reserveTagClass(row.reserveStatus)">
                     {{ row.reserveStatusName || reserveStatusLabel(row.reserveStatus) }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="签到时间" width="118">
+              <el-table-column label="签到时间" width="112">
                 <template #default="{ row }">
                   <span :class="row.checkinTime ? 'checkin-at' : 'muted'">
                     {{ row.checkinTime ? dateTimeFormat(row.checkinTime, 'MM-DD HH:mm') : '—' }}
                   </span>
                 </template>
               </el-table-column>
-              <el-table-column label="创建时间" width="140">
+              <el-table-column label="创建时间" width="152">
                 <template #default="{ row }">
                   <span class="muted">{{ dateTimeFormat(row.createTime) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" width="120" align="center">
+              <el-table-column label="操作" width="112" align="center">
                 <template #default="{ row }">
                   <el-button
                     v-if="actionOf(row).key === 'checkin'"
@@ -759,7 +727,6 @@ async function handleLogout() {
         <template v-else-if="activeTab === 'posts'">
           <header class="content__head">
             <h1>我的帖子</h1>
-            <p>你发布在交流论坛的内容。</p>
           </header>
           <div v-loading="postsLoading" class="cardbox">
             <ul v-if="myPosts.length" class="feed">
@@ -780,82 +747,12 @@ async function handleLogout() {
           </div>
         </template>
 
-        <!-- 我的反馈 -->
-        <template v-else-if="activeTab === 'feedbacks'">
-          <header class="content__head">
-            <h1>反馈中心</h1>
-            <p>遇到问题或对自习环境有建议，都可以在这里提交；处理结果会同步到下方记录。</p>
-          </header>
 
-          <!-- 提交反馈（C29） -->
-          <div class="fbox">
-            <div class="fbox__head">
-              <h2>提交新反馈</h2>
-              <span>工作日 24 小时内处理</span>
-            </div>
-
-            <el-radio-group v-model="feedbackForm.type" size="small" class="fbox__types">
-              <el-radio-button v-for="item in feedbackTypes" :key="item.value" :value="item.value">
-                {{ item.label }}
-              </el-radio-button>
-            </el-radio-group>
-
-            <el-input
-              v-model="feedbackForm.content"
-              type="textarea"
-              :rows="3"
-              maxlength="300"
-              show-word-limit
-              resize="none"
-              placeholder="请描述遇到的具体问题或建议，例如发生时间、自习室与座位号…"
-            />
-
-            <div class="fbox__foot">
-              <el-input
-                v-model="feedbackForm.contact"
-                class="fbox__contact"
-                maxlength="50"
-                placeholder="联系方式（选填，默认手机号）"
-                clearable
-              />
-              <el-button
-                type="primary"
-                :loading="feedbackSubmitting"
-                :disabled="!feedbackForm.content.trim() || feedbackSubmitting"
-                @click="submitFeedback"
-              >
-                提交反馈
-              </el-button>
-            </div>
-          </div>
-
-          <div class="flabel">
-            <span>反馈记录</span>
-            <em>{{ myFeedbacks.length }}</em>
-          </div>
-
-          <div v-loading="feedbacksLoading" class="cardbox">
-            <ul v-if="myFeedbacks.length" class="feed">
-              <li v-for="item in myFeedbacks" :key="item.id" class="feed__row feed__row--top">
-                <div class="feed__main">
-                  <strong>{{ item.content }}</strong>
-                  <p>{{ feedbackTypeLabel(item.type) }} · {{ dateTimeFormat(item.createTime) }}</p>
-                  <p v-if="item.reply" class="reply">官方回复：{{ item.reply }}</p>
-                </div>
-                <el-tag size="small" :class="handleTagClass(item.handleStatus)">
-                  {{ item.handleStatus === 1 ? '已处理' : '未处理' }}
-                </el-tag>
-              </li>
-            </ul>
-            <el-empty v-else-if="!feedbacksLoading" description="还没有提交过反馈" :image-size="80" />
-          </div>
-        </template>
 
         <!-- 我的评论 -->
         <template v-else-if="activeTab === 'comments'">
           <header class="content__head">
             <h1>我的评论</h1>
-            <p>你在帖子下发表的评论。</p>
           </header>
           <div v-loading="commentsLoading" class="cardbox">
             <ul v-if="myComments.length" class="feed">
@@ -875,7 +772,6 @@ async function handleLogout() {
         <template v-else>
           <header class="content__head">
             <h1>修改密码</h1>
-            <p>修改成功后所有设备将退出登录，需要使用新密码重新登录。</p>
           </header>
 
           <div class="cardbox pwdbox">
@@ -978,10 +874,16 @@ async function handleLogout() {
 </template>
 
 <style scoped>
+/* ==========================================================================
+   个人中心
+   令牌与列表页同源：12px 卡片圆角、24 的节奏、28/18/14/12 的字阶。
+   这里原本是 8px 圆角 + 19px 标题 + 8/12px 内边距的另一套规格，
+   从列表页点进「我的账户」会有明显的视觉降级感，故整体并入 c-tokens。
+   ========================================================================== */
 .profile__layout {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--c-gap);
   align-items: start;
 }
 
@@ -990,17 +892,17 @@ async function handleLogout() {
   position: sticky;
   top: 88px;
   overflow: hidden;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .side__user {
   display: flex;
+  gap: var(--c-space-2);
   align-items: center;
-  gap: 10px;
-  padding: 18px 16px;
-  border-bottom: 1px solid var(--border-color);
+  padding: var(--c-space-2);
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
 .side__avatar {
@@ -1009,10 +911,10 @@ async function handleLogout() {
   width: 40px;
   height: 40px;
   overflow: hidden;
-  font-size: 17px;
+  font-size: var(--c-font-card-sm);
   font-weight: 600;
   color: #fff;
-  background-color: var(--color-primary);
+  background-color: var(--c-primary);
   border-radius: 50%;
   place-items: center;
 }
@@ -1031,129 +933,143 @@ async function handleLogout() {
 
 .side__ident strong {
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--c-font-body);
   font-weight: 600;
-  color: var(--text-main);
+  color: var(--c-text-card);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .side__ident span {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
 .side__status {
   flex-shrink: 0;
   margin-left: auto;
-  padding: 1px 6px;
-  font-size: 12px;
-  color: var(--color-success);
+  padding: 2px 8px;
+  font-size: var(--c-font-tag);
+  font-weight: 500;
+  color: var(--c-success);
   background-color: #ecfdf5;
-  border-radius: var(--radius-sm);
+  border-radius: var(--c-radius-tag);
 }
 
 .side__status.is-banned {
-  color: var(--color-danger);
+  color: var(--c-danger);
   background-color: #fef2f2;
 }
 
 .side__nav {
   display: flex;
   flex-direction: column;
-  padding: 8px;
+  gap: 2px;
+  padding: var(--c-space-1);
 }
 
 .side__item {
   display: flex;
+  gap: var(--c-space-1);
   align-items: center;
-  gap: 9px;
-  height: 40px;
-  padding: 0 10px;
-  font-size: 14px;
-  color: var(--text-secondary);
+  height: var(--c-control-h);
+  padding: 0 var(--c-space-2);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
   text-align: left;
+  cursor: pointer;
   background: none;
   border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+  border-radius: var(--c-radius-control);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
 }
 
 .side__item .el-icon {
   font-size: 14px;
-  color: #9ca3af;
+  color: var(--c-text-meta);
 }
 
 .side__item em {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--c-font-meta);
   font-style: normal;
-  color: #b6bec9;
+  color: var(--c-text-meta);
 }
 
 .side__item:hover {
-  color: var(--color-primary);
-  background-color: #f7f9fc;
+  color: var(--c-text-card);
+  background-color: var(--c-surface-sunken);
 }
 
 .side__item.is-active {
   font-weight: 600;
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
 }
 
 .side__item.is-active .el-icon {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .side__logout {
   width: 100%;
-  height: 44px;
-  font-size: 14px;
-  color: var(--text-muted);
+  height: var(--c-control-h);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
+  cursor: pointer;
   background: none;
   border: none;
-  border-top: 1px solid var(--border-color);
-  cursor: pointer;
+  border-top: 1px solid var(--c-border-soft);
 }
 
 .side__logout:hover {
-  color: var(--color-danger);
+  color: var(--c-danger);
 }
 
 /* ---------------- 右侧内容 ---------------- */
 .content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--c-gap);
   min-width: 0;
 }
 
+/* 每个 tab 的标题就是这个页面的 H1：用列表页的 28px，从「我的帖子」
+   跳进来标题不缩水，是消除跳变最关键的一处 */
 .content__head h1 {
-  font-size: 19px;
+  font-size: var(--c-font-h1);
   font-weight: 700;
-  color: var(--text-main);
+  line-height: var(--c-lh-h1);
+  letter-spacing: -0.02em;
+  color: var(--c-text-h1);
 }
 
 .content__head p {
-  margin-top: 4px;
-  font-size: 14px;
-  color: var(--text-muted);
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-body);
+  line-height: 1.6;
+  color: var(--c-text-sub);
 }
 
 .content__head--row {
   display: flex;
-  gap: 16px;
+  gap: var(--c-space-2);
   align-items: flex-end;
   justify-content: space-between;
 }
 
-/* 修改密码 */
-.pwdbox {
-  padding: 24px 24px 18px;
+/* 页头按钮与输入框同高：Element 默认 32px 比 C 端控件矮一档 */
+.content__head :deep(.el-button) {
+  height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
+/* 修改密码：需要压过 .cardbox 的 8/24，所以带上前缀 */
+.cardbox.pwdbox {
+  padding: var(--c-card-pad);
 }
 
 .pwdform {
@@ -1162,26 +1078,28 @@ async function handleLogout() {
 
 .pwdnote {
   max-width: 460px;
-  margin-top: 6px;
-  padding-top: 14px;
-  font-size: 12px;
-  line-height: 1.7;
-  color: #9ca3af;
-  border-top: 1px solid #f1f3f6;
+  margin-top: var(--c-space-1);
+  padding-top: var(--c-space-2);
+  font-size: var(--c-font-meta);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-meta);
+  border-top: 1px solid var(--c-border-soft);
 }
 
 .profile-dialog__tip {
   margin: 2px 0 0 72px;
-  font-size: 12px;
+  font-size: var(--c-font-meta);
   line-height: 1.6;
-  color: var(--text-muted);
+  color: var(--c-text-meta);
 }
 
+/* 卡片内自带列表：行自己给 16 的上下留白，容器再补 8，
+   首末行到卡片边缘正好 24，和左右留白对齐 */
 .cardbox {
-  padding: 8px 20px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-space-1) var(--c-card-pad);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .cardbox--flush {
@@ -1192,11 +1110,11 @@ async function handleLogout() {
 /* 个人信息 */
 .infolist > div {
   display: flex;
+  gap: var(--c-space-2);
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid #f1f3f6;
+  padding: var(--c-space-2) 0;
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
 .infolist > div:last-child {
@@ -1204,14 +1122,15 @@ async function handleLogout() {
 }
 
 .infolist dt {
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
 }
 
 .infolist dd {
   margin: 0;
-  font-size: 14px;
-  color: var(--text-main);
+  font-size: var(--c-font-body);
+  font-weight: 500;
+  color: var(--c-text-card);
 }
 
 /* 预约表格 */
@@ -1219,18 +1138,29 @@ async function handleLogout() {
   width: 100%;
 }
 
+/* 时间列不允许折行：140px 装不下「2026-11-26 17:05」，
+   改宽到 152 再显式 nowrap，避免再被单元格 padding 挤成两行。
+   状态列同理：84 装不下 64 宽的标签 + 左右 12 内边距，会截成「…」。 */
+.rtable :deep(.el-table .cell) {
+  white-space: nowrap;
+}
+
+.rtable :deep(.el-table__cell) {
+  font-variant-numeric: tabular-nums;
+}
+
 /* 状态筛选条 */
 .rtoolbar {
   display: flex;
+  gap: var(--c-space-1);
   align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border-color);
+  padding: var(--c-space-2) var(--c-card-pad);
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
 .rtoolbar__label {
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
 }
 
 .rtoolbar__select {
@@ -1240,33 +1170,33 @@ async function handleLogout() {
 .rtoolbar__count {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
 /* 签到时刻：比创建时间重要，用主色；未签到仍用灰 */
 .checkin-at {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--c-font-body);
   font-weight: 500;
-  color: var(--color-success);
+  color: var(--c-success);
 }
 
 .seatno {
   font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--color-primary);
+  font-size: var(--c-font-body);
+  color: var(--c-primary);
 }
 
 .muted {
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-meta);
 }
 
 /* 「已过取消时间」：比横杠多一层信息，颜色压到最浅，不抢待使用标签 */
 .cancel-hint {
-  font-size: 13px;
-  color: #b0b8c4;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
   cursor: help;
 }
 
@@ -1278,11 +1208,11 @@ async function handleLogout() {
 /* 列表类（帖子 / 反馈 / 评论） */
 .feed__row {
   display: flex;
+  gap: var(--c-space-2);
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid #f1f3f6;
+  padding: var(--c-space-2) 0;
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
 .feed__row--top {
@@ -1300,26 +1230,28 @@ async function handleLogout() {
 .feed__main strong {
   display: block;
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--c-font-body);
   font-weight: 500;
-  color: var(--text-main);
+  color: var(--c-text-card);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .feed__main p {
   margin-top: 2px;
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
+/* 回复块与「反馈中心」页的回复气泡同规格：浅蓝底 + 8 圆角 */
 .feed__main .reply {
-  margin-top: 6px;
-  padding: 6px 10px;
-  font-size: 14px;
-  color: var(--color-primary-deep);
-  background-color: var(--color-primary-soft);
-  border-radius: var(--radius-sm);
+  margin-top: var(--c-space-1);
+  padding: var(--c-space-1) 12px;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-primary-deep);
+  background-color: var(--c-primary-soft);
+  border-radius: var(--c-radius-control);
   white-space: normal;
 }
 
@@ -1327,37 +1259,37 @@ async function handleLogout() {
 .pager {
   display: flex;
   justify-content: flex-end;
-  padding: 12px 16px;
-  border-top: 1px solid var(--border-color);
+  padding: var(--c-space-2) var(--c-card-pad);
+  border-top: 1px solid var(--c-border-soft);
 }
 
 /* ---------------- 反馈提交 ---------------- */
 .fbox {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px 20px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  gap: var(--c-space-2);
+  padding: var(--c-card-pad);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .fbox__head {
   display: flex;
-  gap: 12px;
+  gap: var(--c-space-2);
   align-items: baseline;
   justify-content: space-between;
 }
 
 .fbox__head h2 {
-  font-size: 14px;
+  font-size: var(--c-font-card);
   font-weight: 600;
-  color: var(--text-main);
+  color: var(--c-text-card);
 }
 
 .fbox__head span {
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
 .fbox__types {
@@ -1365,13 +1297,13 @@ async function handleLogout() {
 }
 
 .fbox :deep(.el-textarea__inner) {
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
 }
 
 .fbox__foot {
   display: flex;
-  gap: 10px;
+  gap: var(--c-space-1);
   align-items: center;
 }
 
@@ -1380,20 +1312,24 @@ async function handleLogout() {
   max-width: 320px;
 }
 
+.fbox :deep(.el-button) {
+  height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
 .flabel {
   display: flex;
   gap: 6px;
   align-items: baseline;
   padding: 2px 2px 0;
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
 }
 
 .flabel em {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--c-font-meta);
   font-style: normal;
-  color: #9ca3af;
+  color: var(--c-text-meta);
 }
 
 /* ---------------- 响应式 ---------------- */
@@ -1406,7 +1342,7 @@ async function handleLogout() {
 @media (max-width: 768px) {
   .profile__layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--c-space-2);
   }
 
   .side {
@@ -1414,13 +1350,13 @@ async function handleLogout() {
   }
 
   .side__user {
-    padding: 14px;
+    padding: var(--c-space-2);
   }
 
   .side__nav {
     flex-direction: row;
     gap: 4px;
-    padding: 8px;
+    padding: var(--c-space-1);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1433,14 +1369,14 @@ async function handleLogout() {
     flex: 1 0 auto;
     justify-content: center;
     gap: 0;
-    height: 34px;
-    padding: 0 7px;
-    font-size: 14px;
+    height: 36px;
+    padding: 0 var(--c-space-1);
+    font-size: var(--c-font-body);
     white-space: nowrap;
-    background-color: #f5f7fa;
+    background-color: var(--c-surface-sunken);
   }
 
-  /* 移动端收起图标，6 个页签横向滚动 */
+  /* 移动端收起图标，页签横向滚动 */
   .side__item .el-icon {
     display: none;
   }
@@ -1449,26 +1385,14 @@ async function handleLogout() {
     display: none;
   }
 
-  .side__logout {
-    height: 40px;
-  }
-
-  .content__head h1 {
-    font-size: 18px;
-  }
-
-  .content__head p {
-    font-size: 12px;
-  }
-
   .content__head--row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: var(--c-space-1);
   }
 
   .pwdbox {
-    padding: 18px 16px 12px;
+    padding: var(--c-card-pad);
   }
 
   /* 表格切换为卡片 */
@@ -1478,12 +1402,12 @@ async function handleLogout() {
 
   .rcards {
     display: block;
-    padding: 4px 14px;
+    padding: var(--c-space-1) var(--c-card-pad);
   }
 
   .rcard {
-    padding: 12px 0;
-    border-bottom: 1px solid #f1f3f6;
+    padding: var(--c-space-2) 0;
+    border-bottom: 1px solid var(--c-border-soft);
   }
 
   .rcard:last-child {
@@ -1492,44 +1416,44 @@ async function handleLogout() {
 
   .rcard__head {
     display: flex;
+    gap: var(--c-space-1);
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
   }
 
   .rcard__head strong {
     overflow: hidden;
-    font-size: 14px;
+    font-size: var(--c-font-body);
     font-weight: 600;
-    color: var(--text-main);
+    color: var(--c-text-card);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
   .rcard__meta {
     display: flex;
+    gap: var(--c-space-2);
     align-items: center;
-    gap: 12px;
-    margin-top: 6px;
-    font-size: 13px;
-    color: var(--text-muted);
+    margin-top: 4px;
+    font-size: var(--c-font-meta);
+    color: var(--c-text-meta);
   }
 
   .rcard__meta b {
     font-family: var(--font-mono);
     font-weight: 600;
-    color: var(--color-primary);
+    color: var(--c-primary);
   }
 
   .rcard__foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 8px;
+    margin-top: var(--c-space-1);
   }
 
   .cardbox {
-    padding: 4px 14px;
+    padding: var(--c-space-1) var(--c-card-pad);
   }
 
   .cardbox--flush {
@@ -1537,21 +1461,21 @@ async function handleLogout() {
   }
 
   .feed__row {
-    padding: 12px 0;
+    padding: var(--c-space-2) 0;
   }
 
   .feed__main strong {
-    font-size: 14px;
+    font-size: var(--c-font-body);
     white-space: normal;
   }
 
   .pager {
     justify-content: center;
-    padding: 10px 0;
+    padding: var(--c-space-2) 0;
   }
 
   .fbox {
-    padding: 14px;
+    padding: var(--c-card-pad);
   }
 
   .fbox__head {

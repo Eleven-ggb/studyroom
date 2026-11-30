@@ -381,7 +381,7 @@ onMounted(async () => {
 .detail {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--c-space-2);
   min-height: 300px;
 }
 
@@ -390,38 +390,39 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   align-self: flex-start;
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
   background: none;
   border: none;
   cursor: pointer;
+  transition: color var(--duration-fast) ease;
 }
 
 .detail__back:hover {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .card-empty {
-  padding: 40px 0;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-space-5) 0;
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 /* ---------------- 自习室信息 ---------------- */
 .room {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
-  gap: 24px;
-  padding: 20px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  gap: var(--c-space-3);
+  padding: var(--c-card-pad);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .room__cover {
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--c-radius-control);
 }
 
 /* 桌面端让封面撑满信息卡高度，避免图片下方留白 */
@@ -442,158 +443,170 @@ onMounted(async () => {
 .room__titleline {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--c-space-1);
   flex-wrap: wrap;
 }
 
 .room__name {
-  font-size: 22px;
+  font-size: var(--c-font-h1);
   font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
+  line-height: var(--c-lh-h1);
+  letter-spacing: -0.02em;
+  color: var(--c-text-h1);
 }
 
 .room__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: var(--c-space-1);
+  margin-top: var(--c-space-1);
 }
 
 .room__tag {
-  padding: 2px 8px;
-  font-size: 12px;
-  color: var(--text-muted);
-  background-color: #f5f7fa;
-  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--c-space-1);
+  font-size: var(--c-font-tag);
+  font-weight: 500;
+  color: var(--c-tag-fg);
+  background-color: var(--c-tag-bg);
+  border-radius: var(--c-radius-tag);
 }
 
 .room__tag--primary {
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
 }
 
 .room__desc {
-  margin-top: 12px;
-  font-size: 14px;
+  margin-top: var(--c-space-2);
+  font-size: var(--c-font-body);
   line-height: 1.7;
-  color: var(--text-secondary);
+  color: var(--c-text-body);
 }
 
 .room__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border-color);
+  gap: var(--c-space-1) var(--c-space-3);
+  margin-top: var(--c-space-2);
+  padding-top: var(--c-space-2);
+  border-top: 1px solid var(--c-border-soft);
 }
 
 .room__meta li {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  color: var(--text-muted);
+  gap: 6px;
+  font-size: var(--c-font-meta);
+  line-height: var(--c-lh-meta);
+  color: var(--c-text-meta);
 }
 
 .room__meta .el-icon {
   font-size: 13px;
-  color: #9ca3af;
+  color: var(--c-text-meta);
 }
 
 /* ---------------- 选座面板 ---------------- */
 .booking {
-  padding: 20px 24px 24px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  margin-top: var(--c-space-1);
+  padding: var(--c-card-pad);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .booking__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--c-space-2);
 }
 
 .booking__title {
-  font-size: 16px;
+  font-size: var(--c-font-card-sm);
   font-weight: 600;
-  color: var(--text-main);
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
 }
 
 .booking__clock {
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 /* 日期 */
 .dates {
   display: flex;
-  gap: 10px;
-  margin-top: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border-color);
+  gap: 12px;
+  margin-top: var(--c-space-2);
+  padding-bottom: var(--c-space-2);
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
 .date {
   display: flex;
   flex: 0 0 122px;
   flex-direction: column;
-  gap: 1px;
-  padding: 8px 12px;
-  background-color: #fff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--c-space-1) 12px;
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-radius-control);
   cursor: pointer;
   transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease,
     color var(--duration-fast) ease;
 }
 
 .date strong {
-  font-size: 14px;
+  font-size: var(--c-font-body);
   font-weight: 600;
-  color: var(--text-main);
+  color: var(--c-text-card);
 }
 
 .date span {
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 .date:hover {
-  border-color: var(--color-primary);
+  border-color: var(--c-primary);
 }
 
 .date.is-active {
-  background-color: var(--color-primary-soft);
-  border-color: var(--color-primary);
+  background-color: var(--c-primary-soft);
+  border-color: var(--c-primary);
 }
 
 .date.is-active strong,
 .date.is-active span {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 /* 时段 */
 .slots {
   display: flex;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 12px;
+  margin-top: var(--c-space-2);
 }
 
 .slots--loading {
-  gap: 10px;
+  gap: 12px;
 }
 
 .slot-skeleton {
   flex: 0 0 140px;
-  height: 36px;
-  background-color: #f3f5f8;
-  border-radius: var(--radius-pill);
+  height: var(--c-control-h);
+  background-color: var(--c-surface-sunken);
+  border-radius: var(--c-radius-pill);
   animation: slot-pulse 1.2s ease-in-out infinite;
 }
 
@@ -611,64 +624,65 @@ onMounted(async () => {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 16px;
-  background-color: #fff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
+  gap: var(--c-space-1);
+  height: var(--c-control-h);
+  padding: 0 var(--c-space-2);
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-radius-pill);
   cursor: pointer;
   transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease,
     color var(--duration-fast) ease;
 }
 
 .slot__name {
-  font-size: 14px;
+  font-size: var(--c-font-body);
   font-weight: 500;
-  color: var(--text-main);
+  color: var(--c-text-card);
 }
 
 .slot__time {
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 .slot:hover:not(:disabled) {
-  border-color: var(--color-primary);
+  border-color: var(--c-primary);
 }
 
 .slot.is-active {
-  background-color: var(--color-primary-soft);
-  border-color: var(--color-primary);
+  background-color: var(--c-primary-soft);
+  border-color: var(--c-primary);
 }
 
 .slot.is-active .slot__name,
 .slot.is-active .slot__time {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .slot:disabled {
-  background-color: #fafbfc;
+  background-color: var(--c-surface-sunken);
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 .slots-empty {
-  margin-top: 14px;
-  font-size: 14px;
-  color: var(--color-danger);
+  margin-top: var(--c-space-2);
+  font-size: var(--c-font-body);
+  color: var(--c-danger);
 }
 
 /* 图例 */
 .legend {
   display: flex;
   align-items: center;
-  gap: 18px;
-  max-width: 620px;
-  margin: 20px auto 0;
-  font-size: 12px;
-  color: var(--text-muted);
+  gap: var(--c-space-2);
+  max-width: 760px;
+  margin: var(--c-space-3) auto 0;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-sub);
 }
 
 .legend span {
@@ -680,8 +694,9 @@ onMounted(async () => {
 .legend__stat {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 .legend__dot {
@@ -697,13 +712,13 @@ onMounted(async () => {
 }
 
 .legend__dot--mine {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
+  background-color: var(--c-primary);
+  border-color: var(--c-primary);
 }
 
 .legend__dot--taken {
-  background-color: #f3f4f6;
-  border-color: #eceff3;
+  background-color: var(--c-surface-sunken);
+  border-color: var(--c-border);
 }
 
 .booking__mapwrap {
@@ -711,8 +726,8 @@ onMounted(async () => {
 }
 
 .booking__map {
-  max-width: 620px;
-  margin: 16px auto 0;
+  max-width: 760px;
+  margin: var(--c-space-2) auto 0;
 }
 
 /* 底部操作条 */
@@ -720,61 +735,63 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-color);
+  gap: var(--c-space-2);
+  margin-top: var(--c-space-3);
+  padding-top: var(--c-space-2);
+  border-top: 1px solid var(--c-border-soft);
 }
 
 .booking__picked {
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
 }
 
 .booking__picked strong {
   margin-left: 4px;
   font-family: var(--font-mono);
-  font-size: 16px;
-  color: var(--text-main);
+  font-size: var(--c-font-card-sm);
+  font-weight: 600;
+  color: var(--c-text-card);
 }
 
 .booking__picked em {
-  margin-left: 8px;
+  margin-left: var(--c-space-1);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--c-font-meta);
   font-style: normal;
-  color: #b6bec9;
+  color: var(--c-text-meta);
 }
 
 .booking__when {
   margin-top: 2px;
-  font-size: 14px;
-  color: var(--color-primary);
+  font-size: var(--c-font-body);
+  color: var(--c-primary);
 }
 
 .booking__submit {
   min-width: 128px;
-  height: 40px;
+  height: var(--c-control-h);
   font-weight: 600;
+  border-radius: var(--c-radius-control);
 }
 
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 900px) {
   .room {
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 18px;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--c-space-3);
   }
 }
 
 @media (max-width: 768px) {
   .detail {
-    gap: 12px;
+    gap: var(--c-space-2);
   }
 
   .room {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 14px;
+    gap: var(--c-space-2);
+    padding: var(--c-card-pad);
   }
 
   .room__cover :deep(.room-cover) {
@@ -782,38 +799,35 @@ onMounted(async () => {
   }
 
   .room__name {
-    font-size: 21px;
+    font-size: var(--c-font-h1);
   }
 
   .room__desc {
-    margin-top: 8px;
-    font-size: 14px;
-    line-height: 1.65;
+    margin-top: var(--c-space-1);
+    font-size: var(--c-font-body);
+    line-height: var(--c-lh-body);
   }
 
   .room__meta {
-    gap: 6px 14px;
-    margin-top: 10px;
-    padding-top: 10px;
-  }
-
-  .room__meta li {
-    font-size: 12px;
+    gap: var(--c-space-1);
+    margin-top: var(--c-space-2);
+    padding-top: var(--c-space-2);
   }
 
   .booking {
-    padding: 14px 14px 18px;
+    margin-top: 0;
+    padding: var(--c-card-pad);
   }
 
   .booking__clock {
-    font-size: 12px;
+    font-size: var(--c-font-meta);
   }
 
   /* 7 天横向滚动，不做压缩变形 */
   .dates {
-    gap: 8px;
-    margin-top: 12px;
-    padding-bottom: 12px;
+    gap: var(--c-space-1);
+    margin-top: var(--c-space-2);
+    padding-bottom: var(--c-space-2);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -825,16 +839,16 @@ onMounted(async () => {
   .date {
     flex: 0 0 88px;
     align-items: center;
-    padding: 6px 8px;
+    padding: var(--c-space-1);
     text-align: center;
   }
 
   .date strong {
-    font-size: 14px;
+    font-size: var(--c-font-body);
   }
 
   .date span {
-    font-size: 12px;
+    font-size: var(--c-font-meta);
   }
 
   .slots {
@@ -845,58 +859,55 @@ onMounted(async () => {
 
   .slot-skeleton {
     flex: 1;
-    height: 48px;
-    border-radius: var(--radius-sm);
+    height: 52px;
+    border-radius: var(--c-radius-control);
   }
 
   .slot {
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
     height: auto;
-    padding: 6px 4px;
-    border-radius: var(--radius-sm);
+    min-height: 52px;
+    padding: var(--c-space-1) 4px;
+    border-radius: var(--c-radius-control);
   }
 
   .slot__name {
-    font-size: 14px;
+    font-size: var(--c-font-body);
   }
 
   .slot__time {
-    font-size: 12px;
+    font-size: var(--c-font-meta);
     letter-spacing: -0.02em;
   }
 
   .legend {
-    gap: 12px;
+    gap: var(--c-space-2);
     max-width: none;
-    margin-top: 16px;
-    font-size: 12px;
-  }
-
-  .legend__stat {
-    font-size: 12px;
+    margin-top: var(--c-space-2);
+    font-size: var(--c-font-meta);
   }
 
   .booking__map {
     max-width: none;
-    margin-top: 12px;
+    margin-top: var(--c-space-2);
   }
 
   .booking__foot {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    margin-top: 18px;
-    padding-top: 14px;
+    gap: var(--c-space-2);
+    margin-top: var(--c-space-3);
+    padding-top: var(--c-space-2);
   }
 
   .booking__picked strong {
-    font-size: 14px;
+    font-size: var(--c-font-card-sm);
   }
 
   .booking__submit {
     width: 100%;
-    height: 42px;
+    height: 44px;
   }
 }
 </style>

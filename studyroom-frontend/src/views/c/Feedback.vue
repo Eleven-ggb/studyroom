@@ -100,18 +100,16 @@ onMounted(boot)
 
 <template>
   <section class="fb">
-    <header class="fb__head">
-      <p class="fb__eyebrow">FEEDBACK / 反馈中心</p>
-      <h1 class="fb__title">说清问题，我们改得快</h1>
-      <p class="fb__desc">
-        设备故障、环境影响、功能建议都欢迎提交。请尽量写清时间、自习室与座位号，处理结果会回到右侧记录里。
-      </p>
+    <header class="c-page-head">
+      <div class="c-page-head__text">
+        <h1 class="c-page-title">说清问题，我们改得快</h1>
+      </div>
     </header>
 
     <div class="fb__grid">
       <!-- 左：提交表单 -->
       <div class="fb__col">
-        <div class="card form-card">
+        <div class="form-card c-card">
           <div class="form-card__head">
             <h2>提交新反馈</h2>
             <span class="form-card__sla">
@@ -185,13 +183,13 @@ onMounted(boot)
           <em v-if="isLoggedIn" class="rec-head__count">{{ records.length }}</em>
         </div>
 
-        <div v-if="!isLoggedIn" class="card rec-empty">
+        <div v-if="!isLoggedIn" class="rec-empty c-card">
           <p>登录后可查看历史反馈与官方回复。</p>
           <el-button text type="primary" @click="toLogin">去登录 ›</el-button>
         </div>
 
         <div v-else v-loading="loading" class="rec-list">
-          <article v-for="item in records" :key="item.id" class="card rec">
+          <article v-for="item in records" :key="item.id" class="rec c-card">
             <header class="rec__head">
               <span class="rec__type">{{ feedbackTypeLabel(item.type) }}</span>
               <el-tag size="small" :class="handleTagClass(item.handleStatus)">
@@ -209,7 +207,7 @@ onMounted(boot)
             <footer class="rec__meta">{{ dateTimeFormat(item.createTime) }}</footer>
           </article>
 
-          <div v-if="!records.length && !loading" class="card rec-empty">
+          <div v-if="!records.length && !loading" class="rec-empty c-card">
             <p>{{ loaded ? '还没有提交过反馈。' : '暂无记录。' }}</p>
             <span class="rec-empty__tip">遇到问题随时在左侧提交</span>
           </div>
@@ -220,102 +218,115 @@ onMounted(boot)
 </template>
 
 <style scoped>
+/* ==========================================================================
+   反馈中心
+   全套数值读 c-tokens：页头 28/14、卡片内边距 24、字段间距 24、
+   控件统一 40 高 / 8 圆角、标签走全站马卡龙（12 / 500 / 4px）。
+   ========================================================================== */
+
 .fb {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--c-gap);
 }
 
-.fb__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--color-primary);
+/* 长句限宽，行长落在 45~75 字之间，不会横贯整屏 */
+.fb__sub {
+  max-width: 630px;
 }
 
-.fb__title {
-  margin-top: 8px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
-}
-
-.fb__desc {
-  max-width: 560px;
-  margin-top: 8px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--text-muted);
-}
-
-/* 非对称双栏：表单略宽，记录单列滚动 */
+/* 非对称双栏：表单略宽（输入区需要呼吸），记录列稍窄 */
 .fb__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 20px;
+  gap: var(--c-gap);
   align-items: start;
 }
 
 .fb__col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--c-space-2);
   min-width: 0;
 }
 
 /* ---------------- 表单卡 ---------------- */
 .form-card {
-  padding: 22px;
+  padding: var(--c-card-pad);
+}
+
+/* 控件统一 40 高；Element 内部另有 --el-button-size，下面显式兜住 */
+.form-card :deep(.el-input__wrapper) {
+  min-height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
+.form-card :deep(.el-textarea__inner) {
+  padding: 10px 12px;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  border-radius: var(--c-radius-control);
+}
+
+.form-card :deep(.el-button) {
+  height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
 }
 
 .form-card__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 16px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid #f1f3f6;
+  gap: var(--c-gap-tight);
+  padding-bottom: var(--c-space-2);
+  margin-bottom: var(--c-space-3);
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
+/* 卡片级标题：18 / 600，与三页列表的卡片标题同一档 */
 .form-card__head h2 {
-  font-size: 17px;
+  font-size: var(--c-font-card);
   font-weight: 600;
-  color: var(--text-main);
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
 }
 
 .form-card__sla {
   display: inline-flex;
+  flex-shrink: 0;
   gap: 4px;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
+/* 字段之间 24，标签到控件 8 —— 组内 8、组间 24 的固定节奏 */
 .field + .field {
-  margin-top: 16px;
+  margin-top: var(--c-space-3);
 }
 
 .field__label {
   display: flex;
-  gap: 6px;
+  gap: var(--c-space-1);
   align-items: baseline;
-  margin-bottom: 8px;
-  font-size: 14px;
+  margin-bottom: var(--c-space-1);
+  font-size: var(--c-font-body);
   font-weight: 500;
-  color: var(--text-secondary, #4b5563);
+  color: var(--c-text-body);
 }
 
 .field__label em {
-  font-size: 12px;
+  font-size: var(--c-font-meta);
   font-style: normal;
   font-weight: 400;
-  color: #9ca3af;
+  color: var(--c-text-meta);
 }
 
+/* 分段选择：四段等宽，高度对齐输入框 */
 .seg {
+  --el-border-radius-base: var(--c-radius-control);
+
   display: flex;
 }
 
@@ -324,200 +335,214 @@ onMounted(boot)
 }
 
 .seg :deep(.el-radio-button__inner) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  font-size: 14px;
+  height: var(--c-control-h);
+  padding: 0 var(--c-space-1);
+  font-size: var(--c-font-body);
+}
+
+/* Element 把圆角写在 first/last-child 的 inner 上，靠 --el-border-radius-base
+   传递并不可靠，这里显式补齐，首尾才是 8px */
+.seg :deep(.el-radio-button:first-child .el-radio-button__inner) {
+  border-radius: var(--c-radius-control) 0 0 var(--c-radius-control);
+}
+
+.seg :deep(.el-radio-button:last-child .el-radio-button__inner) {
+  border-radius: 0 var(--c-radius-control) var(--c-radius-control) 0;
+}
+
+.seg :deep(.el-radio-button:only-child .el-radio-button__inner) {
+  border-radius: var(--c-radius-control);
 }
 
 .form-card__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 18px;
+  gap: var(--c-gap-tight);
+  padding-top: var(--c-space-2);
+  margin-top: var(--c-space-3);
+  border-top: 1px solid var(--c-border-soft);
 }
 
 .form-card__hint {
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
 /* 未登录引导 */
 .signin {
-  padding: 18px 4px 8px;
+  padding: var(--c-space-3) 0 var(--c-space-1);
   text-align: center;
 }
 
 .signin__icon {
-  font-size: 30px;
-  color: var(--color-primary);
-  opacity: 0.75;
+  font-size: 32px;
+  color: var(--c-primary);
+  opacity: 0.8;
 }
 
 .signin h3 {
-  margin-top: 10px;
-  font-size: 16px;
+  margin-top: var(--c-space-2);
+  font-size: var(--c-font-card);
   font-weight: 600;
-  color: var(--text-main);
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
 }
 
 .signin p {
   max-width: 320px;
-  margin: 8px auto 16px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--text-muted);
+  margin: var(--c-space-1) auto var(--c-space-3);
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-sub);
 }
 
 /* ---------------- 记录 ---------------- */
 .rec-head {
   display: flex;
+  gap: var(--c-space-1);
   align-items: center;
-  gap: 8px;
-  padding: 0 2px;
 }
 
 .rec-head__label {
-  font-size: 14px;
+  font-size: var(--c-font-card-sm);
   font-weight: 600;
-  color: var(--text-main);
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
 }
 
 .rec-head__count {
   min-width: 20px;
-  padding: 0 5px;
+  padding: 0 6px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--c-font-meta);
   font-style: normal;
   line-height: 18px;
-  color: var(--color-primary);
+  color: var(--c-primary);
   text-align: center;
-  background-color: var(--color-primary-soft);
-  border-radius: var(--radius-pill);
+  background-color: var(--c-primary-soft);
+  border-radius: var(--c-radius-pill);
 }
 
 .rec-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--c-space-1);
   min-height: 120px;
 }
 
+/* 记录卡：16 内边距比 24 更适合密集堆叠的列表，与自习室卡片同档 */
 .rec {
-  padding: 14px 16px;
+  padding: var(--c-space-2);
+  border: 1px solid transparent;
   transition:
     box-shadow var(--duration-base) ease,
     border-color var(--duration-base) ease;
-  border: 1px solid transparent;
 }
 
 .rec:hover {
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--c-shadow-hover);
 }
 
 .rec__head {
   display: flex;
+  gap: var(--c-space-1);
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: var(--c-space-1);
 }
 
 .rec__type {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  font-size: var(--c-font-meta);
+  letter-spacing: 0.04em;
+  color: var(--c-text-meta);
 }
 
 .rec__content {
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--text-main);
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-body);
   word-break: break-word;
   white-space: pre-wrap;
 }
 
 .rec__reply {
   display: flex;
-  gap: 6px;
+  gap: var(--c-space-1);
   align-items: flex-start;
-  padding: 9px 10px;
-  margin-top: 10px;
-  font-size: 14px;
+  padding: var(--c-space-1) 12px;
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-body);
   line-height: 1.6;
-  color: #0958d9;
-  background-color: #f3f8ff;
-  border-radius: var(--radius-sm);
+  color: var(--c-primary-deep);
+  background-color: var(--c-primary-soft);
+  border-radius: var(--c-radius-control);
 }
 
 .rec__reply .el-icon {
+  flex-shrink: 0;
   margin-top: 2px;
-  font-size: 13px;
-  color: var(--color-success);
+  font-size: 14px;
+  color: var(--c-success);
 }
 
 .rec__meta {
-  margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-meta);
+  line-height: var(--c-lh-meta);
+  color: var(--c-text-meta);
 }
 
 .rec-empty {
-  padding: 26px 18px;
-  font-size: 14px;
-  color: var(--text-muted);
+  padding: var(--c-space-4) var(--c-card-pad);
+  font-size: var(--c-font-body);
+  color: var(--c-text-meta);
   text-align: center;
 }
 
 .rec-empty p + .el-button,
 .rec-empty__tip {
   display: inline-block;
-  margin-top: 6px;
-  font-size: 12px;
-  color: #9ca3af;
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
-@media (max-width: 960px) {
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 1024px) {
   .fb__grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-
-  .fb__title {
-    font-size: 24px;
   }
 }
 
 @media (max-width: 768px) {
-  .fb {
-    gap: 14px;
-  }
-
-  .fb__desc {
-    font-size: 14px;
-  }
-
-  .form-card {
-    padding: 16px;
-  }
-
   .form-card__head {
     flex-direction: column;
-    gap: 6px;
+    gap: var(--c-space-1);
     align-items: flex-start;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
   }
 
   .form-card__foot {
     flex-direction: column-reverse;
     align-items: stretch;
-    gap: 10px;
+    gap: var(--c-space-1);
+  }
+
+  .form-card__foot :deep(.el-button) {
+    width: 100%;
   }
 
   .form-card__hint {
     text-align: center;
+  }
+
+  .rec-empty {
+    padding: var(--c-space-3) var(--c-space-2);
   }
 }
 

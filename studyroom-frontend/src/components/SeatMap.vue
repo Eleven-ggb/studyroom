@@ -101,28 +101,28 @@ function pick(seat) {
   align-items: center;
   justify-content: center;
   height: 28px;
-  margin-bottom: 20px;
-  background-color: #f3f5f8;
-  border-radius: var(--radius-sm);
+  margin-bottom: var(--c-space-3);
+  background-color: var(--c-surface-sunken);
+  border-radius: var(--c-radius-control);
 }
 
 .seatmap__landmark-text {
-  font-size: 14px;
+  font-size: var(--c-font-meta);
   letter-spacing: 0.32em;
-  color: var(--text-muted);
+  color: var(--c-text-sub);
 }
 
 .seatmap__grid {
   display: grid;
   grid-template-columns: 18px repeat(var(--cols), minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--c-space-1);
   align-items: center;
 }
 
 .seatmap__row {
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
   text-align: center;
 }
 
@@ -137,11 +137,11 @@ function pick(seat) {
   padding: 0;
   overflow: hidden;
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-primary);
-  background-color: #fff;
+  font-size: var(--c-font-meta);
+  color: var(--c-primary);
+  background-color: var(--c-surface);
   border: 1px solid #b9d6ff;
-  border-radius: var(--radius-sm);
+  border-radius: var(--c-radius-control);
   cursor: pointer;
   place-items: center;
   transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease,
@@ -149,8 +149,8 @@ function pick(seat) {
 }
 
 .seat:hover:not(:disabled, .is-selected) {
-  background-color: var(--color-primary-soft);
-  border-color: var(--color-primary);
+  background-color: var(--c-primary-soft);
+  border-color: var(--c-primary);
 }
 
 .seat:active:not(:disabled) {
@@ -159,9 +159,9 @@ function pick(seat) {
 
 /* 已占 */
 .seat.is-reserved {
-  color: #9ca3af;
-  background-color: #f3f4f6;
-  border-color: #eceff3;
+  color: var(--c-text-meta);
+  background-color: var(--c-surface-sunken);
+  border-color: var(--c-border);
   cursor: not-allowed;
 }
 
@@ -169,33 +169,33 @@ function pick(seat) {
 .seat.is-selected {
   font-weight: 600;
   color: #fff;
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  box-shadow: 0 2px 6px rgba(22, 119, 255, 0.28);
+  background-color: var(--c-primary);
+  border-color: var(--c-primary);
+  box-shadow: 0 2px 6px rgb(22 119 255 / 28%);
 }
 
 @media (max-width: 768px) {
   .seatmap__grid {
-    gap: 5px;
+    gap: 6px;
   }
 
   .seat {
-    height: 32px;
+    height: 34px;
     font-size: 11px;
-    border-radius: 3px;
+    border-radius: 6px;
   }
 
   .seatmap__gap {
-    height: 32px;
+    height: 34px;
   }
 
   .seatmap__landmark {
-    height: 24px;
-    margin-bottom: 14px;
+    height: 26px;
+    margin-bottom: var(--c-space-2);
   }
 
   .seatmap__landmark-text {
-    font-size: 12px;
+    font-size: var(--c-font-meta);
     letter-spacing: 0.24em;
   }
 }

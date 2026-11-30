@@ -269,7 +269,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: var(--app-bg);
+  /* C 端页面底：比后台的 #F5F7FA 再深一档，白卡片边界更清楚 */
+  background-color: var(--c-page-bg, #f3f4f6);
 }
 
 /* ---------------- 顶部导航：纯白 + 2px 下划线 ---------------- */
@@ -519,9 +520,18 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   flex: 1;
 }
 
+/* 内容区：三处 container 的水平内边距统一为 24px（C 端规范），
+   比 index.css 里后台用的 16px 宽一档，列表页左右才不贴边 */
 .c-main__inner {
   padding-top: 24px;
   padding-bottom: 56px;
+}
+
+.c-header__inner,
+.c-main__inner,
+.c-footer__inner {
+  padding-right: var(--c-gutter, 24px);
+  padding-left: var(--c-gutter, 24px);
 }
 
 /* ---------------- 页脚 ---------------- */

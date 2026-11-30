@@ -174,18 +174,14 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.compose {
-  padding: 24px 0 56px;
-}
-
 .compose__back {
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: var(--c-space-2);
   padding: 4px 0;
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
   cursor: pointer;
   background: none;
   border: none;
@@ -193,59 +189,82 @@ onMounted(() => {
 }
 
 .compose__back:hover {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .compose__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 268px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: var(--c-gap);
   align-items: start;
   max-width: 1040px;
 }
 
 /* ---------------- 编辑区 ---------------- */
 .editor {
-  padding: 24px 26px 26px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-card-pad);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
-
+/* 眉标：等宽小字，只做识别不做装饰 */
 .editor__eyebrow {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--c-font-meta);
   letter-spacing: 0.16em;
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .editor__title {
-  margin-top: 4px;
-  font-size: 24px;
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-h1);
   font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
+  line-height: var(--c-lh-h1);
+  letter-spacing: -0.02em;
+  color: var(--c-text-h1);
 }
 
 .editor__desc {
-  margin-top: 4px;
-  font-size: 14px;
-  color: var(--text-muted);
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-body);
+  line-height: 1.6;
+  color: var(--c-text-sub);
 }
 
 .editor__form {
-  margin-top: 20px;
+  margin-top: var(--c-space-3);
 }
 
+/* 字段间距 24、标签到控件 8，和反馈页表单同一节奏 */
 .editor__form :deep(.el-form-item) {
-  margin-bottom: 20px;
+  margin-bottom: var(--c-space-3);
 }
 
 .editor__form :deep(.el-form-item__label) {
-  padding-bottom: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-main);
+  padding-bottom: var(--c-space-1);
+  font-size: var(--c-font-body);
+  font-weight: 500;
+  color: var(--c-text-body);
+}
+
+/* 上传瓦片是共享组件（后台也在用），不改进它本身，只在本页把圆角对到控件级 */
+.editor__form :deep(.fu__item),
+.editor__form :deep(.fu__add) {
+  border-radius: var(--c-radius-control);
+}
+
+/* Element 的输入 / 下拉不吃 --el-component-size，显式拉齐到 40 */
+.editor__form :deep(.el-input__wrapper),
+.editor__form :deep(.el-select__wrapper) {
+  min-height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
+.editor__form :deep(.el-textarea__inner) {
+  padding: 10px 12px;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  border-radius: var(--c-radius-control);
 }
 
 .editor__select {
@@ -254,43 +273,49 @@ onMounted(() => {
 
 .editor__actions {
   display: flex;
-  gap: 10px;
+  gap: var(--c-space-2);
   justify-content: flex-end;
-  padding-top: 6px;
-  border-top: 1px solid #f1f3f6;
-  margin-top: 4px;
+  margin-top: var(--c-space-1);
+  padding-top: var(--c-space-3);
+  border-top: 1px solid var(--c-border-soft);
+}
+
+.editor__actions :deep(.el-button) {
+  height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
 }
 
 /* ---------------- 右侧须知 ---------------- */
 .guide {
   position: sticky;
   top: 88px;
-  padding: 18px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-card-pad);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .guide__title {
-  font-size: 13px;
+  font-size: var(--c-font-card-sm);
   font-weight: 600;
-  color: var(--text-main);
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
 }
 
 .guide__list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 12px;
+  gap: var(--c-space-2);
+  margin-top: var(--c-space-2);
   counter-reset: guide;
 }
 
 .guide__list li {
   position: relative;
-  padding-left: 22px;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--text-muted);
+  padding-left: 24px;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-body);
   counter-increment: guide;
 }
 
@@ -302,9 +327,9 @@ onMounted(() => {
   width: 16px;
   height: 16px;
   font-family: var(--font-mono);
-  font-size: 9px;
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  font-size: 10px;
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
   border-radius: 50%;
   content: counter(guide);
   place-items: center;
@@ -313,9 +338,9 @@ onMounted(() => {
 .guide__list b {
   display: block;
   margin-bottom: 2px;
-  font-size: 13px;
+  font-size: var(--c-font-body);
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--c-text-card);
 }
 
 @media (max-width: 960px) {
@@ -325,7 +350,7 @@ onMounted(() => {
 
   .guide {
     position: static;
-    order: -1;
+    /* 单列时须知排在表单之后：先让人写，再讲规则 */
   }
 
   .guide__list {
@@ -336,16 +361,12 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
-  .compose {
-    padding: 16px 0 40px;
-  }
-
   .editor {
-    padding: 18px 16px 20px;
+    padding: var(--c-card-pad);
   }
 
   .editor__title {
-    font-size: 19px;
+    font-size: var(--c-font-h1);
   }
 
   .editor__select {

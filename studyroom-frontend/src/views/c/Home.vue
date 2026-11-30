@@ -204,15 +204,15 @@ const latestNotice = () => announcements.value[0] || null
 .home {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--c-gap);
 }
 
 /* ---------------- 轮播 ---------------- */
 .banner {
   overflow: hidden;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .banner :deep(.el-carousel__indicators) {
@@ -295,7 +295,7 @@ const latestNotice = () => announcements.value[0] || null
   color: #fff;
   background-color: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: var(--radius-pill);
+  border-radius: var(--c-radius-pill);
 }
 
 .slide__title {
@@ -317,15 +317,15 @@ const latestNotice = () => announcements.value[0] || null
   margin-top: 26px;
   padding: 0 24px;
   font-weight: 600;
-  color: var(--color-primary-deep);
+  color: var(--c-primary-deep);
   background-color: #fff;
   border-color: #fff;
 }
 
 .slide__cta:hover {
-  color: var(--color-primary-deep);
-  background-color: #eaf2ff;
-  border-color: #eaf2ff;
+  color: var(--c-primary-deep);
+  background-color: var(--c-primary-soft);
+  border-color: var(--c-primary-soft);
 }
 
 .slide__no {
@@ -356,7 +356,7 @@ const latestNotice = () => announcements.value[0] || null
   color: #fff;
   background-color: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: var(--radius-pill);
+  border-radius: var(--c-radius-pill);
 }
 
 /* 静态头图 */
@@ -390,30 +390,33 @@ const latestNotice = () => announcements.value[0] || null
 .notice {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 48px;
-  padding: 0 18px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  gap: var(--c-space-2);
+  height: 56px;
+  padding: 0 var(--c-card-pad);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .notice__badge {
+  display: inline-flex;
   flex-shrink: 0;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
-  border-radius: var(--radius-sm);
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--c-space-1);
+  font-size: var(--c-font-tag);
+  font-weight: 500;
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
+  border-radius: var(--c-radius-tag);
 }
 
 .notice__text {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 14px;
-  color: var(--text-main);
+  font-size: var(--c-font-body);
+  color: var(--c-text-card);
   text-align: left;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -423,66 +426,71 @@ const latestNotice = () => announcements.value[0] || null
 }
 
 .notice__text:hover {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .notice__text--muted {
-  color: var(--text-muted);
+  color: var(--c-text-sub);
   cursor: default;
 }
 
 .notice__date {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 .notice__more {
   flex-shrink: 0;
-  padding-left: 12px;
-  font-size: 14px;
-  color: var(--text-muted);
+  padding-left: var(--c-space-2);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
   background: none;
   border: none;
-  border-left: 1px solid var(--border-color);
+  border-left: 1px solid var(--c-border);
   cursor: pointer;
 }
 
 .notice__more:hover {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 /* ---------------- 双栏榜单 ---------------- */
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--c-gap);
+  /* 各卡按内容收口：条数不同时，宁可底部错落，也不要卡里留一行空白 */
+  align-items: start;
 }
 
 .panel {
   min-width: 0;
-  min-height: 260px;
-  padding: 4px 20px 8px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  /* 不留 min-height：两栏靠 grid 拉伸等高，内容几条就是几条 */
+  padding: 0 var(--c-card-pad) var(--c-space-1);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .panel__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 52px;
-  border-bottom: 1px solid var(--border-color);
+  gap: var(--c-space-2);
+  height: 56px;
+  border-bottom: 1px solid var(--c-border);
 }
 
 .panel__title {
   position: relative;
-  padding-left: 11px;
-  font-size: 16px;
+  padding-left: 12px;
+  font-size: var(--c-font-card-sm);
   font-weight: 600;
-  color: var(--text-main);
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
 }
 
 .panel__title::before {
@@ -492,30 +500,29 @@ const latestNotice = () => announcements.value[0] || null
   left: 0;
   width: 3px;
   height: 14px;
-  background-color: var(--color-primary);
+  background-color: var(--c-primary);
   border-radius: 2px;
   transform: translateY(-50%);
 }
 
 .panel__more {
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
   background: none;
   border: none;
   cursor: pointer;
 }
 
 .panel__more:hover {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .rank__row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  /* 行高跟着 15px 标题抬到 52：46 在放大字号后会让分隔线贴住文字下缘 */
+  gap: var(--c-space-1);
   height: 52px;
-  border-bottom: 1px solid #f1f3f6;
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
 .rank__row:last-child {
@@ -524,24 +531,27 @@ const latestNotice = () => announcements.value[0] || null
 
 .rank__index {
   flex-shrink: 0;
-  width: 18px;
+  width: 20px;
   font-family: var(--font-mono);
-  font-size: 14px;
-  color: #b6bec9;
+  font-size: var(--c-font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
   text-align: center;
 }
 
 .rank__index.is-top {
   font-weight: 600;
-  color: var(--color-warning);
+  color: var(--c-warning);
 }
 
 .rank__title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 14px;
-  color: var(--text-main);
+  padding: 0;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-card);
   text-align: left;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -552,14 +562,15 @@ const latestNotice = () => announcements.value[0] || null
 }
 
 .rank__title:hover {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .rank__meta {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 /* ---------------- 响应式 ---------------- */
@@ -579,11 +590,12 @@ const latestNotice = () => announcements.value[0] || null
 
 @media (max-width: 768px) {
   .home {
-    gap: 12px;
+    gap: var(--c-gap);
   }
 
+  /* 188 装不下「标签 + 两行标题 + 两行描述 + 按钮」，按钮会被裁掉一半 */
   .banner :deep(.el-carousel__container) {
-    height: 188px !important;
+    height: 244px !important;
   }
 
   .banner :deep(.el-carousel__indicators) {
@@ -619,10 +631,9 @@ const latestNotice = () => announcements.value[0] || null
     font-size: 14px;
   }
 
+  /* 手机上页码会和按钮抢右下角，直接不显示（指示点此时也隐藏） */
   .slide__no {
-    right: 18px;
-    bottom: 18px;
-    font-size: 22px;
+    display: none;
   }
 
   .slide__link {
@@ -645,13 +656,13 @@ const latestNotice = () => announcements.value[0] || null
   }
 
   .notice {
-    gap: 8px;
-    height: 44px;
-    padding: 0 12px;
+    gap: var(--c-space-1);
+    height: 48px;
+    padding: 0 var(--c-card-pad);
   }
 
   .notice__text {
-    font-size: 14px;
+    font-size: var(--c-font-body);
   }
 
   .notice__date {
@@ -665,25 +676,24 @@ const latestNotice = () => announcements.value[0] || null
 
   .columns {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--c-gap);
   }
 
   .panel {
-    min-height: 0;
-    padding: 2px 14px 6px;
+    padding: 0 var(--c-card-pad) var(--c-space-1);
   }
 
   .panel__head {
-    height: 46px;
+    height: 52px;
   }
 
   .panel__title {
-    font-size: 14px;
+    font-size: var(--c-font-card-sm);
   }
 
   .rank__row {
-    gap: 9px;
-    height: 42px;
+    gap: var(--c-space-1);
+    height: 48px;
   }
 
   .rank__title {

@@ -61,13 +61,13 @@ onMounted(load)
 
 <template>
   <section class="alist">
-    <header class="alist__head">
-      <p class="alist__eyebrow">NOTICE / 公告</p>
-      <h1 class="alist__title">公告与通知</h1>
-      <p class="alist__desc">开放时间调整、临时闭馆与系统维护，都会在这里第一时间同步。</p>
+    <header class="c-page-head">
+      <div class="c-page-head__text">
+        <h1 class="c-page-title">公告与通知</h1>
+      </div>
     </header>
 
-    <div class="toolbar">
+    <div class="toolbar c-card">
       <el-input
         v-model="keyword"
         class="toolbar__input"
@@ -79,10 +79,10 @@ onMounted(load)
       />
       <el-button type="primary" @click="search">搜索</el-button>
       <el-button v-if="keyword" @click="reset">重置</el-button>
-      <span class="toolbar__count">共 {{ total }} 条</span>
+      <span class="toolbar__count">共 <b class="c-num">{{ total }}</b> 条</span>
     </div>
 
-    <div v-loading="loading" class="listbox">
+    <div v-loading="loading" class="listbox c-card">
       <ul v-if="rows.length" class="items">
         <li
           v-for="item in rows"
@@ -93,13 +93,14 @@ onMounted(load)
           @click="open(item)"
           @keyup.enter="open(item)"
         >
+          <!-- 日期贴片：上「日」下「年-月」，等宽数字对齐，纵向看像一列时间轴 -->
           <div class="item__date">
             <strong>{{ dateTimeFormat(item.publishTime || item.createTime, 'DD') }}</strong>
             <span>{{ dateTimeFormat(item.publishTime || item.createTime, 'YYYY-MM') }}</span>
           </div>
 
           <div class="item__body">
-            <h2 class="item__title">{{ item.title }}</h2>
+            <h2 class="item__title" :title="item.title">{{ item.title }}</h2>
             <p class="item__excerpt">{{ excerpt(item.content, 110) }}</p>
           </div>
 
@@ -124,74 +125,86 @@ onMounted(load)
 </template>
 
 <style scoped>
+/* ==========================================================================
+   公告列表
+   与资讯列表共用同一套节奏：容器 gap 24 / 卡片内边距 24 / 列表项上下 24 /
+   标题 18、摘要 14、辅助 12。日期贴片是本页唯一的差异化元素。
+   ========================================================================== */
+
 .alist {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.alist__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--color-primary);
-}
-
-.alist__title {
-  margin-top: 8px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
-}
-
-.alist__desc {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--text-muted);
+  gap: var(--c-gap);
 }
 
 /* ---------------- 工具栏 ---------------- */
 .toolbar {
+  --el-component-size: var(--c-control-h);
+
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: var(--c-gap-tight);
   align-items: center;
-  padding: 14px 16px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-space-2) var(--c-card-pad);
+}
+
+/* Element 的 button 不吃 --el-component-size，显式拉齐 40 高 */
+.toolbar :deep(.el-input__wrapper) {
+  min-height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
+.toolbar :deep(.el-button) {
+  height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
+.toolbar :deep(.el-button + .el-button) {
+  margin-left: 0;
 }
 
 .toolbar__input {
-  width: 260px;
+  width: 280px;
 }
 
 .toolbar__count {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  line-height: var(--c-lh-meta);
+  color: var(--c-text-meta);
+}
+
+.toolbar__count b {
+  font-size: var(--c-font-body);
+  font-weight: 600;
+  color: var(--c-text-card);
 }
 
 /* ---------------- 列表 ---------------- */
+/* 不再用 280px 撑高：公告通常只有两三条，撑高会在卡底留一大片空白。
+   120px 只服务于「加载中」时给 spinner 一个落点，内容一进来就贴着实高走。 */
 .listbox {
+  min-height: 120px;
   overflow: hidden;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+}
+
+/* 空态自己撑起高度，不依赖容器 min-height */
+.listbox :deep(.el-empty) {
+  padding: var(--c-space-5) 0;
 }
 
 .items {
-  padding: 0 20px;
+  padding: 0 var(--c-card-pad);
+  list-style: none;
 }
 
 .item {
   display: flex;
-  gap: 18px;
+  gap: var(--c-gap);
   align-items: center;
-  padding: 18px 4px;
-  border-bottom: 1px solid #f1f3f6;
+  padding: var(--c-card-pad) 0;
   cursor: pointer;
+  border-bottom: 1px solid var(--c-border);
   transition: background-color var(--duration-fast) ease;
 }
 
@@ -199,108 +212,104 @@ onMounted(load)
   border-bottom: none;
 }
 
-.item:hover {
-  background-color: #fafbfd;
+.item:focus-visible {
+  outline: 2px solid rgba(22, 119, 255, 0.45);
+  outline-offset: -2px;
+  border-radius: var(--c-radius-control);
 }
 
+/* 日期贴片：64×64 固定，任何标题长度都不会压变形 */
 .item__date {
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 52px;
-  background-color: #f7f9fc;
-  border-radius: var(--radius-sm);
+  width: 64px;
+  height: 64px;
+  background-color: var(--c-surface-sunken);
+  border-radius: var(--c-radius-control);
 }
 
 .item__date strong {
   font-family: var(--font-mono);
-  font-size: 19px;
+  font-size: var(--c-font-card);
   font-weight: 600;
   line-height: 1.1;
-  color: var(--text-main);
+  color: var(--c-text-card);
+  font-variant-numeric: tabular-nums;
 }
 
 .item__date span {
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  line-height: 1.2;
+  color: var(--c-text-meta);
 }
 
 .item__body {
   min-width: 0;
+  flex: 1;
 }
 
 .item__title {
   overflow: hidden;
-  font-size: 16px;
+  font-size: var(--c-font-card);
   font-weight: 600;
-  line-height: 1.5;
-  color: var(--text-main);
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
   white-space: nowrap;
   text-overflow: ellipsis;
   transition: color var(--duration-fast) ease;
 }
 
 .item:hover .item__title {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .item__excerpt {
   display: -webkit-box;
-  margin-top: 5px;
+  margin-top: var(--c-space-1);
   overflow: hidden;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .item__arrow {
   flex-shrink: 0;
-  margin-left: auto;
-  font-size: 14px;
-  color: #c7ced8;
-  transition: color var(--duration-fast) ease, transform var(--duration-fast) ease;
+  font-size: 16px;
+  color: #cbd5e1;
+  transition:
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
 }
 
 .item:hover .item__arrow {
-  color: var(--color-primary);
+  color: var(--c-primary);
   transform: translateX(2px);
 }
 
+/* ---------------- 分页 ---------------- */
 .pager {
   display: flex;
   justify-content: center;
 }
 
+/* ---------------- 响应式 ---------------- */
 @media (max-width: 768px) {
-  .alist {
-    gap: 12px;
-  }
-
-  .alist__title {
-    font-size: 22px;
-  }
-
-  .alist__desc {
-    font-size: 14px;
-  }
-
   .toolbar {
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px;
+    gap: var(--c-space-1);
+    padding: var(--c-space-2);
   }
 
   .toolbar__input {
-    flex: 1;
+    flex: 1 1 auto;
     width: auto;
-    min-width: 150px;
+    min-width: 0;
   }
 
   .toolbar__count {
@@ -308,34 +317,46 @@ onMounted(load)
   }
 
   .items {
-    padding: 0 14px;
+    padding: 0 var(--c-space-2);
   }
 
   .item {
-    gap: 12px;
-    padding: 14px 2px;
+    gap: var(--c-space-2);
+    padding: var(--c-space-2) 0;
+  }
+
+  /* 标题两行、摘要两行，日期贴片收一档，避免正文被挤成一列字 */
+  .item__title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--c-font-card-sm);
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .item__date {
-    width: 48px;
-    height: 46px;
+    width: 56px;
+    height: 56px;
   }
 
   .item__date strong {
-    font-size: 17px;
-  }
-
-  .item__title {
-    font-size: 14px;
-  }
-
-  .item__excerpt {
-    font-size: 14px;
-    -webkit-line-clamp: 2;
+    font-size: var(--c-font-card-sm);
   }
 
   .item__arrow {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .item__arrow {
+    transition: none;
+  }
+
+  .item:hover .item__arrow {
+    transform: none;
   }
 }
 </style>

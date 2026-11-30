@@ -77,13 +77,13 @@ onMounted(load)
 
 <template>
   <section class="nlist">
-    <header class="nlist__head">
-      <p class="nlist__eyebrow">NEWS / 资讯</p>
-      <h1 class="nlist__title">自习室动态</h1>
-      <p class="nlist__desc">新馆开放、设施升级与学习方法，值得花几分钟读一读。</p>
+    <header class="c-page-head">
+      <div class="c-page-head__text">
+        <h1 class="c-page-title">自习室动态</h1>
+      </div>
     </header>
 
-    <div class="toolbar">
+    <div class="toolbar c-card">
       <el-input
         v-model="keyword"
         class="toolbar__input"
@@ -95,10 +95,10 @@ onMounted(load)
       />
       <el-button type="primary" @click="search">搜索</el-button>
       <el-button v-if="keyword" @click="reset">重置</el-button>
-      <span class="toolbar__count">共 {{ total }} 条</span>
+      <span class="toolbar__count">共 <b class="c-num">{{ total }}</b> 条</span>
     </div>
 
-    <div v-loading="loading" class="listbox">
+    <div v-loading="loading" class="listbox c-card">
       <ul v-if="rows.length" class="items">
         <li
           v-for="item in rows"
@@ -110,17 +110,17 @@ onMounted(load)
           @keyup.enter="open(item)"
         >
           <div class="item__body">
-            <h2 class="item__title">{{ item.title }}</h2>
+            <h2 class="item__title" :title="item.title">{{ item.title }}</h2>
             <p v-if="summaryOf(item)" class="item__excerpt">{{ summaryOf(item) }}</p>
-            <div class="item__meta">
+            <div class="item__meta c-meta">
               <span>{{ dateTimeFormat(item.publishTime || item.createTime, 'YYYY-MM-DD') }}</span>
-              <span aria-hidden="true">·</span>
-              <span class="item__views">
+              <span class="c-meta__item">
                 <el-icon><View /></el-icon>{{ item.viewCount ?? 0 }} 次阅读
               </span>
             </div>
           </div>
 
+          <!-- 封面：固定 3:2，无图时用浅灰底 + 线条图标，不再上蓝色渐变块 -->
           <div class="item__thumb" :class="{ 'is-empty': !coverOf(item) }" aria-hidden="true">
             <img
               v-if="coverOf(item)"
@@ -130,7 +130,25 @@ onMounted(load)
               loading="lazy"
               @error="markCoverBroken(item.id)"
             />
-            <span v-else class="item__ph">自习室</span>
+            <svg v-else class="item__ph" viewBox="0 0 40 40" fill="none">
+              <rect
+                x="6.5"
+                y="10.5"
+                width="27"
+                height="20"
+                rx="3"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <circle cx="14.5" cy="17.5" r="2.2" stroke="currentColor" stroke-width="1.6" />
+              <path
+                d="M8 28.5 16.5 20l5 5L27 19.5l5 5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </div>
         </li>
       </ul>
@@ -152,74 +170,80 @@ onMounted(load)
 </template>
 
 <style scoped>
+/* ==========================================================================
+   资讯列表
+   分隔线上下各 24px（列表项 padding），列表项内部 8px 递进，
+   标题、摘要、元信息三行高度固定，10 条列表看起来像一张表格。
+   ========================================================================== */
+
 .nlist {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.nlist__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--color-primary);
-}
-
-.nlist__title {
-  margin-top: 8px;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
-}
-
-.nlist__desc {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--text-muted);
+  gap: var(--c-gap);
 }
 
 /* ---------------- 工具栏 ---------------- */
 .toolbar {
+  --el-component-size: var(--c-control-h);
+
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: var(--c-gap-tight);
   align-items: center;
-  padding: 14px 16px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-space-2) var(--c-card-pad);
+}
+
+.toolbar :deep(.el-input__wrapper) {
+  min-height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
+.toolbar :deep(.el-button) {
+  height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
 }
 
 .toolbar__input {
-  width: 260px;
+  width: 280px;
 }
 
 .toolbar__count {
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  line-height: var(--c-lh-meta);
+  color: var(--c-text-meta);
 }
 
-/* ---------------- 列表：左文右图 ---------------- */
+.toolbar__count b {
+  font-size: var(--c-font-body);
+  font-weight: 600;
+  color: var(--c-text-card);
+}
+
+/* ---------------- 列表 ---------------- */
+/* 与公告页同规则：容器只保 120px 给加载态兜底，内容有几条卡片就多高，
+   筛选后只剩一条也不会在卡底留出半屏白 */
 .listbox {
+  min-height: 120px;
   overflow: hidden;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+}
+
+.listbox :deep(.el-empty) {
+  padding: var(--c-space-5) 0;
 }
 
 .items {
-  padding: 0 20px;
+  padding: 0 var(--c-card-pad);
 }
 
 .item {
   display: flex;
-  gap: 24px;
+  gap: var(--c-gap);
   align-items: flex-start;
-  padding: 20px 0;
-  border-bottom: 1px solid #e5e7eb;
+  padding: var(--c-card-pad) 0;
   cursor: pointer;
+  border-bottom: 1px solid var(--c-border);
+  transition: background-color var(--duration-fast) ease;
 }
 
 .item:last-child {
@@ -229,76 +253,74 @@ onMounted(load)
 .item:focus-visible {
   outline: 2px solid rgba(22, 119, 255, 0.45);
   outline-offset: -2px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--c-radius-control);
 }
 
-/* 文本区：吃掉剩余宽度，min-width: 0 防长串英文撑破 */
+/* 文本区：吃掉剩余宽度；min-width:0 防长串英文撑破。
+   固定 min-height 与封面同高（112）并垂直居中，摘要只有一行时
+   上下均分留白，而不是把时间戳单独拽到底部留一个大洞。 */
 .item__body {
   display: flex;
   flex: 1;
   flex-direction: column;
+  justify-content: center;
   min-width: 0;
-  /* 与封面同高，标题一行或两行的行高都一致 */
-  min-height: 120px;
+  min-height: 112px;
 }
 
 .item__title {
-  display: -webkit-box;
   overflow: hidden;
-  font-size: 21px;
+  font-size: var(--c-font-card);
   font-weight: 600;
-  line-height: 1.45;
-  color: #1f2937;
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
+  white-space: nowrap;
+  text-overflow: ellipsis;
   transition: color var(--duration-fast) ease;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .item:hover .item__title {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .item__excerpt {
   display: -webkit-box;
-  margin-top: 8px;
+  margin-top: var(--c-space-1);
   overflow: hidden;
-  font-size: 14px;
-  line-height: 1.65;
-  color: #6b7280;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-/* 元信息：固定间距紧跟摘要，行高由封面 120px 兜住，长短文都等高 */
+/* 元信息紧跟摘要，8px —— 与标题→摘要同一档，三行形成 27/8/46/8/18 的固定节奏 */
 .item__meta {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  margin-top: 12px;
-  font-size: 13px;
-  color: #9ca3af;
+  margin-top: var(--c-space-1);
 }
 
-.item__views {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-}
-
-.item__views .el-icon {
-  font-size: 12px;
-}
-
-/* 封面区：固定 180×120，任何内容都撑不大 */
+/* 封面：固定 176×112（11:7），圆角 8，任何内容都撑不大 */
 .item__thumb {
   display: grid;
   flex-shrink: 0;
-  width: 180px;
-  height: 120px;
+  width: 176px;
+  height: 112px;
   overflow: hidden;
-  background-color: #f1f5f9;
-  border-radius: 8px;
+  color: #d1d5db;
+  background-color: var(--c-surface-sunken);
+  border-radius: var(--c-radius-control);
   place-items: center;
+}
+
+.item__thumb.is-empty {
+  /* 极淡的对角纹理 + 内描边：白卡上给出一个「空框」的体积，而不是发灰的白块 */
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(243, 244, 246, 0) 60%);
+  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.04);
+}
+
+.item__ph {
+  width: 40px;
+  height: 40px;
 }
 
 .item__img {
@@ -313,46 +335,23 @@ onMounted(load)
   transform: scale(1.04);
 }
 
-/* 占位块：渐变底 + 居中文字，不参与尺寸计算 */
-.item__thumb.is-empty {
-  background-image: linear-gradient(118deg, #0b3fb8 0%, #1677ff 60%, #4096ff 100%);
-}
-
-.item__ph {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.88);
-}
-
+/* ---------------- 分页 ---------------- */
 .pager {
   display: flex;
   justify-content: center;
 }
 
+/* ---------------- 响应式 ---------------- */
 @media (max-width: 768px) {
-  .nlist {
-    gap: 12px;
-  }
-
-  .nlist__title {
-    font-size: 22px;
-  }
-
-  .nlist__desc {
-    font-size: 14px;
-  }
-
   .toolbar {
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px;
+    gap: var(--c-space-1);
+    padding: var(--c-space-2);
   }
 
   .toolbar__input {
-    flex: 1;
+    flex: 1 1 auto;
     width: auto;
-    min-width: 150px;
+    min-width: 0;
   }
 
   .toolbar__count {
@@ -360,37 +359,40 @@ onMounted(load)
   }
 
   .items {
-    padding: 0 14px;
+    padding: 0 var(--c-space-2);
   }
 
-  /* 手机端收成纯文字列表，阅读更紧凑 */
   .item {
-    gap: 0;
-    padding: 14px 0;
+    gap: var(--c-space-2);
+    padding: var(--c-space-2) 0;
   }
 
   .item__body {
     min-height: 0;
   }
 
-  .item__thumb {
-    display: none;
-  }
-
   .item__title {
-    font-size: 16px;
-    line-height: 1.5;
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--c-font-card-sm);
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .item__excerpt {
-    margin-top: 5px;
-    font-size: 14px;
-    line-height: 1.6;
+    -webkit-line-clamp: 2;
   }
 
-  .item__meta {
-    margin-top: 8px;
-    font-size: 12px;
+  /* 手机端保留小图，但宽高比与桌面端一致（11:7），不出现两套比例 */
+  .item__thumb {
+    width: 88px;
+    height: 56px;
+  }
+
+  .item__ph {
+    width: 28px;
+    height: 28px;
   }
 }
 

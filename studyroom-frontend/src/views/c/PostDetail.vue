@@ -353,20 +353,25 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* ==========================================================================
+   帖子详情
+   与列表页共用 c-tokens（12px 卡片圆角 / 24 的节奏 / 28 的字阶）。
+   注意：顶部与底部的留白由 CLayout 的 .c-main 提供（24 / 56），
+   这里不再叠加 padding —— 之前 24 叠 24 变成 48，是列表点进来的第一处跳变。
+   ========================================================================== */
 .detail {
   max-width: 860px;
   margin: 0 auto;
-  padding: 24px 0 56px;
 }
 
 .detail__back {
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: var(--c-space-2);
   padding: 4px 0;
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
   cursor: pointer;
   background: none;
   border: none;
@@ -374,7 +379,7 @@ onBeforeUnmount(() => {
 }
 
 .detail__back:hover {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .detail__main {
@@ -382,48 +387,50 @@ onBeforeUnmount(() => {
 }
 
 .state {
-  padding: 48px 0;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-space-5) 0;
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 /* ---------------- 正文 ---------------- */
 .article {
-  padding: 28px 32px 24px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-space-4);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .article__cat {
   display: inline-block;
-  padding: 2px 9px;
-  font-size: 12px;
+  padding: 2px 8px;
+  font-size: var(--c-font-tag);
   font-weight: 500;
-  line-height: 19px;
-  color: var(--tag-fg, var(--color-primary));
-  background-color: var(--tag-bg, var(--color-primary-soft));
-  border-radius: var(--radius-sm);
+  line-height: 1.6;
+  color: var(--tag-fg, var(--c-primary));
+  background-color: var(--tag-bg, var(--c-primary-soft));
+  border-radius: var(--c-radius-tag);
 }
 
 .article__title {
-  margin-top: 10px;
-  font-size: 28px;
+  margin-top: var(--c-space-2);
+  font-size: var(--c-font-h1);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: -0.02em;
-  color: var(--text-main);
+  color: var(--c-text-h1);
+  text-wrap: balance;
 }
 
 .article__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--c-space-1);
   align-items: center;
-  margin-top: 14px;
-  font-size: 13px;
-  color: #9ca3af;
+  margin-top: var(--c-space-2);
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 .article__avatar {
@@ -433,33 +440,35 @@ onBeforeUnmount(() => {
   font-family: var(--font-mono);
   font-size: 12px;
   color: #fff;
-  background: linear-gradient(135deg, #1677ff, #5ca0ff);
+  background: linear-gradient(135deg, var(--c-primary), #5ca0ff);
   border-radius: 50%;
   place-items: center;
 }
 
 .article__author {
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--c-text-card);
 }
 
 .article__stat {
   display: inline-flex;
-  gap: 3px;
+  gap: 4px;
   align-items: center;
 }
 
+/* 正文 16px / 1.9：与资讯、公告的阅读区完全同规格，同一个人在同一天
+   从资讯里点开帖子，字号不该跳。 */
 .article__content {
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid #f1f3f6;
+  margin-top: var(--c-space-3);
+  padding-top: var(--c-space-3);
+  border-top: 1px solid var(--c-border-soft);
 }
 
 .article__content p {
-  margin-bottom: 14px;
-  font-size: 14px;
-  line-height: 1.85;
-  color: #374151;
+  margin-bottom: var(--c-space-2);
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--c-text-body);
   word-break: break-word;
 }
 
@@ -470,8 +479,8 @@ onBeforeUnmount(() => {
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--c-space-1);
+  margin-top: var(--c-space-2);
 }
 
 .gallery__item {
@@ -479,44 +488,47 @@ onBeforeUnmount(() => {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   cursor: zoom-in;
-  background-color: #f1f5f9;
-  border-radius: 6px;
+  background-color: var(--c-surface-sunken);
+  border-radius: var(--c-radius-control);
 }
 
 .article__foot {
   display: flex;
-  gap: 12px;
+  gap: var(--c-space-2);
   align-items: center;
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid #f1f3f6;
+  margin-top: var(--c-space-3);
+  padding-top: var(--c-space-2);
+  border-top: 1px solid var(--c-border-soft);
 }
 
 .likebtn {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  padding: 9px 18px;
-  font-size: 14px;
+  padding: 8px 16px;
+  font-size: var(--c-font-body);
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--c-text-card);
   cursor: pointer;
-  background-color: #f5f7fa;
+  background-color: var(--c-surface-sunken);
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease,
-    border-color var(--duration-fast) ease, transform 180ms var(--ease-out);
+  border-radius: var(--c-radius-pill);
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform 180ms var(--ease-out);
 }
 
 .likebtn:hover {
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
   border-color: #cfe3ff;
 }
 
 .likebtn.is-liked {
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
   border-color: #bcd8ff;
 }
 
@@ -530,22 +542,22 @@ onBeforeUnmount(() => {
 
 .likebtn b {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--c-font-body);
   font-weight: 600;
 }
 
 .article__hint {
-  font-size: 12px;
-  color: #b0b7c3;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
 /* ---------------- 评论 ---------------- */
 .comments {
-  margin-top: 16px;
-  padding: 22px 24px 20px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  margin-top: var(--c-space-3);
+  padding: var(--c-space-3);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .comments__head {
@@ -556,37 +568,38 @@ onBeforeUnmount(() => {
 
 .comments__title {
   display: flex;
-  gap: 6px;
+  gap: var(--c-space-1);
   align-items: baseline;
-  font-size: 16px;
+  font-size: var(--c-font-card);
   font-weight: 600;
-  color: var(--text-main);
+  color: var(--c-text-card);
 }
 
 .comments__title em {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--c-font-meta);
   font-style: normal;
   font-weight: 400;
-  color: var(--text-muted);
+  color: var(--c-text-meta);
 }
 
 .editor {
-  margin-top: 12px;
-  padding: 12px;
-  background-color: #fafbfc;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
+  margin-top: var(--c-space-2);
+  padding: var(--c-space-2);
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-radius-control);
   transition: border-color var(--duration-fast) ease;
 }
 
 .editor:focus-within {
-  border-color: #b9d6ff;
+  border-color: var(--c-primary);
 }
 
 .editor :deep(.el-textarea__inner) {
   padding: 4px 6px;
-  font-size: 14px;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
   background-color: transparent;
   border: none;
   box-shadow: none;
@@ -594,30 +607,35 @@ onBeforeUnmount(() => {
 
 .editor__foot {
   display: flex;
-  gap: 10px;
+  gap: var(--c-space-1);
   align-items: center;
   justify-content: space-between;
-  margin-top: 8px;
+  margin-top: var(--c-space-1);
+}
+
+.editor :deep(.el-button) {
+  height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
 }
 
 .editor__tip {
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
 .clist {
   min-height: 100px;
-  margin-top: 6px;
+  margin-top: var(--c-space-1);
 }
 
 .comment {
   display: flex;
-  gap: 10px;
-  padding: 16px 0;
-  border-bottom: 1px solid #f1f3f6;
+  gap: var(--c-space-2);
+  padding: var(--c-space-2) 0;
+  border-bottom: 1px solid var(--c-border-soft);
 }
 
 .comment:last-child {
@@ -627,12 +645,12 @@ onBeforeUnmount(() => {
 .comment__avatar {
   display: grid;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #64748b;
-  background-color: #eef2f7;
+  color: var(--c-text-sub);
+  background-color: var(--c-surface-sunken);
   border-radius: 50%;
   place-items: center;
 }
@@ -643,46 +661,48 @@ onBeforeUnmount(() => {
 
 .comment__meta {
   display: flex;
-  gap: 10px;
+  gap: var(--c-space-1);
   align-items: baseline;
 }
 
 .comment__meta b {
-  font-size: 14px;
+  font-size: var(--c-font-body);
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--c-text-card);
 }
 
 .comment__meta span {
-  font-size: 12px;
-  color: #9ca3af;
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 .comment__text {
   margin-top: 4px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: #374151;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-body);
   word-break: break-word;
 }
 
 .comments__pager {
   display: flex;
   justify-content: flex-end;
-  padding-top: 12px;
+  padding-top: var(--c-space-2);
 }
 
 @media (max-width: 768px) {
-  .detail {
-    padding: 16px 0 40px;
-  }
-
   .article {
-    padding: 20px 16px 18px;
+    padding: var(--c-card-pad);
   }
 
   .article__title {
-    font-size: 22px;
+    line-height: 1.45;
+  }
+
+  /* 正文 16 在 390 宽下每行约 20 字，是中文阅读的舒适区，不再降到 15 */
+  .article__content p {
+    line-height: 1.85;
   }
 
   .gallery {
@@ -694,7 +714,7 @@ onBeforeUnmount(() => {
   }
 
   .comments {
-    padding: 18px 14px 16px;
+    padding: var(--c-card-pad);
   }
 
   .editor__tip {

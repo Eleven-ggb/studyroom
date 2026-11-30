@@ -1,0 +1,177 @@
+/* ==========================================================================
+   C 端设计令牌（Design Tokens）
+
+   为什么单独一层：B 端后台用的是 8px 圆角 + #F5F7FA 底（信息密度优先），
+   C 端要的是 12px 圆角 + #F3F4F6 底（阅读感优先）。两套值不该互相污染，
+   所以这里全部用 --c- 前缀，不改动 index.css 里的 B 端令牌。
+
+   规则只有一条：C 端页面里不再出现字号 / 间距 / 圆角的魔法数，
+   一律读这里的变量。改一处，三个页面一起变。
+   ========================================================================== */
+
+:root {
+  /* ---------- 表面 ---------- */
+  --c-page-bg: #f3f4f6; /* 页面底：浅灰，让白卡片浮起来 */
+  --c-surface: #ffffff; /* 卡片 / 工具条 / 列表容器 */
+  --c-surface-sunken: #f3f4f6; /* 卡片内的凹槽：标签底、缩略图占位 */
+  /* 分段控件的轨道。比 sunken 再深一档：sunken 与白卡只差 1.08 对比度，
+     1x 屏上轨道会看不见，白底选中块也就"浮"不起来。 */
+  --c-surface-track: #eaecf0;
+
+  /* ---------- 文字（按层级，不按场景） ---------- */
+  --c-text-h1: #111827; /* 页面主标题 */
+  --c-text-card: #1f2937; /* 卡片标题 */
+  --c-text-body: #4b5563; /* 正文 / 摘要 */
+  --c-text-sub: #6b7280; /* 副标题 / 描述 */
+  --c-text-meta: #9ca3af; /* 辅助信息：时间、阅读数 */
+
+  /* ---------- 品牌与语义 ---------- */
+  --c-primary: #1677ff;
+  --c-primary-deep: #0958d9;
+  --c-primary-soft: #e6f4ff;
+  --c-success: #10b981;
+  --c-warning: #f59e0b;
+  --c-danger: #ef4444;
+
+  /* ---------- 描边 ---------- */
+  --c-border: #e5e7eb; /* 分隔线、输入框描边 */
+  --c-border-soft: #f1f3f6; /* 卡片内更轻的分隔线 */
+
+  /* 中性标签：白卡上要看得见，又不能比正文抢眼 */
+  --c-tag-bg: #f1f3f5;
+  --c-tag-fg: #52525b;
+
+  /* ---------- 字阶 ----------
+     只有六档，任何新页面都从这里挑，不再临时加字号。 */
+  --c-font-h1: 28px;
+  --c-font-card: 18px;
+  --c-font-card-sm: 16px; /* 侧栏 / 小容器标题 */
+  --c-font-body: 14px;
+  --c-font-meta: 12px;
+  --c-font-tag: 12px;
+
+  /* ---------- 行高 ---------- */
+  --c-lh-h1: 1.25;
+  --c-lh-card: 1.5;
+  --c-lh-body: 1.65;
+  --c-lh-meta: 1.5;
+
+  /* ---------- 间距：严格 8 的倍数 ---------- */
+  --c-space-1: 8px;
+  --c-space-2: 16px;
+  --c-space-3: 24px;
+  --c-space-4: 32px;
+  --c-space-5: 48px;
+
+  --c-gutter: 24px; /* 页面水平内边距 */
+  --c-gap: 24px; /* 区块之间、卡片之间 */
+  --c-gap-tight: 16px; /* 组内元素之间 */
+  --c-card-pad: 24px; /* 卡片内部留白，所有卡片一致 */
+
+  /* ---------- 圆角 ---------- */
+  --c-radius-card: 12px;
+  --c-radius-control: 8px; /* 按钮、输入框、下拉 */
+  --c-radius-tag: 4px; /* 小标签 */
+  --c-radius-pill: 999px;
+
+  /* ---------- 阴影：只有两层，且都很轻 ---------- */
+  --c-shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.03);
+  --c-shadow-hover: 0 8px 24px rgba(17, 24, 39, 0.08);
+
+  /* ---------- 控件高度 ---------- */
+  --c-control-h: 40px; /* 输入框 / 按钮，C 端比后台大一号 */
+}
+
+/* ==========================================================================
+   跨页面共享的骨架类
+   三个列表页共用同一套页头与卡片底座，避免「这个页 28px、那个页 24px」
+   ========================================================================== */
+
+/* 页头：左标题组 + 右侧附加信息（统计 / 主按钮） */
+.c-page-head {
+  display: flex;
+  gap: var(--c-gap);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.c-page-head__text {
+  min-width: 0;
+}
+
+.c-page-title {
+  font-size: var(--c-font-h1);
+  font-weight: 700;
+  line-height: var(--c-lh-h1);
+  letter-spacing: -0.02em;
+  color: var(--c-text-h1);
+}
+
+.c-page-sub {
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--c-text-sub);
+}
+
+/* 白卡片底座：除非有特殊理由，C 端所有容器都用它 */
+.c-card {
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
+}
+
+/* 小标签（分类、板块）：12px / 500 / 4px 圆角，浅灰底不抢视线 */
+.c-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 8px;
+  font-size: var(--c-font-tag);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--c-tag-fg);
+  background-color: var(--c-tag-bg);
+  border-radius: var(--c-radius-tag);
+}
+
+/* 辅助信息行：时间、阅读数、点赞数，12px + 1.5 行高 */
+.c-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--c-space-2);
+  align-items: center;
+  font-size: var(--c-font-meta);
+  line-height: var(--c-lh-meta);
+  color: var(--c-text-meta);
+}
+
+.c-meta__item {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.c-meta__item .el-icon {
+  font-size: 13px;
+}
+
+/* 等宽数字：座位数、阅读数用，避免数字跳动 */
+.c-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   断点：768px 以下统一收窄留白（16px 一档），字号只动标题
+   ========================================================================== */
+@media (max-width: 768px) {
+  :root {
+    --c-gutter: 16px;
+    --c-gap: 16px;
+    --c-card-pad: 16px;
+    --c-font-h1: 22px;
+  }
+}

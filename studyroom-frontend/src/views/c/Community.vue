@@ -10,7 +10,7 @@
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChatDotRound, EditPen, Search, Star, View } from '@element-plus/icons-vue'
+import { ArrowRight, ChatDotRound, EditPen, Search, Star, View } from '@element-plus/icons-vue'
 
 import { getPosts } from '@/api/community'
 import { useSystemStore } from '@/stores/system'
@@ -78,6 +78,16 @@ function pickCategory(id) {
   search()
 }
 
+/** 是否处于筛选状态：空态的出口文案要据此区分「换个条件」和「发第一帖」 */
+const isFiltered = computed(() => Boolean(filters.title.trim() || filters.categoryId))
+
+/** 清空全部筛选条件（搜索词 + 分类），回到默认列表 */
+function resetFilters() {
+  filters.title = ''
+  filters.categoryId = ''
+  search()
+}
+
 function onPageChange() {
   loadPosts()
 }
@@ -113,19 +123,19 @@ onMounted(() => {
 
 <template>
   <section class="community">
-    <header class="community__head">
-      <div class="community__intro">
-        <p class="community__eyebrow">COMMUNITY / 交流论坛</p>
-        <h1 class="community__title">把自习的心得，留在这里</h1>
-        <p class="community__desc">分享方法、提出疑问、记录进步。友善讨论，让每一次自习都不孤单。</p>
+    <header class="c-page-head">
+      <div class="c-page-head__text">
+        <h1 class="c-page-title">把自习的心得，留在这里</h1>
       </div>
-      <el-button type="primary" :icon="EditPen" size="large" @click="goCreate">发布帖子</el-button>
+      <el-button class="community__cta" type="primary" :icon="EditPen" @click="goCreate">
+        发布帖子
+      </el-button>
     </header>
 
     <div class="community__body">
-      <!-- 左：列表 -->
+      <!-- 左：列表（宽） -->
       <div class="main">
-        <div class="toolbar">
+        <div class="toolbar c-card">
           <el-input
             v-model="filters.title"
             class="toolbar__search"
@@ -139,7 +149,7 @@ onMounted(() => {
             <el-radio-button value="hot">最热</el-radio-button>
             <el-radio-button value="createTime">最新</el-radio-button>
           </el-radio-group>
-          <el-button @click="search">搜索</el-button>
+          <el-button type="primary" @click="search">搜索</el-button>
         </div>
 
         <div class="chips" role="tablist" aria-label="按分类筛选">
@@ -167,7 +177,7 @@ onMounted(() => {
           </button>
         </div>
 
-        <div v-loading="loading" class="listbox">
+        <div v-loading="loading" class="listbox c-card">
           <ul v-if="rows.length" class="plist">
             <li
               v-for="post in rows"
@@ -183,17 +193,19 @@ onMounted(() => {
                   <span class="post__cat" :class="categoryTint(categoryName(post.categoryId))">
                     {{ categoryName(post.categoryId) }}
                   </span>
-                  <h2 class="post__title">{{ post.title }}</h2>
+                  <h2 class="post__title" :title="post.title">{{ post.title }}</h2>
                 </div>
                 <p class="post__excerpt">{{ excerpt(post.content, 96) }}</p>
-                <div class="post__meta">
+                <div class="post__meta c-meta">
                   <span class="post__author">{{ authorLabel(post.authorId) }}</span>
                   <span>{{ dateTimeFormat(post.createTime, 'MM-DD HH:mm') }}</span>
-                  <span class="post__stat"><el-icon><View /></el-icon>{{ post.viewCount ?? 0 }}</span>
-                  <span class="post__stat" :class="{ 'is-liked': post.liked }">
+                  <span class="c-meta__item"><el-icon><View /></el-icon>{{ post.viewCount ?? 0 }}</span>
+                  <span class="c-meta__item" :class="{ 'is-liked': post.liked }">
                     <el-icon><Star /></el-icon>{{ post.likeCount ?? 0 }}
                   </span>
-                  <span class="post__stat"><el-icon><ChatDotRound /></el-icon>{{ post.commentCount ?? 0 }}</span>
+                  <span class="c-meta__item">
+                    <el-icon><ChatDotRound /></el-icon>{{ post.commentCount ?? 0 }}
+                  </span>
                 </div>
               </div>
 
@@ -208,10 +220,11 @@ onMounted(() => {
 
           <el-empty
             v-else-if="!loading"
-            :description="filters.title || filters.categoryId ? '没有匹配的帖子，换个条件试试' : '论坛还很安静，来发第一帖吧'"
+            :description="isFiltered ? '没有匹配的帖子，换个条件试试' : '论坛还很安静，来发第一帖吧'"
             :image-size="96"
           >
-            <el-button type="primary" @click="goCreate">发布帖子</el-button>
+            <el-button v-if="isFiltered" @click="resetFilters">清空筛选</el-button>
+            <el-button v-else type="primary" @click="goCreate">发布帖子</el-button>
           </el-empty>
 
           <footer v-if="total > pageSize" class="pager">
@@ -228,17 +241,13 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- 右：侧栏 -->
+      <!-- 右：侧栏（固定 288px，与主列 24px 间距） -->
       <aside class="side">
-        <div class="sidecard">
-          <h3 class="sidecard__title">版块</h3>
+        <div class="sidecard c-card">
+          <h2 class="sidecard__title">版块</h2>
           <ul class="sidecat">
             <li>
-              <button
-                type="button"
-                :class="{ 'is-active': !filters.categoryId }"
-                @click="pickCategory('')"
-              >
+              <button type="button" :class="{ 'is-active': !filters.categoryId }" @click="pickCategory('')">
                 全部帖子
               </button>
             </li>
@@ -254,12 +263,15 @@ onMounted(() => {
           </ul>
         </div>
 
-        <div class="sidecard sidecard--cta">
-          <h3 class="sidecard__title">有想问的？</h3>
+        <div class="sidecard sidecard--cta c-card">
+          <h2 class="sidecard__title">有想问的？</h2>
           <p class="sidecard__text">
             把问题写清楚：自习室、时段、你已尝试过的方法。具体的描述更容易得到有用的回答。
           </p>
-          <el-button type="primary" class="sidecard__btn" @click="goCreate">写一篇帖子</el-button>
+          <button type="button" class="sidecard__more" @click="goCreate">
+            写一篇帖子
+            <el-icon class="sidecard__more-icon"><ArrowRight /></el-icon>
+          </button>
         </div>
       </aside>
     </div>
@@ -267,118 +279,171 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* ==========================================================================
+   交流论坛
+   两栏按「固定右栏 288 + 主列吃剩余」排布，不按百分比 ——
+   百分比会让右栏在宽屏上被拉成 400px，卡片被撑得空荡荡。
+   ========================================================================== */
+
 .community {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 28px 0 48px;
+  gap: var(--c-gap);
 }
 
-/* ---------------- 页头 ---------------- */
-.community__head {
-  display: flex;
-  gap: 24px;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-.community__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  color: var(--color-primary);
-}
-
-.community__title {
-  margin-top: 6px;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: var(--text-main);
-}
-
-.community__desc {
-  max-width: 520px;
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--text-muted);
+.community__cta {
+  flex-shrink: 0;
+  height: var(--c-control-h);
+  padding: 0 var(--c-space-3);
+  font-size: var(--c-font-body);
+  font-weight: 500;
+  border-radius: var(--c-radius-control);
 }
 
 /* ---------------- 两栏 ---------------- */
 .community__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 264px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: var(--c-gap);
   align-items: start;
 }
 
 .main {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--c-gap-tight);
   min-width: 0;
 }
 
 /* ---------------- 工具条 ---------------- */
 .toolbar {
+  --el-component-size: var(--c-control-h);
+
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--c-gap-tight);
   align-items: center;
-  padding: 12px 14px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-space-2) var(--c-card-pad);
+}
+
+.toolbar :deep(.el-input__wrapper) {
+  min-height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
+.toolbar :deep(.el-button) {
+  height: var(--c-control-h);
+  border-radius: var(--c-radius-control);
+}
+
+/* 分段控件：中性轨道 + 白底选中。
+   为什么不用 Element 默认的实心蓝：它紧挨着同为 40px 高的蓝色「搜索」按钮，
+   两块同色同高会连成一片，页面失去唯一的主操作。这里把蓝留给「搜索 / 发布帖子」，
+   分段只表达「当前按什么排」，用轨道凸起（白底 + 极浅投影）代替颜色。
+
+   兜底：`--el-radio-button-checked-*` 覆盖成透明 + 深字，
+   即便后面某条 Element 规则特异性更高，也不会漏出蓝色底。 */
+.toolbar__sort {
+  --el-radio-button-checked-bg-color: transparent;
+  --el-radio-button-checked-text-color: var(--c-text-card);
+  --el-radio-button-checked-border-color: transparent;
+
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--c-surface-track);
+  border-radius: var(--c-radius-control);
+  box-shadow: inset 0 1px 2px rgb(17 24 39 / 5%); /* 微凹，让白底选中块浮起来 */
+}
+
+.toolbar__sort :deep(.el-radio-button .el-radio-button__inner),
+.toolbar__sort :deep(.el-radio-button:first-child .el-radio-button__inner),
+.toolbar__sort :deep(.el-radio-button:last-child .el-radio-button__inner) {
+  height: calc(var(--c-control-h) - 6px); /* 轨道 40 - 上下各 3px padding */
+  padding: 0 var(--c-space-2);
+  font-size: var(--c-font-body);
+  font-weight: 500;
+  line-height: calc(var(--c-control-h) - 6px);
+  color: var(--c-text-sub);
+  background-color: transparent;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+.toolbar__sort :deep(.el-radio-button .el-radio-button__inner:hover) {
+  color: var(--c-text-card);
+  background-color: rgb(255 255 255 / 60%);
+}
+
+.toolbar__sort :deep(.el-radio-button.is-active .el-radio-button__inner) {
+  font-weight: 600;
+  color: var(--c-text-card);
+  background-color: var(--c-surface);
+  box-shadow:
+    0 1px 2px rgb(17 24 39 / 10%),
+    inset 0 0 0 1px rgb(17 24 39 / 3%);
 }
 
 .toolbar__search {
   flex: 1;
-  min-width: 180px;
+  min-width: 200px;
 }
 
-.toolbar__sort :deep(.el-radio-button__inner) {
-  padding: 8px 14px;
-  font-size: 14px;
-}
-
+/* 分类 chips：筛选控件，圆角 8（内容标签才是 4），12px/500 */
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--c-space-1);
 }
 
 .chip {
-  padding: 5px 13px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
+  height: 30px;
+  padding: 0 var(--c-space-2);
+  font-size: var(--c-font-tag);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--c-text-sub);
   cursor: pointer;
-  background-color: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-pill);
-  transition: color var(--duration-fast) ease, border-color var(--duration-fast) ease,
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-radius-control);
+  transition:
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
     background-color var(--duration-fast) ease;
 }
 
+/* 分类筛选：选中用深墨，不用主色。
+   页面上蓝色只属于「搜索」和「发布帖子」两个主动作；
+   分类是过滤条件，用实心蓝会和主操作抢注意力。 */
 .chip:hover {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
+  color: var(--c-text-card);
+  border-color: var(--c-text-meta);
 }
 
 .chip.is-active {
-  color: #fff;
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
+  font-weight: 600;
+  color: var(--c-surface);
+  background-color: var(--c-text-h1);
+  border-color: var(--c-text-h1);
 }
 
-/* ---------------- 列表 ---------------- */
+/* ---------------- 帖子列表 ---------------- */
 .listbox {
-  min-height: 280px;
+  /* 120 只为加载态给 spinner 一个落点；列表与空态都由内容自己撑高 */
+  min-height: 120px;
   overflow: hidden;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+}
+
+/* 空态自己撑起高度，不依赖容器 min-height */
+.listbox :deep(.el-empty) {
+  padding: var(--c-space-5) 0;
 }
 
 .plist {
@@ -386,13 +451,14 @@ onMounted(() => {
   flex-direction: column;
 }
 
+/* 列表项上下 24：与资讯列表同一档，两个列表页的分隔线节奏跨页一致 */
 .post {
   display: flex;
-  gap: 16px;
+  gap: var(--c-gap-tight);
   align-items: center;
-  padding: 16px 18px;
+  padding: var(--c-card-pad);
   cursor: pointer;
-  border-bottom: 1px solid #f1f3f6;
+  border-bottom: 1px solid var(--c-border);
   transition: background-color var(--duration-fast) ease;
 }
 
@@ -405,7 +471,7 @@ onMounted(() => {
 }
 
 .post:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--c-primary);
   outline-offset: -2px;
 }
 
@@ -414,177 +480,204 @@ onMounted(() => {
   min-width: 0;
 }
 
+/* 标签与标题首行对齐：标题折成两行时，标签不会浮在两行中间 */
 .post__top {
   display: flex;
-  gap: 8px;
-  align-items: center;
+  gap: var(--c-space-1);
+  align-items: flex-start;
+  min-width: 0;
 }
 
 .post__cat {
+  display: inline-flex;
   flex-shrink: 0;
-  padding: 1px 7px;
-  font-size: 12px;
+  align-items: center;
+  height: 20px;
+  margin-top: 3px; /* 与标题首行（行高 27）视觉居中 */
+  padding: 0 8px;
+  font-size: var(--c-font-tag);
   font-weight: 500;
-  line-height: 18px;
-  /* 颜色与后台「帖子管理」同源：categoryTint 注入 --tag-bg / --tag-fg */
-  color: var(--tag-fg, var(--color-primary));
-  background-color: var(--tag-bg, var(--color-primary-soft));
-  border-radius: var(--radius-sm);
+  line-height: 1;
+  color: var(--tag-fg, var(--c-primary));
+  background-color: var(--tag-bg, var(--c-primary-soft));
+  border-radius: var(--c-radius-tag);
 }
 
 .post__title {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  font-size: 16px;
+  font-size: var(--c-font-card);
   font-weight: 600;
-  line-height: 1.5;
-  color: var(--text-main);
-  text-overflow: ellipsis;
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
   white-space: nowrap;
+  text-overflow: ellipsis;
   transition: color var(--duration-fast) ease;
 }
 
 .post:hover .post__title {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .post__excerpt {
-  margin-top: 4px;
+  margin-top: var(--c-space-1);
   overflow: hidden;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--text-muted);
-  text-overflow: ellipsis;
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-body);
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
+/* 五项元信息比资讯页多，间距收到 12 才不至于散成一条虚线 */
 .post__meta {
-  display: flex;
-  flex-wrap: wrap;
   gap: 12px;
-  align-items: center;
-  margin-top: 8px;
-  font-size: 12px;
-  color: #9ca3af;
+  margin-top: var(--c-space-1);
 }
 
 .post__author {
-  color: var(--color-text-secondary);
+  color: var(--c-text-sub);
 }
 
-.post__stat {
-  display: inline-flex;
-  gap: 3px;
-  align-items: center;
-}
-
-.post__stat .el-icon {
-  font-size: 12px;
-}
-
-.post__stat.is-liked {
-  color: var(--color-primary);
+.is-liked {
+  color: var(--c-primary);
 }
 
 .post__thumb {
   flex-shrink: 0;
-  width: 104px;
-  height: 68px;
-  background-color: #f1f5f9;
+  width: 112px;
+  height: 72px;
+  background-color: var(--c-surface-sunken);
   background-position: center;
   background-size: cover;
-  border-radius: 6px;
+  border-radius: var(--c-radius-control);
 }
 
 /* ---------------- 分页 ---------------- */
 .pager {
   display: flex;
-  gap: 12px;
+  gap: var(--c-space-2);
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
-  border-top: 1px solid #f1f3f6;
+  padding: var(--c-space-2) var(--c-card-pad);
+  border-top: 1px solid var(--c-border);
 }
 
 .pager__total {
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: var(--c-font-meta);
+  color: var(--c-text-meta);
 }
 
 /* ---------------- 侧栏 ---------------- */
 .side {
+  position: sticky;
+  top: 88px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--c-gap);
 }
 
 .sidecard {
-  padding: 16px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-card-pad);
 }
 
 .sidecard__title {
-  font-size: 14px;
+  font-size: var(--c-font-card-sm);
   font-weight: 600;
-  color: var(--text-main);
+  line-height: var(--c-lh-card);
+  color: var(--c-text-card);
 }
 
 .sidecat {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 10px;
+  margin-top: var(--c-gap-tight);
 }
 
 .sidecat button {
   width: 100%;
-  padding: 7px 10px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
+  height: 36px;
+  padding: 0 var(--c-space-1);
+  font-size: var(--c-font-body);
+  color: var(--c-text-body);
   text-align: left;
   cursor: pointer;
   background: none;
   border: none;
-  border-radius: var(--radius-sm);
-  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+  border-radius: var(--c-radius-control);
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
 }
 
 .sidecat button:hover {
-  color: var(--color-primary);
-  background-color: #f5f8ff;
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
 }
 
 .sidecat button.is-active {
   font-weight: 600;
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
 }
 
+/* CTA：去掉蓝色渐变，改浅灰底 + 发丝边，跟整页同一材质 */
 .sidecard--cta {
-  background: linear-gradient(160deg, #f0f7ff 0%, #ffffff 70%);
-  border: 1px solid #dbe9ff;
+  background-color: #f9fafb;
+  box-shadow: none;
+  border: 1px solid var(--c-border);
 }
 
 .sidecard__text {
-  margin-top: 6px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--text-muted);
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-body);
+  line-height: var(--c-lh-body);
+  color: var(--c-text-body);
 }
 
-.sidecard__btn {
+/* 侧栏的「写一篇帖子」是页头主 CTA 的重复入口，这里降级成卡片底部的行动条：
+   不加底色、不用实心块，只靠分隔线 + 右侧箭头表达「可进入」，避免一屏两个同色主按钮。
+   整行可点（width:100% + 上下 padding），触达面积比 14px 文字链接大得多。 */
+.sidecard__more {
+  display: flex;
+  gap: var(--c-space-1);
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
-  margin-top: 12px;
+  margin-top: var(--c-gap-tight);
+  padding: 12px 0 2px;
+  font-size: var(--c-font-body);
+  font-weight: 500;
+  color: var(--c-primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--c-border);
+}
+
+.sidecard__more:hover {
+  color: var(--c-primary-deep);
+}
+
+.sidecard__more-icon {
+  font-size: 13px;
+  transition: transform var(--duration-fast) ease;
+}
+
+.sidecard__more:hover .sidecard__more-icon {
+  transform: translateX(3px);
 }
 
 /* ---------------- 响应式 ---------------- */
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .community__body {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .side {
+    position: static;
     flex-direction: row;
   }
 
@@ -594,41 +687,56 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
-  .community {
-    gap: 16px;
-    padding: 18px 0 40px;
-  }
-
-  .community__head {
+  .c-page-head {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: stretch;
+    gap: var(--c-gap-tight);
   }
 
-  .community__title {
-    font-size: 22px;
+  /* 手机上主操作收紧到左栏宽度，不再横占一整条，把首屏留给内容 */
+  .community__cta {
+    align-self: flex-start;
+    width: auto;
+    padding: 0 var(--c-space-2);
   }
 
-  .community__desc {
-    font-size: 14px;
+  .toolbar {
+    gap: var(--c-space-1);
+    padding: var(--c-space-2);
   }
 
-  .community__head .el-button {
-    width: 100%;
+  .toolbar__search {
+    flex: 1 1 100%;
+  }
+
+  .post__meta {
+    gap: var(--c-space-1);
+  }
+
+  /* chips 一行横滑，避免折成三层把列表挤下去 */
+  .chips {
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex-shrink: 0;
   }
 
   .post {
-    padding: 14px;
-  }
-
-  .post__thumb {
-    width: 76px;
-    height: 56px;
+    gap: var(--c-space-1);
   }
 
   .post__title {
     display: -webkit-box;
     overflow: hidden;
+    font-size: var(--c-font-card-sm);
     white-space: normal;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -637,13 +745,14 @@ onMounted(() => {
   .post__excerpt {
     display: -webkit-box;
     overflow: hidden;
+    white-space: normal;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    white-space: normal;
   }
 
-  .post__meta {
-    gap: 10px;
+  .post__thumb {
+    width: 88px;
+    height: 64px;
   }
 
   .side {
@@ -652,8 +761,15 @@ onMounted(() => {
 
   .pager {
     flex-direction: column;
-    gap: 8px;
+    gap: var(--c-space-1);
     align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post,
+  .chip {
+    transition: none;
   }
 }
 </style>

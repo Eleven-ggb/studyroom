@@ -85,6 +85,13 @@ const coverOk = computed(() => Boolean(props.cover))
 </template>
 
 <style scoped>
+/* ==========================================================================
+   文章阅读器
+   令牌与 C 端列表页完全同源（c-tokens.css）：12px 卡片圆角、24 的节奏、
+   28/18 的字阶。详情页与列表页保持同一视觉重量，点进去不再有"变了一套皮"的跳变。
+   唯一破例的是正文字号 16px —— 阅读正文比列表的 14px 正文大一号，
+   这是长文可读性的硬要求，不是随手加大的。
+   ========================================================================== */
 .reader {
   max-width: 860px;
   margin: 0 auto;
@@ -94,67 +101,71 @@ const coverOk = computed(() => Boolean(props.cover))
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  margin-bottom: 12px;
-  padding: 0;
-  font-size: 14px;
-  color: var(--text-muted);
+  margin-bottom: var(--c-space-2);
+  padding: 4px 0;
+  font-size: var(--c-font-body);
+  color: var(--c-text-sub);
+  cursor: pointer;
   background: none;
   border: none;
-  cursor: pointer;
   transition: color var(--duration-fast) ease;
 }
 
 .reader__back:hover {
-  color: var(--color-primary);
+  color: var(--c-primary);
 }
 
 .reader__card {
-  padding: 40px 48px 32px;
-  background-color: var(--card-bg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  padding: var(--c-space-4) var(--c-space-4) var(--c-space-3);
+  background-color: var(--c-surface);
+  border-radius: var(--c-radius-card);
+  box-shadow: var(--c-shadow-card);
 }
 
 .reader__card--empty {
-  padding: 32px;
+  padding: var(--c-space-4);
 }
 
 .reader__head {
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--border-color);
+  padding-bottom: var(--c-space-3);
+  border-bottom: 1px solid var(--c-border);
 }
 
+/* 内容类型标识：浅蓝底是公告 / 资讯的识别点，与列表页的浅色标签同源 */
 .reader__kind {
   display: inline-block;
-  padding: 2px 9px;
-  font-size: 12px;
+  padding: 2px 8px;
+  font-size: var(--c-font-tag);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
-  border-radius: var(--radius-sm);
+  letter-spacing: 0.04em;
+  color: var(--c-primary);
+  background-color: var(--c-primary-soft);
+  border-radius: var(--c-radius-tag);
 }
 
 .reader__title {
-  margin-top: 14px;
-  font-size: 30px;
+  margin-top: var(--c-space-2);
+  font-size: var(--c-font-h1);
   font-weight: 700;
-  line-height: 1.38;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--c-text-h1);
+  text-wrap: balance;
 }
 
+/* meta 不用等宽字：只有数字需要对齐，整段 mono 会让中文日期显得机械 */
 .reader__meta {
-  margin-top: 12px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: #9ca3af;
+  margin-top: var(--c-space-1);
+  font-size: var(--c-font-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-meta);
 }
 
 .reader__cover {
-  margin: 26px 0 0;
+  margin: var(--c-space-3) 0 0;
   overflow: hidden;
-  border-radius: var(--radius);
+  background-color: var(--c-surface-sunken);
+  border-radius: var(--c-radius-control);
 }
 
 .reader__cover img {
@@ -164,16 +175,16 @@ const coverOk = computed(() => Boolean(props.cover))
   object-fit: cover;
 }
 
-/* 正文：行高 1.9，段距 1em，中文长文阅读友好 */
+/* 正文：16px / 1.9 行高 / 段距 16，中文长文阅读基准 */
 .reader__body {
-  padding: 26px 0 8px;
+  padding: var(--c-space-3) 0 var(--c-space-1);
 }
 
 .reader__body p {
-  margin-bottom: 1em;
+  margin-bottom: var(--c-space-2);
   font-size: 16px;
   line-height: 1.9;
-  color: #374151;
+  color: var(--c-text-body);
   white-space: pre-line;
   letter-spacing: 0.01em;
 }
@@ -183,53 +194,65 @@ const coverOk = computed(() => Boolean(props.cover))
 }
 
 .reader__blank {
-  color: var(--text-muted);
+  color: var(--c-text-meta);
 }
 
 .reader__foot {
   display: flex;
+  gap: var(--c-space-2);
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 18px;
-  padding-top: 18px;
-  font-size: 12px;
-  color: #9ca3af;
-  border-top: 1px solid var(--border-color);
+  margin-top: var(--c-space-3);
+  padding-top: var(--c-space-2);
+  font-size: var(--c-font-meta);
+  line-height: var(--c-lh-meta);
+  color: var(--c-text-meta);
+  border-top: 1px solid var(--c-border);
 }
 
 .reader__more {
+  flex-shrink: 0;
   padding: 0;
-  font-size: 14px;
-  color: var(--color-primary);
+  font-size: var(--c-font-body);
+  color: var(--c-primary);
+  cursor: pointer;
   background: none;
   border: none;
-  cursor: pointer;
+  transition: color var(--duration-fast) ease;
+}
+
+.reader__more:hover {
+  color: var(--c-primary-deep);
 }
 
 @media (max-width: 768px) {
   .reader__card {
-    padding: 24px 18px 20px;
+    padding: var(--c-card-pad) var(--c-card-pad) var(--c-space-2);
+  }
+
+  .reader__card--empty {
+    padding: var(--c-card-pad);
   }
 
   .reader__title {
-    margin-top: 12px;
-    font-size: 22px;
-    line-height: 1.42;
-  }
-
-  .reader__meta {
-    margin-top: 8px;
-    font-size: 12px;
+    line-height: 1.45;
   }
 
   .reader__body p {
-    font-size: 15px;
     line-height: 1.85;
   }
 
   .reader__cover {
-    margin-top: 18px;
+    margin-top: var(--c-space-2);
+  }
+
+  /* 移动端底栏只留返回入口，版权说明挤成两行反而占地方 */
+  .reader__foot span {
+    display: none;
+  }
+
+  .reader__foot {
+    justify-content: flex-end;
   }
 }
 </style>

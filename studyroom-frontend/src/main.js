@@ -9,6 +9,7 @@ import router from './router'
 // 样式加载顺序：Element Plus 基底 -> 项目全局样式（后者覆盖主题变量）
 import 'element-plus/dist/index.css'
 import '@/styles/index.css'
+import '@/styles/c-tokens.css'
 import '@/styles/admin-pages.css'
 import '@/styles/message-box.css'
 
