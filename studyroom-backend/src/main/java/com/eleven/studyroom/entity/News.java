@@ -10,8 +10,8 @@ import java.time.LocalDateTime;
 /**
  * 资讯 news。
  *
- * <p>物理删除。publish_status：0 草稿 / 1 已发布，C 端仅可见 1。
- * 默认排序 publishTime，可切 viewCount（首页热门）。</p>
+ * 物理删除。publish_status：0 草稿 / 1 已发布，C 端仅可见 1。
+ * 默认排序 publishTime，可切 viewCount（首页热门）。
  */
 @Data
 @TableName("news")

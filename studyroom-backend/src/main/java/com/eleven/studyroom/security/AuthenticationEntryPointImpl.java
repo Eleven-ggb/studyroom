@@ -14,11 +14,9 @@ import java.io.IOException;
 /**
  * 401 处理器：未认证（token 缺失 / 无效 / 过期 / 版本不符 / 账号已不存在）。
  *
- * <p>触发场景：</p>
- * <ul>
- *   <li>过滤器解析 token 失败后通过 request attribute 传入 {@link AuthFailure}；</li>
- *   <li>未携带 token 访问需登录接口 → 由 Spring Security 授权阶段抛出，attribute 为空，走默认文案。</li>
- * </ul>
+ * 触发场景：
+ * - 过滤器解析 token 失败后通过 request attribute 传入 AuthFailure；
+ * - 未携带 token 访问需登录接口 → 由 Spring Security 授权阶段抛出，attribute 为空，走默认文案。
  */
 @Slf4j
 @Component

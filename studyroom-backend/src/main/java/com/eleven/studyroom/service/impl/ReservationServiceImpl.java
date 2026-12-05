@@ -36,18 +36,17 @@ import java.util.Objects;
 /**
  * 预约服务实现 —— 本系统并发压力最集中的地方。
  *
- * <p><b>防超卖的核心思路（契约 2.8）：</b>不加分布式锁、不做「先查后写」，
- * 直接 INSERT，让数据库的两个 STORED 生成列唯一索引裁决：</p>
- * <ul>
- *   <li>{@code uk_active(active_key = seatId_date_slot)}：同一座位同一时段只能有一条有效预约；</li>
- *   <li>{@code uk_user_active(user_active_key = userId_date_slot)}：同一用户同一天同一时段只能有一条；</li>
- *   <li>两者只对 {@code reserve_status IN (0,4)}（待使用/已签到）求值，取消/结单/释放后自动变 NULL。</li>
- * </ul>
- * <p>冲突时 MySQL 抛 1062，Spring 转成 {@link DuplicateKeyException}，按索引名映射成 2004 / 2001。
- * 「先 select 再 insert」的写法在并发下必然漏判（两个请求同时查到「没人约」），所以这里坚决不写。</p>
+ * 防超卖的核心思路（契约 2.8）：不加分布式锁、不做「先查后写」，
+ * 直接 INSERT，让数据库的两个 STORED 生成列唯一索引裁决：
+ * - uk_active(active_key = seatId_date_slot)：同一座位同一时段只能有一条有效预约；
+ * - uk_user_active(user_active_key = userId_date_slot)：同一用户同一天同一时段只能有一条；
+ * - 两者只对 reserve_status IN (0,4)（待使用/已签到）求值，取消/结单/释放后自动变 NULL。
  *
- * <p><b>取消</b>用 CAS：{@code UPDATE ... WHERE id=? AND user_id=? AND reserve_status=0}，
- * 受影响行数 0 即失败。绝不 {@code selectById} 后 {@code updateById} —— 那会把并发状态覆盖掉。</p>
+ * 冲突时 MySQL 抛 1062，Spring 转成 DuplicateKeyException，按索引名映射成 2004 / 2001。
+ * 「先 select 再 insert」的写法在并发下必然漏判（两个请求同时查到「没人约」），所以这里坚决不写。
+ *
+ * 取消用 CAS：UPDATE ... WHERE id=? AND user_id=? AND reserve_status=0，
+ * 受影响行数 0 即失败。绝不 selectById 后 updateById —— 那会把并发状态覆盖掉。
  */
 @Slf4j
 @Service
@@ -123,15 +122,15 @@ public class ReservationServiceImpl implements ReservationService {
     /**
      * 把 1062 唯一键冲突映射为业务码。
      *
-     * <p><b>索引名判定：</b>MySQL 8 的报文形如
-     * {@code Duplicate entry '101_2026-11-22_1' for key 'reservation.uk_active'}，
-     * 直接匹配索引名比解析 entry 值更可靠（entry 值两键长得一样）。</p>
+     * 索引名判定：MySQL 8 的报文形如
+     * Duplicate entry '101_2026-11-22_1' for key 'reservation.uk_active'，
+     * 直接匹配索引名比解析 entry 值更可靠（entry 值两键长得一样）。
      *
-     * <p><b>为什么 uk_active 命中后还要补一次查询：</b>MySQL 按索引创建顺序报告冲突，
-     * {@code uk_active} 在 DDL 里先于 {@code uk_user_active} 建立，所以「同一用户重复约同一座位」
+     * 为什么 uk_active 命中后还要补一次查询：MySQL 按索引创建顺序报告冲突，
+     * uk_active 在 DDL 里先于 uk_user_active 建立，所以「同一用户重复约同一座位」
      * 这种两键同时冲突的场景只会报 uk_active。契约 2.8 要求「两索引同时冲突统一返回 2004」，
-     * 因此这里补一次归属确认。注意这是<b>失败之后的判定</b>，不是写入前的竞态检查，
-     * 不影响防超卖的正确性。</p>
+     * 因此这里补一次归属确认。注意这是失败之后的判定，不是写入前的竞态检查，
+     * 不影响防超卖的正确性。
      *
      * @return 已识别的业务码；null 表示无法识别（调用方应原样抛出，按 500 处理）
      */
@@ -231,13 +230,13 @@ public class ReservationServiceImpl implements ReservationService {
     /**
      * 到馆签到。
      *
-     * <p><b>不加 @Transactional：</b>全程只有一条 CAS UPDATE，天然原子。
-     * 若包了事务，幂等分支的「回查 + 返回 VO」会把事务拉长，而这里没有任何多语句一致性需求。</p>
+     * 不加 @Transactional：全程只有一条 CAS UPDATE，天然原子。
+     * 若包了事务，幂等分支的「回查 + 返回 VO」会把事务拉长，而这里没有任何多语句一致性需求。
      *
-     * <p><b>时间窗与「释放时点」是两件事：</b>窗口 {@code [startTime, startTime+30min]} 只关签到入口；
+     * 时间窗与「释放时点」是两件事：窗口 [startTime, startTime+30min] 只关签到入口；
      * 13:30 之后记录仍是待使用(0)，要到 endTime 才被定时任务置为已释放(3)。
      * 正因如此，13:31 调用会命中第 5 条 → 2009「已过签到时间」，
-     * 而不是被状态码拦成 2010「状态不可签到」。</p>
+     * 而不是被状态码拦成 2010「状态不可签到」。
      */
     @Override
     public ReservationVO checkIn(Long userId, Long reservationId) {

@@ -4,21 +4,20 @@ import com.eleven.studyroom.common.BizCode;
 import org.springframework.http.HttpStatus;
 
 /**
- * 业务异常 —— 携带业务码 + 提示语 + HTTP 状态码，由 {@link GlobalExceptionHandler} 统一转换为响应。
+ * 业务异常 —— 携带业务码 + 提示语 + HTTP 状态码，由 GlobalExceptionHandler 统一转换为响应。
  *
- * <p>契约要点（接口文档 2.3）：<b>可预见的业务失败一律 HTTP 200 + 非 1 的 code</b>，
+ * 契约要点（接口文档 2.3）：可预见的业务失败一律 HTTP 200 + 非 1 的 code，
  * 只有未认证(401)、越权/封禁/停用/强改密(403)、参数错误(400)、路由不存在(404)、服务异常(500)
- * 才使用非 200 的 HTTP 状态。</p>
+ * 才使用非 200 的 HTTP 状态。
  *
- * <p>因此默认构造出的 httpStatus 是 {@link HttpStatus#OK}；
- * 需要 403 时请用 {@link #of(BizCode, HttpStatus)} 或 {@link #forbidden(BizCode)} 显式指定。</p>
+ * 因此默认构造出的 httpStatus 是 HttpStatus#OK；
+ * 需要 403 时请用 of(BizCode, HttpStatus) 或 forbidden(BizCode) 显式指定。
  *
- * <p><b>用法示例：</b></p>
- * <pre>{@code
+ * 用法示例：
+ *
  * throw new BusinessException(BizCode.USERNAME_EXISTS);            // 200 + 1001
  * throw BusinessException.of(BizCode.ACCOUNT_BANNED, HttpStatus.FORBIDDEN); // 403 + 1003
  * throw new BusinessException(0, "无权限访问", HttpStatus.FORBIDDEN);        // 403 + 0
- * }</pre>
  */
 public class BusinessException extends RuntimeException {
 

@@ -19,13 +19,13 @@ import java.time.LocalDate;
 /**
  * 自习室接口（契约 C12 列表 / C13 详情 / C14 座位图，均为公开）。
  *
- * <p><b>query 参数为什么声明成 String：</b>契约 2.6 要求 {@code page=abc} 之类
- * 「非整数按默认值静默归一化」，若声明成 {@code Integer}，Spring 会在类型转换阶段就抛
- * {@code MethodArgumentTypeMismatchException} 变成 400，与契约冲突。
- * 归一化细节见 {@link RoomQuery#from}。</p>
+ * query 参数为什么声明成 String：契约 2.6 要求 page=abc 之类
+ * 「非整数按默认值静默归一化」，若声明成 Integer，Spring 会在类型转换阶段就抛
+ * MethodArgumentTypeMismatchException 变成 400，与契约冲突。
+ * 归一化细节见 RoomQuery#from。
  *
- * <p>{@code categoryId} 保持 {@code Long}：分类 id 传错类型不是「越界」而是真正的参数错误，
- * 返回 400 + code=0 符合契约。</p>
+ * categoryId 保持 Long：分类 id 传错类型不是「越界」而是真正的参数错误，
+ * 返回 400 + code=0 符合契约。
  */
 @RestController
 @RequestMapping("/api/rooms")
@@ -43,7 +43,7 @@ public class RoomController {
      * @param pageSize   每页条数，默认 10，最大 100
      * @param sort       排序字段，仅支持 createTime（默认），其他值 400
      * @param order      asc / desc，默认 desc
-     * @return {@code data: { total, rows: RoomVO[] }}
+     * @return data: { total, rows: RoomVO[] }
      */
     @GetMapping
     public Result<PageResult<RoomVO>> page(
@@ -61,7 +61,7 @@ public class RoomController {
     /**
      * GET /api/rooms/{roomId} —— 自习室详情。
      *
-     * <p>不存在或已软删：HTTP 200 + code=2003（契约 C13，不是 404）。</p>
+     * 不存在或已软删：HTTP 200 + code=2003（契约 C13，不是 404）。
      */
     @GetMapping("/{roomId}")
     public Result<RoomVO> detail(@PathVariable Long roomId) {
@@ -71,12 +71,12 @@ public class RoomController {
     /**
      * GET /api/rooms/{roomId}/seats —— 座位图（C14，非分页）。
      *
-     * <p><b>参数为什么要显式声明 required=true：</b>缺 {@code reserveDate} 或 {@code timeSlot}
-     * 必须是 HTTP 400 + code=0（契约 C14），靠 Spring 的 {@code MissingServletRequestParameterException}
-     * 落到全局处理器；若写成 {@code required=false} 再用 null 判断，很容易被后来者改成 200 业务码。</p>
+     * 参数为什么要显式声明 required=true：缺 reserveDate 或 timeSlot
+     * 必须是 HTTP 400 + code=0（契约 C14），靠 Spring 的 MissingServletRequestParameterException
+     * 落到全局处理器；若写成 required=false 再用 null 判断，很容易被后来者改成 200 业务码。
      *
-     * <p>格式口径：{@code reserveDate} 必须是 {@code yyyy-MM-dd}，{@code timeSlot} 必须是数字，
-     * 否则类型转换阶段就 400；而 {@code timeSlot=4} 这种「格式对、值非法」返回 200 + 2006。</p>
+     * 格式口径：reserveDate 必须是 yyyy-MM-dd，timeSlot 必须是数字，
+     * 否则类型转换阶段就 400；而 timeSlot=4 这种「格式对、值非法」返回 200 + 2006。
      */
     @GetMapping("/{roomId}/seats")
     public Result<SeatMapVO> seats(

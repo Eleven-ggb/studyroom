@@ -12,15 +12,15 @@ import java.time.LocalTime;
 /**
  * 新增 / 修改自习室请求体（契约 B18 / B19 共用）。
  *
- * <p><b>为什么 openTime/closeTime 声明成 {@link LocalTime}</b>：{@code JacksonConfig} 已把
- * LocalTime 的序列化/反序列化统一成 {@code HH:mm}，传 {@code "08:00"} 能直接绑定；
- * 传 {@code "8点"} 这种非法格式会在反序列化阶段失败 → 400 + code=0，符合契约
- * 「openTime ≥ closeTime 等格式问题走 400」。</p>
+ * 为什么 openTime/closeTime 声明成 LocalTime：JacksonConfig 已把
+ * LocalTime 的序列化/反序列化统一成 HH:mm，传 "08:00" 能直接绑定；
+ * 传 "8点" 这种非法格式会在反序列化阶段失败 → 400 + code=0，符合契约
+ * 「openTime ≥ closeTime 等格式问题走 400」。
  *
- * <p><b>跨字段校验（openTime &lt; closeTime）不放在这里</b>：Bean Validation 的类级约束
- * 需要用 {@code @AssertTrue} 造一个伪 getter，报错信息会带上属性名 {@code timeRangeValid}，
+ * 跨字段校验（openTime < closeTime）不放在这里：Bean Validation 的类级约束
+ * 需要用 @AssertTrue 造一个伪 getter，报错信息会带上属性名 timeRangeValid，
  * 前端拿到的是字段级错误、语义不清。放在 Service 里抛 BusinessException 能给出
- * 「开放开始时间必须早于结束时间」这样的明确文案，且同样落到 400。</p>
+ * 「开放开始时间必须早于结束时间」这样的明确文案，且同样落到 400。
  */
 @Data
 public class RoomSaveDTO {

@@ -7,8 +7,8 @@ import lombok.Data;
 /**
  * 新建 / 修改资讯请求（契约 B44/B45）。
  *
- * <p>与公告的差别只有 {@code coverImage}（封面 URL，走 C31 上传）。
- * 同样不含 publishStatus —— 发布走 B46 独立接口。</p>
+ * 与公告的差别只有 coverImage（封面 URL，走 C31 上传）。
+ * 同样不含 publishStatus —— 发布走 B46 独立接口。
  */
 @Data
 public class NewsSaveDTO {

@@ -9,14 +9,14 @@ import java.util.Set;
 /**
  * C 端通用分页查询参数。
  *
- * <p><b>为什么不复用 {@code AdminPageQuery}：</b>那个类叫 Admin，语义是「后台列表」，
+ * 为什么不复用 AdminPageQuery：那个类叫 Admin，语义是「后台列表」，
  * 直接拿到 C 端接口上用会让后面维护的人误以为 C 端也在用后台口径。两者实现逻辑一样，
- * 但排序白名单和默认值完全不同 —— C 端帖子默认 {@code hot}，后台默认 {@code createTime}，
- * 混用迟早出现「同一个 sort 参数在两端表现不一致」。</p>
+ * 但排序白名单和默认值完全不同 —— C 端帖子默认 hot，后台默认 createTime，
+ * 混用迟早出现「同一个 sort 参数在两端表现不一致」。
  *
- * <p><b>排序字段一律白名单：</b>{@code sort} 最终会进入 SQL 的 ORDER BY
- * （C 端帖子列表走 XML 的 {@code ${orderBy}}），只接受调用方声明的枚举字段，
- * 其余一律 400 + code=0（契约 C22 明确要求「非约定排序字段返回 HTTP 400」）。</p>
+ * 排序字段一律白名单：sort 最终会进入 SQL 的 ORDER BY
+ * （C 端帖子列表走 XML 的 ${orderBy}），只接受调用方声明的枚举字段，
+ * 其余一律 400 + code=0（契约 C22 明确要求「非约定排序字段返回 HTTP 400」）。
  */
 @Getter
 public class PageQuery {
@@ -39,8 +39,8 @@ public class PageQuery {
     /**
      * 构造分页参数。
      *
-     * @param sort        排序字段，null/空用 {@code defaultSort}
-     * @param order       排序方向，null/空用 {@code defaultAsc}
+     * @param sort        排序字段，null/空用 defaultSort
+     * @param order       排序方向，null/空用 defaultAsc
      * @param allowedSort 允许的排序字段
      * @param defaultSort 默认排序字段
      * @param defaultAsc  默认排序方向

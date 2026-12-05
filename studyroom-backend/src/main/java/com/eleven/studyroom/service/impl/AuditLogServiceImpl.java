@@ -17,13 +17,13 @@ import java.util.Map;
 /**
  * 审计日志实现。
  *
- * <p><b>同步写还是异步写：</b>这里选同步。审计和业务在同一个事务里（调用方都是
- * {@code @Transactional}），业务回滚时审计也一起回滚 —— 这恰恰是对的：删除失败
- * 却留下一条「已删除」的审计，比没有审计更糟。异步（{@code @Async}）会脱离事务，
- * 反而制造这种幽灵记录。</p>
+ * 同步写还是异步写：这里选同步。审计和业务在同一个事务里（调用方都是
+ * @Transactional），业务回滚时审计也一起回滚 —— 这恰恰是对的：删除失败
+ * 却留下一条「已删除」的审计，比没有审计更糟。异步（@Async）会脱离事务，
+ * 反而制造这种幽灵记录。
  *
- * <p>代价是每次写操作多一条 INSERT、多几毫秒。B 端管理后台的写频率（每天几十次）
- * 完全不需要为这点开销引入消息队列或线程池。</p>
+ * 代价是每次写操作多一条 INSERT、多几毫秒。B 端管理后台的写频率（每天几十次）
+ * 完全不需要为这点开销引入消息队列或线程池。
  */
 @Slf4j
 @Service
@@ -59,14 +59,14 @@ public class AuditLogServiceImpl implements AuditLogService {
     }
 
     /**
-     * 拼 {@code {"type":"room","id":1,"name":"静音自习室 A"}}。
+     * 拼 {"type":"room","id":1,"name":"静音自习室 A"}。
      *
-     * <p><b>关于字段顺序：</b>{@code audit_log.target} 是 MySQL 的 JSON 列，写入时数据库会把
-     * 对象键规范化成字母序（读出来是 {@code {"id":..,"name":..,"type":..}}），
+     * 关于字段顺序：audit_log.target 是 MySQL 的 JSON 列，写入时数据库会把
+     * 对象键规范化成字母序（读出来是 {"id":..,"name":..,"type":..}），
      * 所以 Java 侧无论用 Map、record 还是手拼都改变不了存储后的顺序 —— 前端按下标取字段
-     * 才会踩坑，按 key 取则完全无影响。这里用 {@link LinkedHashMap} 保持源码可读性即可。</p>
+     * 才会踩坑，按 key 取则完全无影响。这里用 LinkedHashMap 保持源码可读性即可。
      *
-     * <p>序列化失败时降级成手拼的最简 JSON，至少保住 type 和 id —— 审计缺字段好过整条丢失。</p>
+     * 序列化失败时降级成手拼的最简 JSON，至少保住 type 和 id —— 审计缺字段好过整条丢失。
      */
     private String buildTargetJson(String targetType, Long targetId, String targetName) {
         Map<String, Object> payload = new LinkedHashMap<>();

@@ -13,14 +13,14 @@ import java.util.List;
 /**
  * 帖子点赞 post_like 的 Mapper。
  *
- * <p><b>幂等的落点就在这里：</b>{@code uk_post_user(post_id, user_id)} 是唯一索引，
- * {@code INSERT IGNORE} 让重复点赞变成「0 行受影响」而不是 1062 异常；
+ * 幂等的落点就在这里：uk_post_user(post_id, user_id) 是唯一索引，
+ * INSERT IGNORE 让重复点赞变成「0 行受影响」而不是 1062 异常；
  * 业务层只看 affectedRows 决定要不要给 like_count +1。这样「重复提交同一状态」
- * 天然不报错也不重复计数（契约 C25 / 2.8）。</p>
+ * 天然不报错也不重复计数（契约 C25 / 2.8）。
  *
- * <p><b>为什么不用「先 select 再 insert」：</b>那是典型的竞态写法 ——
+ * 为什么不用「先 select 再 insert」：那是典型的竞态写法 ——
  * 两个并发请求都查到「没点过」，都去 insert，一个成功一个撞唯一键抛异常。
- * 让数据库的唯一索引做裁决，业务层只处理结果。</p>
+ * 让数据库的唯一索引做裁决，业务层只处理结果。
  */
 public interface PostLikeMapper extends BaseMapper<PostLike> {
 
@@ -48,8 +48,8 @@ public interface PostLikeMapper extends BaseMapper<PostLike> {
     /**
      * 批量查当前用户在本页帖子里的点赞记录（C22 列表派生 liked）。
      *
-     * <p>一次 IN 查询代替「每行查一次」的 N+1：一页最多 100 行，
-     * 逐行查就是 100 次往返，列表接口耗时会因此放大一个数量级。</p>
+     * 一次 IN 查询代替「每行查一次」的 N+1：一页最多 100 行，
+     * 逐行查就是 100 次往返，列表接口耗时会因此放大一个数量级。
      */
     @Select("""
             <script>

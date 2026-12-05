@@ -21,25 +21,21 @@ import org.springframework.web.cors.CorsConfigurationSource;
 /**
  * Spring Security 配置 —— 无状态 JWT 鉴权的骨架。
  *
- * <p><b>过滤器顺序（关键）：</b>{@code JwtAuthenticationFilter} 通过
- * {@code addFilterBefore(..., AuthorizationFilter.class)} 插在
- * {@code ExceptionTranslationFilter} 之后、{@code AuthorizationFilter} 之前。原因：</p>
- * <ul>
- *   <li>在 AuthorizationFilter 之前 → 先建立认证上下文，授权判断才拿得到身份；</li>
- *   <li>在 ExceptionTranslationFilter 之内 → 授权阶段抛出的 AccessDeniedException
- *       仍能被它翻译成 401（匿名）/ 403（已认证）。</li>
- * </ul>
+ * 过滤器顺序（关键）：JwtAuthenticationFilter 通过
+ * addFilterBefore(..., AuthorizationFilter.class) 插在
+ * ExceptionTranslationFilter 之后、AuthorizationFilter 之前。原因：
+ * - 在 AuthorizationFilter 之前 → 先建立认证上下文，授权判断才拿得到身份；
+ * - 在 ExceptionTranslationFilter 之内 → 授权阶段抛出的 AccessDeniedException
+ *   仍能被它翻译成 401（匿名）/ 403（已认证）。
  *
- * <p><b>授权规则（顺序即优先级）：</b></p>
- * <ol>
- *   <li>CORS 预检放行；</li>
- *   <li>公开接口（注册/登录/续期/字典/自习室列表与详情等，见 {@link SecurityPaths}）放行；</li>
- *   <li>{@code /api/admin/**} 需要 ROLE_ADMIN（即 aud=b）；</li>
- *   <li>其余全部需要登录。</li>
- * </ol>
+ * 授权规则（顺序即优先级）：
+ * - CORS 预检放行；
+ * - 公开接口（注册/登录/续期/字典/自习室列表与详情等，见 SecurityPaths）放行；
+ * - /api/admin/** 需要 ROLE_ADMIN（即 aud=b）；
+ * - 其余全部需要登录。
  *
- * <p>端隔离（aud）放在过滤器里做，比这一层更早也更准：本层只能判断角色，
- * 判断不了「这个 token 是哪一端签发的」。</p>
+ * 端隔离（aud）放在过滤器里做，比这一层更早也更准：本层只能判断角色，
+ * 判断不了「这个 token 是哪一端签发的」。
  */
 @Configuration
 @EnableWebSecurity
@@ -51,8 +47,8 @@ public class SecurityConfig {
     private final AccessDeniedHandlerImpl accessDeniedHandler;
 
     /**
-     * 跨域规则来源，见 {@link CorsConfig}。
-     * 显式注入而不是 {@code Customizer.withDefaults()}：后者依赖
+     * 跨域规则来源，见 CorsConfig。
+     * 显式注入而不是 Customizer.withDefaults()：后者依赖
      * 「容器里恰好只有一个 CorsConfigurationSource」这个隐式约定，
      * 将来引入别的 CORS bean（如网关客户端）时会静默失效。
      */

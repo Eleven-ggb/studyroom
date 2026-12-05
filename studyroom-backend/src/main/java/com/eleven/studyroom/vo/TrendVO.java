@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * 近 7 天趋势（契约 B49）。
  *
- * <p>契约的 data 是 {@code { "points": [...] }}，所以这里必须包一层对象 ——
- * 直接返回数组会与文档不符（前端按 {@code data.points} 取值会拿到 undefined）。</p>
+ * 契约的 data 是 { "points": [...] }，所以这里必须包一层对象 ——
+ * 直接返回数组会与文档不符（前端按 data.points 取值会拿到 undefined）。
  */
 @Data
 @NoArgsConstructor

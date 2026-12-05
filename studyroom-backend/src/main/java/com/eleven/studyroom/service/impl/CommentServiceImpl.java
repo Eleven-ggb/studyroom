@@ -46,13 +46,13 @@ public class CommentServiceImpl implements CommentService {
     /**
      * 发表评论。
      *
-     * <p><b>为什么先查帖子存在：</b>{@code comment.post_id} 没有数据库外键
+     * 为什么先查帖子存在：comment.post_id 没有数据库外键
      * （DDL 注释写明由应用层保证），不查就会产生永远查不到的孤儿评论，
-     * 而且 commentCount 会加到一个不存在的帖子上。</p>
+     * 而且 commentCount 会加到一个不存在的帖子上。
      *
-     * <p><b>计数必须是原子 SQL：</b>{@code UPDATE post SET comment_count = comment_count + 1}。
+     * 计数必须是原子 SQL：UPDATE post SET comment_count = comment_count + 1。
      * 若先 select 出 comment_count 再写回，两个并发评论会互相覆盖，
-     * 100 条评论最后可能只显示 98 —— 这是经典的丢更新。</p>
+     * 100 条评论最后可能只显示 98 —— 这是经典的丢更新。
      */
     @Override
     @Transactional(rollbackFor = Exception.class)

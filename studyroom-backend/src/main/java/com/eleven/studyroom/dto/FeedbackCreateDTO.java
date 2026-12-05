@@ -10,8 +10,8 @@ import lombok.Data;
 /**
  * 提交反馈请求体（C29）。
  *
- * <p><b>userId 不在 DTO 里：</b>身份取 token 的 uid，杜绝「替别人提反馈」。
- * contact 允许为空 —— 前端默认带出手机号但用户可以清空。</p>
+ * userId 不在 DTO 里：身份取 token 的 uid，杜绝「替别人提反馈」。
+ * contact 允许为空 —— 前端默认带出手机号但用户可以清空。
  */
 @Data
 public class FeedbackCreateDTO {

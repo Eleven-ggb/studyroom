@@ -8,8 +8,8 @@ import java.time.LocalDateTime;
 /**
  * C 端资讯视图（C20 列表 / C21 详情）。
  *
- * <p>说明同 {@link AnnouncementPublicVO}：C 端不下发 {@code publishStatus}，
- * 用独立视图类比「把 B 端字段置 null 再返回」更不容易出错。</p>
+ * 说明同 AnnouncementPublicVO：C 端不下发 publishStatus，
+ * 用独立视图类比「把 B 端字段置 null 再返回」更不容易出错。
  */
 @Data
 @JsonInclude(JsonInclude.Include.ALWAYS)

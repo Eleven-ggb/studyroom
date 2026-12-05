@@ -9,13 +9,13 @@ import java.util.List;
 /**
  * B 端分类管理（契约 B09 ~ B16）。
  *
- * <p>自习室分类与帖子分类是<b>两张独立的表</b>（{@code room_category} / {@code post_category}），
- * 名字都叫「分类」但互不相干：删自习室分类要查 {@code room}，删帖子分类要查 {@code post}，
+ * 自习室分类与帖子分类是两张独立的表（room_category / post_category），
+ * 名字都叫「分类」但互不相干：删自习室分类要查 room，删帖子分类要查 post，
  * 报错码也不同（4003 / 4006）。因此这里刻意不抽「通用分类服务」，
- * 而是两组方法各管各的数据源，避免哪天有人传错 type 把帖子分类按自习室规则删了。</p>
+ * 而是两组方法各管各的数据源，避免哪天有人传错 type 把帖子分类按自习室规则删了。
  *
- * <p>两组接口共用 {@link CategoryVO} 与 {@link CategorySaveDTO}：字段结构确实一样，
- * 这一点共享是安全的。</p>
+ * 两组接口共用 CategoryVO 与 CategorySaveDTO：字段结构确实一样，
+ * 这一点共享是安全的。
  */
 public interface AdminCategoryService {
 

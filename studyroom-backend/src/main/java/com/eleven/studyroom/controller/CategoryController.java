@@ -13,9 +13,9 @@ import java.util.List;
 /**
  * 分类字典接口（契约 C10 / C11，公开，非分页）。
  *
- * <p>两个接口共用同一个 VO（CategoryVO），但<b>数据源是两张不同的表</b>：
- * {@code /room-categories} → room_category，{@code /post-categories} → post_category。
- * 前端建自习室时必须用前者，发帖时必须用后者，混用会导致外键指向错误分类。</p>
+ * 两个接口共用同一个 VO（CategoryVO），但数据源是两张不同的表：
+ * /room-categories → room_category，/post-categories → post_category。
+ * 前端建自习室时必须用前者，发帖时必须用后者，混用会导致外键指向错误分类。
  */
 @RestController
 @RequestMapping("/api")

@@ -12,12 +12,12 @@ import java.util.List;
 /**
  * 登录主体：JWT 解析 + 实时查库后的身份快照。
  *
- * <p>同时作为 Spring Security 的 {@link UserDetails}（放进 SecurityContext）
- * 和 {@link UserContext}（ThreadLocal）的值，保证「框架内」与「业务代码内」拿到的是同一份身份。</p>
+ * 同时作为 Spring Security 的 UserDetails（放进 SecurityContext）
+ * 和 UserContext（ThreadLocal）的值，保证「框架内」与「业务代码内」拿到的是同一份身份。
  *
- * <p><b>身份来源严格区分：</b>C 端是 {@code uid}，B 端是 {@code aid}，
- * 二者共用 {@link #id} 字段但由 {@link #aud} 标明归属，业务代码必须通过
- * {@code UserContext.getUserId()} / {@code getAdminId()} 取，避免把管理员 id 当用户 id 用。</p>
+ * 身份来源严格区分：C 端是 uid，B 端是 aid，
+ * 二者共用 id 字段但由 aud 标明归属，业务代码必须通过
+ * UserContext.getUserId() / getAdminId() 取，避免把管理员 id 当用户 id 用。
  */
 @Getter
 public class LoginUser implements UserDetails {

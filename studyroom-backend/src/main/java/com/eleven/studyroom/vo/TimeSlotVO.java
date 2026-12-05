@@ -10,10 +10,10 @@ import java.time.LocalTime;
 /**
  * 时段字典 VO（契约 C09 的 data 数组元素）。
  *
- * <pre>[ { "code": 1, "name": "上午", "startTime": "08:00", "endTime": "12:00" } ]</pre>
+ * [ { "code": 1, "name": "上午", "startTime": "08:00", "endTime": "12:00" } ]
  *
- * <p>{@code @JsonFormat(pattern = "HH:mm")} 必须保留：契约要求时分格式，
- * 默认的 LocalTime 序列化会多出秒（08:00:00）。</p>
+ * @JsonFormat(pattern = "HH:mm") 必须保留：契约要求时分格式，
+ * 默认的 LocalTime 序列化会多出秒（08:00:00）。
  */
 @Data
 @NoArgsConstructor

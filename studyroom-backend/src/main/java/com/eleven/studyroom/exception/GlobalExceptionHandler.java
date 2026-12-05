@@ -35,19 +35,18 @@ import java.util.stream.Collectors;
 /**
  * 全局异常处理器 —— 把各类异常严格映射为「HTTP 状态码 + 统一响应体」，是整个后端契约的收口点。
  *
- * <p><b>映射规则（严格对齐接口文档 2.3）：</b></p>
- * <table border="1">
- *   <tr><th>异常</th><th>HTTP</th><th>code</th><th>说明</th></tr>
- *   <tr><td>BusinessException</td><td>由异常自带（默认 200）</td><td>异常自带</td><td>业务失败 200+code；403 类由抛出方指定</td></tr>
- *   <tr><td>参数校验 / 类型 / 报文解析失败</td><td>400</td><td>0</td><td>参数校验类错误不占用业务码</td></tr>
- *   <tr><td>AuthenticationException</td><td>401</td><td>0</td><td>未认证</td></tr>
- *   <tr><td>AccessDeniedException</td><td>403</td><td>0</td><td>越权；封禁/停用/强改密走 BusinessException 带业务码</td></tr>
- *   <tr><td>NoHandlerFoundException / NoResourceFoundException</td><td>404</td><td>0</td><td><b>仅</b>路由不存在才 404</td></tr>
- *   <tr><td>其它未捕获异常</td><td>500</td><td>0</td><td>不向前端泄漏堆栈/SQL</td></tr>
- * </table>
+ * 映射规则（严格对齐接口文档 2.3）：
+ * 异常 | HTTP | code | 说明
+ * --- | --- | --- | ---
+ * BusinessException | 由异常自带（默认 200） | 异常自带 | 业务失败 200+code；403 类由抛出方指定
+ * 参数校验 / 类型 / 报文解析失败 | 400 | 0 | 参数校验类错误不占用业务码
+ * AuthenticationException | 401 | 0 | 未认证
+ * AccessDeniedException | 403 | 0 | 越权；封禁/停用/强改密走 BusinessException 带业务码
+ * NoHandlerFoundException / NoResourceFoundException | 404 | 0 | 仅路由不存在才 404
+ * 其它未捕获异常 | 500 | 0 | 不向前端泄漏堆栈/SQL
  *
- * <p><b>关键分界：</b>路径匹配成功但记录查不到（如 2003/3001/4001）必须由 Service 抛
- * {@link BusinessException}，走 200 + 业务码，<b>绝不能</b>返回 404 —— 404 只表示路由不存在。</p>
+ * 关键分界：路径匹配成功但记录查不到（如 2003/3001/4001）必须由 Service 抛
+ * BusinessException，走 200 + 业务码，绝不能返回 404 —— 404 只表示路由不存在。
  */
 @Slf4j
 @RestControllerAdvice
@@ -74,7 +73,7 @@ public class GlobalExceptionHandler {
     // ==================== 400 参数错误 ====================
 
     /**
-     * {@code @RequestBody + @Valid} 校验失败（JSON 请求体）。
+     * @RequestBody + @Valid 校验失败（JSON 请求体）。
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Result<Void>> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
@@ -101,7 +100,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 方法参数上的约束校验失败（{@code @Validated} + {@code @Min} 等直接标注在 Controller 方法参数上）。
+     * 方法参数上的约束校验失败（@Validated + @Min 等直接标注在 Controller 方法参数上）。
      */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<Result<Void>> handleConstraintViolation(ConstraintViolationException ex,
@@ -150,13 +149,13 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 请求的 Content-Type 不被接口接受（如上传接口声明了 {@code consumes=multipart/form-data}，
-     * 客户端却用 {@code application/json} 调）。
+     * 请求的 Content-Type 不被接口接受（如上传接口声明了 consumes=multipart/form-data，
+     * 客户端却用 application/json 调）。
      *
-     * <p><b>为什么映射成 400 而不是 415：</b>契约把「上传参数不对」统一收口为
+     * 为什么映射成 400 而不是 415：契约把「上传参数不对」统一收口为
      * 400 + code=0（与缺少 file 字段、超大文件一致），前端只需判断一种失败分支；
      * 若返回 415，Swagger/Apifox 里手滑选错 body 类型时看到的错误形态会和其他非法上传不一致。
-     * 不处理的话会落到兜底 {@code Exception} → 500，把「传参错误」误报成「服务异常」。</p>
+     * 不处理的话会落到兜底 Exception → 500，把「传参错误」误报成「服务异常」。
      */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<Result<Void>> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex,
@@ -167,7 +166,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * multipart 请求里缺少指定的文件 part（如表单字段名不是 {@code file}）。
+     * multipart 请求里缺少指定的文件 part（如表单字段名不是 file）。
      * 不单独处理会落到兜底 500，前端看到「服务异常」而非「参数不对」。
      */
     @ExceptionHandler(MissingServletRequestPartException.class)
@@ -177,7 +176,7 @@ public class GlobalExceptionHandler {
 
     /**
      * 请求不是合法的 multipart（如没设 boundary、body 为空）。
-     * 注意 {@link MaxUploadSizeExceededException} 是它的子类，已被更精确的处理器接走。
+     * 注意 MaxUploadSizeExceededException 是它的子类，已被更精确的处理器接走。
      */
     @ExceptionHandler(MultipartException.class)
     public ResponseEntity<Result<Void>> handleMultipart(MultipartException ex) {
@@ -232,7 +231,7 @@ public class GlobalExceptionHandler {
 
     /**
      * 唯一键/外键等数据完整性冲突。
-     * <b>注意：</b>注册 1001、预约 2001/2004 这类可预见冲突必须在业务层就地捕获并转换为业务码，
+     * 注意：注册 1001、预约 2001/2004 这类可预见冲突必须在业务层就地捕获并转换为业务码，
      * 落在这里说明是没被识别的约束，按 500 处理并打 error 日志（含 SQL 摘要，便于定位）。
      */
     @ExceptionHandler(DuplicateKeyException.class)

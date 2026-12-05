@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
- * 令牌续期请求（契约 C03）：{@code { "refreshToken": "..." }}。
+ * 令牌续期请求（契约 C03）：{ "refreshToken": "..." }。
  */
 @Data
 public class RefreshTokenRequest {

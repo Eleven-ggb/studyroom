@@ -29,28 +29,26 @@ import java.io.IOException;
 /**
  * JWT 认证过滤器 —— 整个鉴权链路的入口。
  *
- * <p><b>执行顺序（严格对齐契约 2.5）：</b></p>
- * <ol>
- *   <li>取 {@code Authorization: Bearer <token>}（无 token → 匿名继续，由授权阶段决定 401）；</li>
- *   <li>验签 + 有效期 → 失败 401；</li>
- *   <li>校验令牌类型必须是 access（拒绝拿 refreshToken 当 accessToken 用）→ 失败 401；</li>
- *   <li>校验 aud 与接口所属端一致 → 不符 403 + code=0（跨端调用）；</li>
- *   <li>按 uid / aid 实时查库，校验账号状态（封禁 1003 / 停用 1005 / 强改密 1006）→ 403；</li>
- *   <li><b>最后</b>才比对 tokenVersion → 不符 401；</li>
- *   <li>写入 SecurityContext + {@link UserContext}，放行。</li>
- * </ol>
+ * 执行顺序（严格对齐契约 2.5）：
+ * - 取 Authorization: Bearer <token>（无 token → 匿名继续，由授权阶段决定 401）；
+ * - 验签 + 有效期 → 失败 401；
+ * - 校验令牌类型必须是 access（拒绝拿 refreshToken 当 accessToken 用）→ 失败 401；
+ * - 校验 aud 与接口所属端一致 → 不符 403 + code=0（跨端调用）；
+ * - 按 uid / aid 实时查库，校验账号状态（封禁 1003 / 停用 1005 / 强改密 1006）→ 403；
+ * - 最后才比对 tokenVersion → 不符 401；
+ * - 写入 SecurityContext + UserContext，放行。
  *
- * <p><b>为什么失败时不直接写响应、也不抛给 GlobalExceptionHandler：</b>
- * 本过滤器在 MVC 之外，{@code @RestControllerAdvice} 捕获不到。统一做法是把失败信息放进
- * request attribute（{@link AuthFailure}），再交给
- * {@link AuthenticationEntryPointImpl} / {@link AccessDeniedHandlerImpl} 渲染，
- * 保证所有 401/403 的响应体格式与业务码透传只有一处实现。</p>
+ * 为什么失败时不直接写响应、也不抛给 GlobalExceptionHandler：
+ * 本过滤器在 MVC 之外，@RestControllerAdvice 捕获不到。统一做法是把失败信息放进
+ * request attribute（AuthFailure），再交给
+ * AuthenticationEntryPointImpl / AccessDeniedHandlerImpl 渲染，
+ * 保证所有 401/403 的响应体格式与业务码透传只有一处实现。
  *
- * <p><b>为什么这里直接调用 Handler，而不是 throw AccessDeniedException 交给
- * ExceptionTranslationFilter：</b>ExceptionTranslationFilter 对「匿名身份」抛出的
- * AccessDeniedException 会统一转成 401（<code>isAnonymous ? entryPoint : accessDeniedHandler</code>）。
+ * 为什么这里直接调用 Handler，而不是 throw AccessDeniedException 交给
+ * ExceptionTranslationFilter：ExceptionTranslationFilter 对「匿名身份」抛出的
+ * AccessDeniedException 会统一转成 401（isAnonymous ? entryPoint : accessDeniedHandler）。
  * 而封禁用户此时尚未建立 Authentication，属于匿名态，直接抛会退化成 401，
- * 丢掉了 1003/1005/1006 这些必须是 403 的业务码。故显式调用对应 Handler。</p>
+ * 丢掉了 1003/1005/1006 这些必须是 403 的业务码。故显式调用对应 Handler。
  */
 @Slf4j
 @Component
@@ -64,18 +62,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final AccessDeniedHandler accessDeniedHandler;
 
     /**
-     * 跳过的请求：CORS 预检 + 上传文件的静态访问（{@code /uploads/**}）。
+     * 跳过的请求：CORS 预检 + 上传文件的静态访问（/uploads/**）。
      *
-     * <p><b>{@code /uploads/**} 为什么整条跳过：</b>这些请求由 {@code <img src>} 发出，
+     * /uploads/** 为什么整条跳过：这些请求由 <img src> 发出，
      * 浏览器不会携带 Authorization 头。如果在这里按普通接口处理，
      * 一旦前端某次请求顺带带上了过期 token，图片就会变成 401 响应体而不是像素，
-     * 页面直接裂图。资源本身是公开的（契约 2.9），跳过过滤器最稳。</p>
+     * 页面直接裂图。资源本身是公开的（契约 2.9），跳过过滤器最稳。
      *
-     * <p><b>公开接口不再整体跳过：</b>契约里 C22（帖子列表）、C24（帖子详情）、
-     * C21（资讯详情）都是「公开但登录后行为不同」—— 要派生 {@code liked}、
+     * 公开接口不再整体跳过：契约里 C22（帖子列表）、C24（帖子详情）、
+     * C21（资讯详情）都是「公开但登录后行为不同」—— 要派生 liked、
      * 浏览记录按 uid 去重。如果直接跳过过滤器，永远拿不到登录身份，
-     * {@code liked} 就只能恒为 false。因此公开接口改为「可选认证」：
-     * token 有效就建立身份，无效/缺失一律按匿名放行，绝不返回 401/403。</p>
+     * liked 就只能恒为 false。因此公开接口改为「可选认证」：
+     * token 有效就建立身份，无效/缺失一律按匿名放行，绝不返回 401/403。
      */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -190,13 +188,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     /**
      * 公开接口的可选认证：尽力识别身份，识别不出来就匿名放行。
      *
-     * <p><b>为什么所有失败都吞掉：</b>公开接口的语义是「对所有人开放」（契约 2.1）。
+     * 为什么所有失败都吞掉：公开接口的语义是「对所有人开放」（契约 2.1）。
      * 如果这里因为 token 过期就回 401，会出现「没登录能看帖子，登录过期了反而看不了」的荒谬现象。
      * 因此只有「验签通过 + access 类型 + aud=c + 用户存在且正常 + 版本匹配」五关全过才建立身份，
-     * 任一关不过就安静地当匿名。</p>
+     * 任一关不过就安静地当匿名。
      *
-     * <p><b>{@code SecurityContextHolder.clearContext()} 不能省：</b>认证失败前可能已经
-     * 建立了部分状态（如某个 Bean 里读写过上下文），清一次能保证后续业务代码看到的是干净的匿名态。</p>
+     * SecurityContextHolder.clearContext() 不能省：认证失败前可能已经
+     * 建立了部分状态（如某个 Bean 里读写过上下文），清一次能保证后续业务代码看到的是干净的匿名态。
      */
     private void optionalAuthenticate(String token, HttpServletRequest request) {
         if (!StringUtils.hasText(token)) {

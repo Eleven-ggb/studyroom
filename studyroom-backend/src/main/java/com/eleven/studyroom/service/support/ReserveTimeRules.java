@@ -17,23 +17,21 @@ import java.time.ZoneId;
 /**
  * 预约时间规则 —— 2005 / 2006 的唯一判定入口。
  *
- * <p>C14（座位图）和 C15（提交预约）对日期/时段的判定必须完全一致，
- * 否则会出现「座位图能点、提交却报 2006」这类前后矛盾的体验。因此把三条规则收在这里：</p>
+ * C14（座位图）和 C15（提交预约）对日期/时段的判定必须完全一致，
+ * 否则会出现「座位图能点、提交却报 2006」这类前后矛盾的体验。因此把三条规则收在这里：
  *
- * <ol>
- *   <li><b>日期窗口</b>：含当天起连续 7 个自然日（D0~D6），越界 → 2005；</li>
- *   <li><b>时段合法且落在开放区间</b>：编码必须存在于 {@code time_slot_dictionary}，
- *       且 {@code slotStart >= room.openTime && slotEnd <= room.closeTime}（「完全落在」），
- *       不满足 → 2006；</li>
- *   <li><b>当日时段已开始</b>：今天的时段只要开始时刻已到 → 2006（前端置灰该时段）。</li>
- * </ol>
+ * - 日期窗口：含当天起连续 7 个自然日（D0~D6），越界 → 2005；
+ * - 时段合法且落在开放区间：编码必须存在于 time_slot_dictionary，
+ *   且 slotStart >= room.openTime && slotEnd <= room.closeTime（「完全落在」），
+ *   不满足 → 2006；
+ * - 当日时段已开始：今天的时段只要开始时刻已到 → 2006（前端置灰该时段）。
  *
- * <p><b>为什么所有「现在」都用东八区常量：</b>取消截止判定、当日时段判定都强依赖时区。
- * 数据源已固定 {@code serverTimezone=Asia/Shanghai}，若应用所在机器的默认时区不是东八区
- * （比如部署到 UTC 的容器），用 {@code LocalDate.now()} 会整体偏 8 小时，
- * 表现为「今天的晚间时段莫名其妙不可约」。这里显式指定，避免依赖运行环境。</p>
+ * 为什么所有「现在」都用东八区常量：取消截止判定、当日时段判定都强依赖时区。
+ * 数据源已固定 serverTimezone=Asia/Shanghai，若应用所在机器的默认时区不是东八区
+ * （比如部署到 UTC 的容器），用 LocalDate.now() 会整体偏 8 小时，
+ * 表现为「今天的晚间时段莫名其妙不可约」。这里显式指定，避免依赖运行环境。
  *
- * <p><b>时段字典不硬编码</b>（BR-028）：起止时刻一律查库，字典改了规则自动跟随。</p>
+ * 时段字典不硬编码（BR-028）：起止时刻一律查库，字典改了规则自动跟随。
  */
 @Slf4j
 @Component
@@ -43,14 +41,14 @@ public class ReserveTimeRules {
     public static final int BOOKING_WINDOW_DAYS = 7;
 
     /**
-     * 签到宽限期（分钟）：用户自助签到窗口 = {@code [startTime, startTime + 30min]}。
+     * 签到宽限期（分钟）：用户自助签到窗口 = [startTime, startTime + 30min]。
      *
-     * <p><b>系统常量，不是字典字段</b>（PRD 1.3）：不随自习室或时段变化。
-     * 它<b>只约束 C32 自助签到</b>；B52 代核销的上界是 {@code endTime}，与本常量无关
-     * （两者下界同为 {@code startTime}）。</p>
+     * 系统常量，不是字典字段（PRD 1.3）：不随自习室或时段变化。
+     * 它只约束 C32 自助签到；B52 代核销的上界是 endTime，与本常量无关
+     * （两者下界同为 startTime）。
      *
-     * <p>实现须用 {@code startTime.plus(30, MINUTE)} 计算，<b>不得写死 13:30</b>：
-     * 上午 08:00 场应为 08:30，晚间 18:00 场应为 18:30。</p>
+     * 实现须用 startTime.plus(30, MINUTE) 计算，不得写死 13:30：
+     * 上午 08:00 场应为 08:30，晚间 18:00 场应为 18:30。
      */
     public static final int CHECK_IN_GRACE_MINUTES = 30;
 
@@ -93,7 +91,7 @@ public class ReserveTimeRules {
      * 取时段并校验「该时段可在这一天预约」。
      *
      * @param room        目标自习室（用于开放区间校验，不能为 null）
-     * @param reserveDate 已通过 {@link #assertDateInWindow} 的日期
+     * @param reserveDate 已通过 assertDateInWindow 的日期
      * @param timeSlot    时段编码；null / 不存在 / 已开始 / 未完全落在开放区间 → 2006
      * @return 时段字典实体（调用方复用它取 slotName、startTime 做后续判定）
      * @throws BusinessException 200 + 2006
@@ -135,8 +133,8 @@ public class ReserveTimeRules {
     /**
      * 取消截止判定：当前时间是否仍早于「预约日 + 时段开始时刻」。
      *
-     * <p>契约 C17 只要求「当前时间 &lt; reserveDate + startTime」可取消，
-     * 不要求人在时段结束前取消，因此这里只比开始时刻。</p>
+     * 契约 C17 只要求「当前时间 < reserveDate + startTime」可取消，
+     * 不要求人在时段结束前取消，因此这里只比开始时刻。
      */
     public boolean isBeforeSlotStart(LocalDate reserveDate, TimeSlotDictionary slot) {
         if (reserveDate == null || slot == null || slot.getStartTime() == null) {
@@ -149,10 +147,10 @@ public class ReserveTimeRules {
     // ==================== 签到时间窗（C32 / B52 共用下界） ====================
 
     /**
-     * 时段开始时刻 = {@code reserveDate + startTime}。
+     * 时段开始时刻 = reserveDate + startTime。
      *
-     * <p><b>C32 与 B52 的签到下界都是它</b>：早于该时刻，用户不可能到馆，
-     * 管理员也不得代签（提前代签会把座位锁到 endTime，构成占座漏洞）。</p>
+     * C32 与 B52 的签到下界都是它：早于该时刻，用户不可能到馆，
+     * 管理员也不得代签（提前代签会把座位锁到 endTime，构成占座漏洞）。
      *
      * @return 字典缺行或日期为空时返回 null（调用方按数据异常处理）
      */
@@ -164,9 +162,9 @@ public class ReserveTimeRules {
     }
 
     /**
-     * 时段结束时刻 = {@code reserveDate + endTime}。
+     * 时段结束时刻 = reserveDate + endTime。
      *
-     * <p>三种用途：B52 代核销上界、定时释放（0→3）、定时结单（4→1）。</p>
+     * 三种用途：B52 代核销上界、定时释放（0→3）、定时结单（4→1）。
      */
     public LocalDateTime slotEndAt(LocalDate reserveDate, TimeSlotDictionary slot) {
         if (reserveDate == null || slot == null || slot.getEndTime() == null) {
@@ -176,11 +174,11 @@ public class ReserveTimeRules {
     }
 
     /**
-     * 用户自助签到截止时刻 = {@code startTime + 30 分钟}（C32 的 2009 边界）。
+     * 用户自助签到截止时刻 = startTime + 30 分钟（C32 的 2009 边界）。
      *
-     * <p>与 {@link #slotEndAt} 的区别是本文档最容易被实现搞错的地方：
-     * C32 的上界是 <b>startTime + 30min</b>（如 13:30），B52 的上界才是 <b>endTime</b>（如 17:00）。
-     * 同一个 2009，两种触发条件，见接口文档 2.4。</p>
+     * 与 slotEndAt 的区别是本文档最容易被实现搞错的地方：
+     * C32 的上界是 startTime + 30min（如 13:30），B52 的上界才是 endTime（如 17:00）。
+     * 同一个 2009，两种触发条件，见接口文档 2.4。
      */
     public LocalDateTime checkInDeadlineAt(LocalDate reserveDate, TimeSlotDictionary slot) {
         LocalDateTime startAt = slotStartAt(reserveDate, slot);
@@ -190,9 +188,9 @@ public class ReserveTimeRules {
     /**
      * 取时段字典，找不到即视为数据异常。
      *
-     * <p>reservation 里的 time_slot 一定是建档时从字典校验过的，查不到说明字典被删过或
+     * reservation 里的 time_slot 一定是建档时从字典校验过的，查不到说明字典被删过或
      * 数据被脏改。此时不能静默放过（否则签到永远算不出时间窗），按 400 参数错误抛出，
-     * 让运维在日志里一眼看到。</p>
+     * 让运维在日志里一眼看到。
      */
     public TimeSlotDictionary requireSlot(Integer code) {
         TimeSlotDictionary slot = findByCode(code);

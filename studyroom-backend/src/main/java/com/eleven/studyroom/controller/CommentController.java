@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 我的评论（契约 C28）。
  *
- * <p><b>单独一个 Controller 而不是挂在 /api/posts 下：</b>路径是 {@code /api/comments/my}，
- * 与帖子资源无关，放这里路由更直白。</p>
+ * 单独一个 Controller 而不是挂在 /api/posts 下：路径是 /api/comments/my，
+ * 与帖子资源无关，放这里路由更直白。
  */
 @RestController
 @RequestMapping("/api/comments")
@@ -28,8 +28,8 @@ public class CommentController {
     /**
      * GET /api/comments/my —— 当前用户发过的评论。
      *
-     * <p>authorId 强制取 token：即使请求里带 {@code authorId=1} 也不会被读取，
-     * 因为方法签名里根本没有这个参数（契约 C28「忽略请求参数」）。</p>
+     * authorId 强制取 token：即使请求里带 authorId=1 也不会被读取，
+     * 因为方法签名里根本没有这个参数（契约 C28「忽略请求参数」）。
      */
     @GetMapping("/my")
     public Result<PageResult<CommentVO>> my(

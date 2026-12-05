@@ -10,8 +10,8 @@ import java.time.LocalDateTime;
 /**
  * 公告 announcement。
  *
- * <p>物理删除。publish_status：0 草稿 / 1 已发布，C 端<b>仅可见 1</b>；
- * 草稿被 C 端按 ID 查询时同样返回 4001（不泄漏存在性）。</p>
+ * 物理删除。publish_status：0 草稿 / 1 已发布，C 端仅可见 1；
+ * 草稿被 C 端按 ID 查询时同样返回 4001（不泄漏存在性）。
  */
 @Data
 @TableName("announcement")

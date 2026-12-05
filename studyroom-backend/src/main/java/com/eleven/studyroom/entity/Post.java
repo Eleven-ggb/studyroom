@@ -13,14 +13,14 @@ import java.util.List;
 /**
  * 帖子 post。
  *
- * <p><b>物理删除</b>（无 is_deleted）：删帖时同事务级联删除 comment / postLike / viewRecord。</p>
+ * 物理删除（无 is_deleted）：删帖时同事务级联删除 comment / postLike / viewRecord。
  *
- * <p><b>images 是 JSON 列</b>，这里用 {@link JacksonTypeHandler} 直接映射成
- * {@code List<String>}，省去业务层手工解析。注意配套要求：
- * {@code @TableName(autoResultMap = true)}，否则查询结果不会走 TypeHandler。</p>
+ * images 是 JSON 列，这里用 JacksonTypeHandler 直接映射成
+ * List<String>，省去业务层手工解析。注意配套要求：
+ * @TableName(autoResultMap = true)，否则查询结果不会走 TypeHandler。
  *
- * <p>三个计数列必须原子更新（{@code UPDATE post SET like_count = like_count + 1}），
- * 严禁「查出来 +1 再写回」。</p>
+ * 三个计数列必须原子更新（UPDATE post SET like_count = like_count + 1），
+ * 严禁「查出来 +1 再写回」。
  */
 @Data
 @TableName(value = "post", autoResultMap = true)

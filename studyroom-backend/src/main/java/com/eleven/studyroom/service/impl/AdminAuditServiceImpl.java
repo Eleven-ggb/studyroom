@@ -19,8 +19,8 @@ import java.util.List;
 /**
  * 审计日志查询实现（B08）。
  *
- * <p><b>target 原样透传：</b>DB 里是 JSON 列，读出来是字符串。这里不解析成对象再序列化，
- * 原因见 {@link AuditLogVO} 注释 —— 解析只会重排键顺序、并给脏数据增加 500 的机会。</p>
+ * target 原样透传：DB 里是 JSON 列，读出来是字符串。这里不解析成对象再序列化，
+ * 原因见 AuditLogVO 注释 —— 解析只会重排键顺序、并给脏数据增加 500 的机会。
  */
 @Slf4j
 @Service

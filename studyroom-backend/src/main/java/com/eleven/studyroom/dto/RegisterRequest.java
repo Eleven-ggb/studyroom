@@ -8,8 +8,8 @@ import lombok.Data;
 /**
  * 用户注册请求（契约 C01：POST /api/users/register）。
  *
- * <p>校验失败统一走 HTTP 400 + code=0（参数校验类错误不占用业务码），
- * message 直接作为前端 toast 文案，所以写得可直接展示。</p>
+ * 校验失败统一走 HTTP 400 + code=0（参数校验类错误不占用业务码），
+ * message 直接作为前端 toast 文案，所以写得可直接展示。
  */
 @Data
 public class RegisterRequest {

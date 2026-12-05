@@ -26,7 +26,7 @@ import java.util.Set;
 /**
  * B 端管理员管理接口（契约 B05 ~ B07）。
  *
- * <p>管理员没有 DELETE：以停用替代（B07），保证 audit_log 的责任人外键永远可追溯。</p>
+ * 管理员没有 DELETE：以停用替代（B07），保证 audit_log 的责任人外键永远可追溯。
  */
 @RestController
 @RequestMapping("/api/admin/admins")
@@ -55,7 +55,7 @@ public class AdminAccountController {
     /**
      * POST /api/admin/admins —— 新增管理员（B06）。
      *
-     * <p>成功返回 AdminVO 且 {@code pwdChangeRequired=1}；用户名重复 → 200 + 1008。</p>
+     * 成功返回 AdminVO 且 pwdChangeRequired=1；用户名重复 → 200 + 1008。
      */
     @PostMapping
     public Result<AdminVO> create(@Valid @RequestBody AdminCreateDTO dto,
@@ -67,7 +67,7 @@ public class AdminAccountController {
     /**
      * PUT /api/admin/admins/{id} —— 修改 / 启停管理员（B07）。
      *
-     * <p>停用自己 → 200 + 1007；停用他人后其 token 立即失效（过滤器实时查库）。</p>
+     * 停用自己 → 200 + 1007；停用他人后其 token 立即失效（过滤器实时查库）。
      */
     @PutMapping("/{id}")
     public Result<AdminVO> update(@PathVariable("id") Long id,

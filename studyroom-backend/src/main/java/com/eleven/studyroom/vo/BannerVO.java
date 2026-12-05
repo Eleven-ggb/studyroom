@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
 /**
  * 轮播图 VO（契约 C08 的 data 数组元素，字段见三章 BannerVO）。
  *
- * <p>{@code @JsonInclude(ALWAYS)} 用于抵消 application.yml 里的全局 {@code non_null}：
- * 契约把 linkUrl 列成固定字段，前端可能直接读 {@code item.linkUrl}，
- * 若字段被整体省略，取值行为会从 {@code null} 变成 {@code undefined}，判断逻辑容易出现差异。</p>
+ * @JsonInclude(ALWAYS) 用于抵消 application.yml 里的全局 non_null：
+ * 契约把 linkUrl 列成固定字段，前端可能直接读 item.linkUrl，
+ * 若字段被整体省略，取值行为会从 null 变成 undefined，判断逻辑容易出现差异。
  */
 @Data
 @NoArgsConstructor

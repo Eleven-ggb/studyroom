@@ -12,13 +12,13 @@ import java.util.Map;
 /**
  * 自习室实体 → VO 的唯一转换入口。
  *
- * <p><b>为什么单独抽出来：</b>C 端列表/详情（C12/C13）与 B 端列表（B17）返回的是
- * 同一个 {@code RoomVO}，如果两边各写一份转换，很容易出现「C 端有 categoryName、
+ * 为什么单独抽出来：C 端列表/详情（C12/C13）与 B 端列表（B17）返回的是
+ * 同一个 RoomVO，如果两边各写一份转换，很容易出现「C 端有 categoryName、
  * B 端忘了填」这类字段漂移 —— 前端复用一个卡片组件时就会突然空白。
- * 集中到这里后，字段口径只有一处定义。</p>
+ * 集中到这里后，字段口径只有一处定义。
  *
- * <p>没有引入 MapStruct：字段一一对应、无类型转换，BeanUtils 足够；
- * 等出现大量「实体 ⇄ DTO ⇄ VO」双向映射时再换成 MapStruct 更划算。</p>
+ * 没有引入 MapStruct：字段一一对应、无类型转换，BeanUtils 足够；
+ * 等出现大量「实体 ⇄ DTO ⇄ VO」双向映射时再换成 MapStruct 更划算。
  */
 @Component
 public class RoomVoAssembler {

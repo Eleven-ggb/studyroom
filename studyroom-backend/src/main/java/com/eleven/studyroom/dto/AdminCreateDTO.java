@@ -7,9 +7,9 @@ import lombok.Data;
 /**
  * 新增管理员请求（契约 B06）。
  *
- * <p>长度上限对齐 {@code admin} 表 DDL（username 20 / name 50），密码规则与 C 端注册、
- * 改密保持一致（6-20）。新增账号的 {@code pwdChangeRequired} 由服务端强制置 1，
- * <b>不接受客户端传入</b> —— 否则可以创建一个永不强制改密的账号。</p>
+ * 长度上限对齐 admin 表 DDL（username 20 / name 50），密码规则与 C 端注册、
+ * 改密保持一致（6-20）。新增账号的 pwdChangeRequired 由服务端强制置 1，
+ * 不接受客户端传入 —— 否则可以创建一个永不强制改密的账号。
  */
 @Data
 public class AdminCreateDTO {

@@ -15,9 +15,9 @@ import java.util.List;
 /**
  * 分类字典服务实现。
  *
- * <p>排序：契约 2.6 对「其余列表」的约定是 createTime；这里用 <b>createTime 升序</b>
+ * 排序：契约 2.6 对「其余列表」的约定是 createTime；这里用 createTime 升序
  * （分类是字典，升序更符合「先建的排在前面」的直觉），并以 id 升序兜底
- * —— 批量初始化数据时 createTime 往往同秒，只按时间排会不稳定。</p>
+ * —— 批量初始化数据时 createTime 往往同秒，只按时间排会不稳定。
  */
 @Service
 public class CategoryServiceImpl implements CategoryService {

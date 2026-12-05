@@ -14,9 +14,9 @@ import java.io.IOException;
 /**
  * 403 处理器：越权访问 / 跨端调用 / 封禁 / 管理员停用 / 首登强改密。
  *
- * <p><b>业务码透传：</b>优先读取 request 中的 {@link AuthFailure}，
+ * 业务码透传：优先读取 request 中的 AuthFailure，
  * 因此 1003/1005/1006 能原样返回给前端；只有纯粹的角色不匹配（如 C 端用户带着
- * ROLE_USER 去调 {@code /api/admin/**}）才落到默认的 code=0。</p>
+ * ROLE_USER 去调 /api/admin/**）才落到默认的 code=0。
  */
 @Slf4j
 @Component

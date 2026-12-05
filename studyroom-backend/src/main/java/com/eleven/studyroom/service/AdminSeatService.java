@@ -13,17 +13,17 @@ import java.util.List;
 /**
  * B 端座位管理（契约 B21 ~ B25）。
  *
- * <p><b>一条贯穿全类的约束：{@code uk_room_seatno(room_id, seat_no)} 不含 is_deleted。</b>
+ * 一条贯穿全类的约束：uk_room_seatno(room_id, seat_no) 不含 is_deleted。
  * 也就是说被软删的座位仍然占着编号，重新生成/导入同编号会撞唯一键。
- * 因此本类统一采用「先看到已删行 → 再复活它」的策略（见 {@code SeatMapper.revive}），
- * 而不是「删了再插」—— 后者会让历史预约的 seat_id 指向不存在的记录。</p>
+ * 因此本类统一采用「先看到已删行 → 再复活它」的策略（见 SeatMapper.revive），
+ * 而不是「删了再插」—— 后者会让历史预约的 seat_id 指向不存在的记录。
  */
 public interface AdminSeatService {
 
     /**
      * 座位列表（B21，非分页）。
      *
-     * <p>按 row/col/id 排序，保证前端矩阵渲染稳定。只返回未软删的座位。</p>
+     * 按 row/col/id 排序，保证前端矩阵渲染稳定。只返回未软删的座位。
      *
      * @throws com.eleven.studyroom.exception.BusinessException 2003 自习室不存在或已删除
      */
@@ -32,8 +32,8 @@ public interface AdminSeatService {
     /**
      * 批量生成座位（B22）。
      *
-     * <p>编号规则 {@code prefix + 两位以上序号}，序号 {@code (row-1)*cols+col}。
-     * 已存在且未删除的编号跳过，已软删的编号复活，其余插入。</p>
+     * 编号规则 prefix + 两位以上序号，序号 (row-1)*cols+col。
+     * 已存在且未删除的编号跳过，已软删的编号复活，其余插入。
      *
      * @return 实际落库数量（新增 + 复活）
      * @throws com.eleven.studyroom.exception.BusinessException 2003 自习室不存在
@@ -43,8 +43,8 @@ public interface AdminSeatService {
     /**
      * CSV 导入座位（B23）。
      *
-     * <p>每行格式 {@code 座位编号,行,列[,landmark]}；表头行自动识别并跳过。
-     * 单行非法只计入 failed，不影响其余行入库。</p>
+     * 每行格式 座位编号,行,列[,landmark]；表头行自动识别并跳过。
+     * 单行非法只计入 failed，不影响其余行入库。
      *
      * @throws com.eleven.studyroom.exception.BusinessException 400 文件为空 / 无法解析
      */
@@ -61,8 +61,8 @@ public interface AdminSeatService {
     /**
      * 软删除座位（B25，重点）。
      *
-     * <p>事务内 {@code SELECT ... FOR UPDATE} 加行锁，存在 {@code reserveStatus=0}
-     * 的预约则 4004；通过后置 is_deleted=1 并刷新所属自习室的座位数。</p>
+     * 事务内 SELECT ... FOR UPDATE 加行锁，存在 reserveStatus=0
+     * 的预约则 4004；通过后置 is_deleted=1 并刷新所属自习室的座位数。
      *
      * @throws com.eleven.studyroom.exception.BusinessException code=0 座位不存在；4004 存在未完成预约
      */

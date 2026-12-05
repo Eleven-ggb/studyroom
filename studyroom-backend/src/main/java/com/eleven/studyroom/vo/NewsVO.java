@@ -8,8 +8,8 @@ import java.time.LocalDateTime;
 /**
  * 资讯 VO（契约三章 NewsVO，B43~B47；C 端 C20/C21 只返回已发布）。
  *
- * <p>后台必须返回 {@code publishStatus}，否则运营无法区分草稿与已发布 ——
- * C 端 VO 需要剔除该字段（前端不应该根据它做任何判断，能查到就是已发布）。</p>
+ * 后台必须返回 publishStatus，否则运营无法区分草稿与已发布 ——
+ * C 端 VO 需要剔除该字段（前端不应该根据它做任何判断，能查到就是已发布）。
  */
 @Data
 @JsonInclude(JsonInclude.Include.ALWAYS)

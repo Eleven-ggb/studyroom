@@ -98,8 +98,8 @@ public class AdminReservationServiceImpl implements AdminReservationService {
     /**
      * 审计展示名：让运维在审计列表里一眼看出被取消的是「谁、哪天的哪个时段」。
      *
-     * <p>不额外查 room/seat 名称：那是两条额外的 SELECT，而预约 id + 用户 id + 日期 + 时段
-     * 已足够定位；真要追溯详情，前端点 target.id 就能跳到预约详情。</p>
+     * 不额外查 room/seat 名称：那是两条额外的 SELECT，而预约 id + 用户 id + 日期 + 时段
+     * 已足够定位；真要追溯详情，前端点 target.id 就能跳到预约详情。
      */
     private static String buildTargetName(Reservation r) {
         return "用户" + r.getUserId() + " " + r.getReserveDate() + " 时段" + r.getTimeSlot();
@@ -110,8 +110,8 @@ public class AdminReservationServiceImpl implements AdminReservationService {
     /**
      * 代核销失败文案：与取消区分开。
      *
-     * <p>2002 是「状态位冲突码」的复用（PRD V2.9 确认）：码相同，msg 按接口不同。
-     * 管理员看到「该预约不可取消」会以为点错了入口，所以这里必须覆写。</p>
+     * 2002 是「状态位冲突码」的复用（PRD V2.9 确认）：码相同，msg 按接口不同。
+     * 管理员看到「该预约不可取消」会以为点错了入口，所以这里必须覆写。
      */
     private static final String MSG_NOT_CHECKINABLE = "该预约状态不可代核销";
 

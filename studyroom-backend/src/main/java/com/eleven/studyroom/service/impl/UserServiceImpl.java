@@ -29,14 +29,12 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * C 端账户服务实现。
  *
- * <p><b>几处刻意为之的设计：</b></p>
- * <ol>
- *   <li><b>注册不做「先查后写」</b>：并发下双写只有一个能过，真正兜底的是唯一键 uk_username，
- *       捕获 1062 转 1001（契约 2.8 禁止竞态检查）。</li>
- *   <li><b>登录先验口令再查状态</b>：否则用任意密码就能探出「该账号存在且被封禁」。</li>
- *   <li><b>续期用 CAS 递增版本</b>：{@code UPDATE ... SET token_version=? WHERE id=? AND token_version=?}，
- *       影响行数为 0 说明已被别人刷新过 → 401，天然挡住并发刷新与旧 refreshToken 重用。</li>
- * </ol>
+ * 几处刻意为之的设计：
+ * - 注册不做「先查后写」：并发下双写只有一个能过，真正兜底的是唯一键 uk_username，
+ *   捕获 1062 转 1001（契约 2.8 禁止竞态检查）。
+ * - 登录先验口令再查状态：否则用任意密码就能探出「该账号存在且被封禁」。
+ * - 续期用 CAS 递增版本：UPDATE ... SET token_version=? WHERE id=? AND token_version=?，
+ *   影响行数为 0 说明已被别人刷新过 → 401，天然挡住并发刷新与旧 refreshToken 重用。
  */
 @Slf4j
 @Service
@@ -275,9 +273,9 @@ public class UserServiceImpl implements UserService {
     /**
      * 用户名归一化：去首尾空格后重新校验长度。
      *
-     * <p>为什么还要再校验一次：{@code @Size} 校验的是<b>原始值</b>，
-     * 若用户提交 {@code "  a  "}，原始长度 5 能通过校验，trim 后只剩 1 个字符，
-     * 会写出违反契约（3-20）的数据。这里补齐缺口，按参数错误返回 400。</p>
+     * 为什么还要再校验一次：@Size 校验的是原始值，
+     * 若用户提交 "  a  "，原始长度 5 能通过校验，trim 后只剩 1 个字符，
+     * 会写出违反契约（3-20）的数据。这里补齐缺口，按参数错误返回 400。
      */
     private String normalizeUsername(String raw) {
         String username = raw == null ? "" : raw.trim();

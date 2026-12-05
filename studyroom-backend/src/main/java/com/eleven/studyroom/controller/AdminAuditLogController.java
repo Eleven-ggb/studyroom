@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * B 端审计日志查询接口（契约 B08）。
  *
- * <p>只读且不可篡改：没有 PUT/DELETE。审计日志一旦可改，事故复盘时就没有可信证据。</p>
+ * 只读且不可篡改：没有 PUT/DELETE。审计日志一旦可改，事故复盘时就没有可信证据。
  */
 @RestController
 @RequestMapping("/api/admin/audit-logs")

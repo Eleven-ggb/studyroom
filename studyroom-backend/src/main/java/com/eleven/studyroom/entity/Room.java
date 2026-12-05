@@ -12,13 +12,11 @@ import java.time.LocalTime;
 /**
  * 自习室 room。
  *
- * <p>软删除（is_deleted）+ 开放状态（room_status）是两个独立维度：</p>
- * <ul>
- *   <li>is_deleted=1：逻辑删除，软删时需同事务级联软删其座位</li>
- *   <li>room_status=0：关闭态，详情仍可查，但座位图/预约拦截 2003</li>
- * </ul>
+ * 软删除（is_deleted）+ 开放状态（room_status）是两个独立维度：
+ * - is_deleted=1：逻辑删除，软删时需同事务级联软删其座位
+ * - room_status=0：关闭态，详情仍可查，但座位图/预约拦截 2003
  *
- * <p>无 DB 外键：category_id 是逻辑外键，删除分类前由应用层校验（4003）。</p>
+ * 无 DB 外键：category_id 是逻辑外键，删除分类前由应用层校验（4003）。
  */
 @Data
 @TableName("room")

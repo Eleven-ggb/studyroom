@@ -5,18 +5,16 @@ import org.springframework.http.HttpStatus;
 /**
  * 业务错误码枚举 —— 与接口文档 2.4「业务错误码表（完整）」逐条对齐。
  *
- * <p>分段规则：1xxx 账户 / 2xxx 预约 / 3xxx 帖子 / 4xxx 内容与资源约束。
- * 参数校验类错误一律 HTTP 400 + {@code code=0}，不占用业务码。</p>
+ * 分段规则：1xxx 账户 / 2xxx 预约 / 3xxx 帖子 / 4xxx 内容与资源约束。
+ * 参数校验类错误一律 HTTP 400 + code=0，不占用业务码。
  *
- * <p><b>关于 httpStatus 字段：</b>它是该码的「默认」HTTP 状态，仅作默认值参考。
- * 少数错误码在不同场景下 HTTP 状态不同，必须由调用方显式指定，例如：</p>
- * <ul>
- *   <li>1003 账号已被封禁：登录时返回 200（不签发 token），已登录用户调需登录接口时返回 403。
- *       故默认 OK，拦截场景用 {@code BusinessException.of(ACCOUNT_BANNED, HttpStatus.FORBIDDEN)}。</li>
- *   <li>0 操作失败：普通业务失败 200，越权/跨端调用 403。</li>
- * </ul>
+ * 关于 httpStatus 字段：它是该码的「默认」HTTP 状态，仅作默认值参考。
+ * 少数错误码在不同场景下 HTTP 状态不同，必须由调用方显式指定，例如：
+ * - 1003 账号已被封禁：登录时返回 200（不签发 token），已登录用户调需登录接口时返回 403。
+ *   故默认 OK，拦截场景用 BusinessException.of(ACCOUNT_BANNED, HttpStatus.FORBIDDEN)。
+ * - 0 操作失败：普通业务失败 200，越权/跨端调用 403。
  *
- * <p>注意：文档中 4004 之后直接是 4006，<b>不存在 4005</b>，本枚举不臆造该码。</p>
+ * 注意：文档中 4004 之后直接是 4006，不存在 4005，本枚举不臆造该码。
  */
 public enum BizCode {
 
@@ -50,10 +48,10 @@ public enum BizCode {
     /**
      * 该预约不可取消：非待使用（含已签到 4）/ 已过取消时点 / CAS 影响行数为 0。
      *
-     * <p><b>复用范围（接口文档 V1.4 / PRD V2.9）</b>：取消（C17、B27）与管理员代核销（B52）
+     * 复用范围（接口文档 V1.4 / PRD V2.9）：取消（C17、B27）与管理员代核销（B52）
      * 共用本码——B52 的「不存在 / 状态 1-2-3 / CAS 0 行」本质都是「当前状态不可操作」。
-     * 两处 {@code msg} 不同：取消为「该预约不可取消」，代核销由调用方覆写为
-     * 「该预约状态不可代核销」。<b>C32 签到链路严禁返回本码</b>（签到冲突走 2010）。</p>
+     * 两处 msg 不同：取消为「该预约不可取消」，代核销由调用方覆写为
+     * 「该预约状态不可代核销」。C32 签到链路严禁返回本码（签到冲突走 2010）。
      */
     RESERVATION_NOT_CANCELABLE(2002, "该预约不可取消", HttpStatus.OK),
     /** 自习室 ID 不存在 / 已关闭 / 已软删 */
@@ -67,24 +65,24 @@ public enum BizCode {
     /** 用户取消时预约不存在或 userId 不符（防枚举，同码） */
     RESERVATION_NOT_FOUND(2007, "预约不存在或无权操作", HttpStatus.OK),
     /**
-     * 未到签到时间：当前时间 &lt; 预约日 + 时段字典 startTime。
+     * 未到签到时间：当前时间 < 预约日 + 时段字典 startTime。
      *
-     * <p><b>C32 与 B52 共用本码</b>（接口文档 2.4）：C32 的下界是签到窗口开启时刻、
-     * B52 的下界是时段开始时刻，两者同为 {@code startTime}。B52 场景 msg 由调用方
-     * 覆写为「该预约未到时段开始时间，不可代核销」。</p>
+     * C32 与 B52 共用本码（接口文档 2.4）：C32 的下界是签到窗口开启时刻、
+     * B52 的下界是时段开始时刻，两者同为 startTime。B52 场景 msg 由调用方
+     * 覆写为「该预约未到时段开始时间，不可代核销」。
      */
     NOT_REACHED_CHECK_IN(2008, "未到签到时间", HttpStatus.OK),
     /**
-     * 已过签到时间：<b>按接口分化</b>。
-     * C32 → {@code now > startTime + 30 分钟}；B52 → {@code now > endTime}。
+     * 已过签到时间：按接口分化。
+     * C32 → now > startTime + 30 分钟；B52 → now > endTime。
      * 同一个码，两个上界，前端均直接展示 msg。
      */
     PASSED_CHECK_IN(2009, "已过签到时间", HttpStatus.OK),
     /**
      * 该预约不可签到：仅 C32 使用（状态为 1/2/3，或 CAS 0 行且重查非已签到）。
      *
-     * <p><b>与 2002 严格分离</b>：2002 用于「取消 + 管理员代核销」，
-     * 2010 仅用于「C 端自助签到」。B52 不得返回本码，C32 不得返回 2002。</p>
+     * 与 2002 严格分离：2002 用于「取消 + 管理员代核销」，
+     * 2010 仅用于「C 端自助签到」。B52 不得返回本码，C32 不得返回 2002。
      */
     CANNOT_CHECK_IN(2010, "该预约不可签到", HttpStatus.OK),
 
@@ -132,7 +130,7 @@ public enum BizCode {
      * 按 code 反查枚举，用于把历史数据/DB 异常里的码还原成可展示文案。
      *
      * @param code 业务码
-     * @return 匹配的枚举；未匹配返回 {@link #FAIL}
+     * @return 匹配的枚举；未匹配返回 FAIL
      */
     public static BizCode fromCode(int code) {
         for (BizCode value : values()) {

@@ -9,13 +9,13 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 /**
  * 访问控制规则集中定义处 —— SecurityConfig 与 JwtAuthenticationFilter 共用同一份清单，避免两处漂移。
  *
- * <p><b>路径口径（契约 1.1）：</b>C 端前缀 {@code /api}，B 端前缀 {@code /api/admin}。</p>
+ * 路径口径（契约 1.1）：C 端前缀 /api，B 端前缀 /api/admin。
  *
- * <p><b>公开接口清单（契约 2.1）：</b>未列出的接口一律需携带对应端 token。
- * 公开接口按契约「对所有人开放，不解析 token 查状态」，因此过滤器对它们直接跳过。</p>
+ * 公开接口清单（契约 2.1）：未列出的接口一律需携带对应端 token。
+ * 公开接口按契约「对所有人开放，不解析 token 查状态」，因此过滤器对它们直接跳过。
  *
- * <p><b>端隔离（契约 2.5）：</b>先校验 aud 与接口所属端一致，不符返回 403 + code=0；
- * 唯一例外是 {@code POST /api/files/upload}，同时接受 aud=c 与 aud=b。</p>
+ * 端隔离（契约 2.5）：先校验 aud 与接口所属端一致，不符返回 403 + code=0；
+ * 唯一例外是 POST /api/files/upload，同时接受 aud=c 与 aud=b。
  */
 public final class SecurityPaths {
 
@@ -33,8 +33,8 @@ public final class SecurityPaths {
     /**
      * Swagger UI / OpenAPI 文档路径。
      *
-     * <p>这些资源由 springdoc 以静态资源形式提供，既不在 /api 下，也不该要求 token；
-     * 否则打开文档页会被 401 拦在门外，联调第一步就走不通。</p>
+     * 这些资源由 springdoc 以静态资源形式提供，既不在 /api 下，也不该要求 token；
+     * 否则打开文档页会被 401 拦在门外，联调第一步就走不通。
      */
     public static final String[] DOC_PATHS = {
             "/swagger-ui.html",
@@ -53,8 +53,8 @@ public final class SecurityPaths {
     /**
      * 公开接口匹配器。SecurityConfig 用它 permitAll，过滤器用它跳过鉴权。
      *
-     * <p>注意这里必须区分 HTTP 方法：{@code GET /api/posts} 公开，
-     * 但 {@code POST /api/posts} 需要登录，不能只按路径放行。</p>
+     * 注意这里必须区分 HTTP 方法：GET /api/posts 公开，
+     * 但 POST /api/posts 需要登录，不能只按路径放行。
      */
     public static final RequestMatcher[] PUBLIC_MATCHERS = {
             // ---------- C 端账户：注册、登录、续期 ----------
@@ -104,16 +104,16 @@ public final class SecurityPaths {
     }
 
     /**
-     * 是否上传文件的静态访问路径（{@code /uploads/**}）。
+     * 是否上传文件的静态访问路径（/uploads/**）。
      *
-     * <p>这类请求来自 {@code <img src>}，浏览器不会带 Authorization 头，
-     * 因此既不能走鉴权过滤器，也不能被授权规则拦下，必须公开放行。</p>
+     * 这类请求来自 <img src>，浏览器不会带 Authorization 头，
+     * 因此既不能走鉴权过滤器，也不能被授权规则拦下，必须公开放行。
      */
     public static boolean isUploadsResource(String path) {
         return path != null && (path.equals(UPLOADS_PREFIX) || path.startsWith(UPLOADS_PREFIX + "/"));
     }
 
-    /** 是否接口文档资源（Swagger UI / OpenAPI JSON），见 {@link #DOC_PATHS} */
+    /** 是否接口文档资源（Swagger UI / OpenAPI JSON），见 DOC_PATHS */
     public static boolean isApiDoc(String path) {
         if (path == null) {
             return false;

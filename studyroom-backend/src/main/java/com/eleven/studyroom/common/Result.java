@@ -10,17 +10,15 @@ import java.io.Serializable;
 /**
  * 统一响应体外层包装。
  *
- * <p>契约见接口文档 2.2：{@code { "code": 1, "msg": "success", "data": null }}</p>
- * <ul>
- *   <li>code：业务状态码，1 = 成功，非 1 = 业务失败（取值见 {@link BizCode}）</li>
- *   <li>msg：可直接展示给用户的提示</li>
- *   <li>data：业务数据；失败/无数据时为 {@code null}</li>
- * </ul>
+ * 契约见接口文档 2.2：{ "code": 1, "msg": "success", "data": null }
+ * - code：业务状态码，1 = 成功，非 1 = 业务失败（取值见 BizCode）
+ * - msg：可直接展示给用户的提示
+ * - data：业务数据；失败/无数据时为 null
  *
- * <p><b>为什么类上要加 {@code @JsonInclude(ALWAYS)}：</b>
- * application.yml 里全局配置了 {@code spring.jackson.default-property-inclusion: non_null}，
- * 它会把值为 null 的字段整个从 JSON 中剔除。但契约要求失败时 {@code data} 字段仍然存在（显式 null），
- * 前端拦截器也依赖 code/msg/data 三字段恒定出现，故在此类覆盖为 ALWAYS。</p>
+ * 为什么类上要加 @JsonInclude(ALWAYS)：
+ * application.yml 里全局配置了 spring.jackson.default-property-inclusion: non_null，
+ * 它会把值为 null 的字段整个从 JSON 中剔除。但契约要求失败时 data 字段仍然存在（显式 null），
+ * 前端拦截器也依赖 code/msg/data 三字段恒定出现，故在此类覆盖为 ALWAYS。
  *
  * @param <T> 业务数据类型
  */
@@ -86,8 +84,8 @@ public class Result<T> implements Serializable {
     /**
      * 是否成功，便于 filter/单测中判断。
      *
-     * <p>必须加 {@code @JsonIgnore}：Jackson 会把 {@code isSuccess()} 当成名为 success 的属性
-     * 一并序列化，导致响应体多出一个契约外的 {@code "success": true} 字段。</p>
+     * 必须加 @JsonIgnore：Jackson 会把 isSuccess() 当成名为 success 的属性
+     * 一并序列化，导致响应体多出一个契约外的 "success": true 字段。
      */
     @JsonIgnore
     public boolean isSuccess() {

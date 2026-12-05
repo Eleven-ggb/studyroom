@@ -3,16 +3,14 @@ package com.eleven.studyroom.common.enums;
 /**
  * 审计动作枚举（接口文档附录 C）。
  *
- * <p>两个用途：</p>
- * <ol>
- *   <li><b>写</b>：业务代码用 {@code AuditAction.CREATE_ROOM.code()} 而不是手写字符串，
- *       避免出现 {@code createroom} / {@code createRoom } 这类拼写漂移；</li>
- *   <li><b>读</b>：B08 审计日志列表要把 action 转成中文 {@code actionName}，
- *       前端不维护码表（契约明确要求后端派生）。</li>
- * </ol>
+ * 两个用途：
+ * - 写：业务代码用 AuditAction.CREATE_ROOM.code() 而不是手写字符串，
+ *   避免出现 createroom / createRoom 这类拼写漂移；
+ * - 读：B08 审计日志列表要把 action 转成中文 actionName，
+ *   前端不维护码表（契约明确要求后端派生）。
  *
- * <p><b>为什么不把中文名写进数据库：</b>action 是码值，中文是展示层信息。
- * 存中文会导致「改一个文案要 UPDATE 全表历史数据」，而且排序/筛选都会跟着变。</p>
+ * 为什么不把中文名写进数据库：action 是码值，中文是展示层信息。
+ * 存中文会导致「改一个文案要 UPDATE 全表历史数据」，而且排序/筛选都会跟着变。
  */
 public enum AuditAction {
 
@@ -25,9 +23,9 @@ public enum AuditAction {
     /**
      * 强制代核销（B52）：管理员代替无法自助签到的用户完成核销。
      *
-     * <p>与 {@link #FORCE_CANCEL_RESERVATION} 同属管理端强制动作，必须可追溯操作人。
-     * <b>C32 用户自助签到不写审计</b>——审计只覆盖 B 端敏感操作，
-     * 两者写入的是同一个 {@code check_in_time} 字段，来源差异只体现在本枚举。</p>
+     * 与 FORCE_CANCEL_RESERVATION 同属管理端强制动作，必须可追溯操作人。
+     * C32 用户自助签到不写审计——审计只覆盖 B 端敏感操作，
+     * 两者写入的是同一个 check_in_time 字段，来源差异只体现在本枚举。
      */
     FORCE_CHECK_IN("forceCheckIn", "强制代核销"),
     /** 封禁用户 */
@@ -94,8 +92,8 @@ public enum AuditAction {
     /**
      * code → 中文名（B08 列表展示用）。
      *
-     * <p>未知 code 原样返回，不抛异常也不返回空串：历史数据里如果有早期拼错的 action，
-     * 运维至少要能看到那个原始值，而不是一行空白不知道发生过什么。</p>
+     * 未知 code 原样返回，不抛异常也不返回空串：历史数据里如果有早期拼错的 action，
+     * 运维至少要能看到那个原始值，而不是一行空白不知道发生过什么。
      */
     public static String nameOf(String code) {
         if (code == null) {

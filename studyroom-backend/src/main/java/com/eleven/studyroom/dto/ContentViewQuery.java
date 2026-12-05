@@ -7,9 +7,9 @@ import java.util.Set;
 /**
  * C 端公告 / 资讯列表查询参数（C18 / C20）。
  *
- * <p>两个列表的筛选维度完全一样（只有标题模糊），但**排序白名单不同**：
- * 资讯支持按 {@code viewCount} 排（首页热门），公告没有阅读量字段。
- * 用两个工厂方法把白名单钉在各自入口，避免「公告也接受 sort=viewCount 然后报 SQL 错」。</p>
+ * 两个列表的筛选维度完全一样（只有标题模糊），但**排序白名单不同**：
+ * 资讯支持按 viewCount 排（首页热门），公告没有阅读量字段。
+ * 用两个工厂方法把白名单钉在各自入口，避免「公告也接受 sort=viewCount 然后报 SQL 错」。
  */
 @Getter
 public class ContentViewQuery {

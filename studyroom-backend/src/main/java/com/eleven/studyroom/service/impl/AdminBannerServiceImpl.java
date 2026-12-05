@@ -124,11 +124,11 @@ public class AdminBannerServiceImpl implements AdminBannerService {
     /**
      * 取「当前最大 sort + 1」。
      *
-     * <p>用 {@code last("LIMIT 1")} 而不是先 count 再遍历：DESC + LIMIT 1 走 {@code idx_sort}
-     * 直接返回一行。这是框架提供的固定片段，没有用户输入拼进去。</p>
+     * 用 last("LIMIT 1") 而不是先 count 再遍历：DESC + LIMIT 1 走 idx_sort
+     * 直接返回一行。这是框架提供的固定片段，没有用户输入拼进去。
      *
-     * <p>并发新增时两条可能拿到同一个 sort，展示顺序退化成按 id 排（我们所有排序都追加了 id
-     * 做次级键），不会报错、也不会丢失记录 —— 对这个场景足够了。</p>
+     * 并发新增时两条可能拿到同一个 sort，展示顺序退化成按 id 排（我们所有排序都追加了 id
+     * 做次级键），不会报错、也不会丢失记录 —— 对这个场景足够了。
      */
     private int nextSort() {
         Banner last = bannerMapper.selectOne(new LambdaQueryWrapper<Banner>()

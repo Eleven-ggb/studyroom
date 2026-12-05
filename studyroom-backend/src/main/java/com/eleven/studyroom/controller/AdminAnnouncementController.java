@@ -26,8 +26,8 @@ import java.util.Set;
 /**
  * B 端公告管理接口（契约 B38 ~ B42）。
  *
- * <p>发布是独立动作（PUT /{id}/publish），不走「修改正文时顺手置状态」——
- * 那样一旦忘了写 publishTime，就会出现 C 端能查到但时间显示为空的公告。</p>
+ * 发布是独立动作（PUT /{id}/publish），不走「修改正文时顺手置状态」——
+ * 那样一旦忘了写 publishTime，就会出现 C 端能查到但时间显示为空的公告。
  */
 @RestController
 @RequestMapping("/api/admin/announcements")
@@ -80,7 +80,7 @@ public class AdminAnnouncementController {
     /**
      * PUT /api/admin/announcements/{id}/publish —— 发布公告（B41）。
      *
-     * <p>置 publishStatus=1、写 publishTime；幂等，重复发布不刷新时间。</p>
+     * 置 publishStatus=1、写 publishTime；幂等，重复发布不刷新时间。
      */
     @PutMapping("/{id}/publish")
     public Result<AnnouncementVO> publish(@PathVariable("id") Long id,

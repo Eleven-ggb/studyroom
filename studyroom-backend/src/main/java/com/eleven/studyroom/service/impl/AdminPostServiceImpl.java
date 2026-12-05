@@ -178,10 +178,10 @@ public class AdminPostServiceImpl implements AdminPostService {
     /**
      * 按字段序号追加排序（0=createTime / 1=likeCount / 2=viewCount / 3=commentCount）。
      *
-     * <p>用序号而不是直接传 SFunction：Lambda 方法引用的类型推断在 switch 表达式里
-     * 会变得很啰嗦，而这里只有四个固定分支，序号反而更清楚。</p>
+     * 用序号而不是直接传 SFunction：Lambda 方法引用的类型推断在 switch 表达式里
+     * 会变得很啰嗦，而这里只有四个固定分支，序号反而更清楚。
      *
-     * <p>所有分支都追加 id 作次级键，保证同值数据在翻页时顺序稳定。</p>
+     * 所有分支都追加 id 作次级键，保证同值数据在翻页时顺序稳定。
      */
     private static void orderBy(LambdaQueryWrapper<Post> wrapper, boolean asc, int field) {
         switch (field) {

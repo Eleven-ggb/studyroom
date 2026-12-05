@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
 /**
  * 分类 VO（契约 C10 / C11，字段见三章 CategoryVO）。
  *
- * <p>自习室分类与帖子分类<b>结构完全一致</b>，但数据来自两张独立的表
- * （{@code room_category} / {@code post_category}），因此共用一个 VO，
- * 由接口路径区分取哪张表，不在 VO 里塞 {@code type} 字段（契约里没有这个字段）。</p>
+ * 自习室分类与帖子分类结构完全一致，但数据来自两张独立的表
+ * （room_category / post_category），因此共用一个 VO，
+ * 由接口路径区分取哪张表，不在 VO 里塞 type 字段（契约里没有这个字段）。
  */
 @Data
 @NoArgsConstructor

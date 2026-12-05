@@ -23,8 +23,8 @@ import java.util.Set;
 /**
  * B 端帖子与评论审核接口（契约 B28 ~ B31）。
  *
- * <p>两个资源挂在同一个 Controller 上（路径前缀不同），因为业务上它们总是一起用：
- * 删帖要级联删评论、删评论要回写帖子的 commentCount。</p>
+ * 两个资源挂在同一个 Controller 上（路径前缀不同），因为业务上它们总是一起用：
+ * 删帖要级联删评论、删评论要回写帖子的 commentCount。
  */
 @RestController
 @RequestMapping("/api/admin")
@@ -40,7 +40,7 @@ public class AdminPostController {
      *
      * @param title      标题模糊
      * @param categoryId 分类精确
-     * @param author     作者：用户 ID 或账号名（支持 {@code #} 前缀；先精确后模糊）
+     * @param author     作者：用户 ID 或账号名（支持 # 前缀；先精确后模糊）
      * @param sort       createTime / likeCount / viewCount / commentCount
      */
     @GetMapping("/posts")
@@ -60,7 +60,7 @@ public class AdminPostController {
     /**
      * DELETE /api/admin/posts/{id} —— 删除帖子（B29）。
      *
-     * <p>物理删除，同事务级联 comment / post_like / view_record；写审计 {@code deleteContent}。</p>
+     * 物理删除，同事务级联 comment / post_like / view_record；写审计 deleteContent。
      */
     @DeleteMapping("/posts/{id}")
     public Result<Void> deletePost(@PathVariable("id") Long id, HttpServletRequest httpRequest) {
@@ -72,7 +72,7 @@ public class AdminPostController {
      * GET /api/admin/comments —— 评论分页列表（B30）。
      *
      * @param postId   所属帖子精确
-     * @param author   作者：用户 ID 或账号名（支持 {@code #} 前缀；先精确后模糊）
+     * @param author   作者：用户 ID 或账号名（支持 # 前缀；先精确后模糊）
      */
     @GetMapping("/comments")
     public Result<PageResult<CommentVO>> pageComments(
@@ -91,7 +91,7 @@ public class AdminPostController {
     /**
      * DELETE /api/admin/comments/{id} —— 删除评论（B31）。
      *
-     * <p>物理删除，同事务 {@code comment_count = comment_count - 1}；写审计 {@code deleteContent}。</p>
+     * 物理删除，同事务 comment_count = comment_count - 1；写审计 deleteContent。
      */
     @DeleteMapping("/comments/{id}")
     public Result<Void> deleteComment(@PathVariable("id") Long id, HttpServletRequest httpRequest) {

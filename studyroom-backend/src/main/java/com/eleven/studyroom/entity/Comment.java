@@ -10,8 +10,8 @@ import java.time.LocalDateTime;
 /**
  * 评论 comment。
  *
- * <p>物理删除；删评论时同事务对 post.comment_count -1，
- * 保证 comment_count 恒等于现存评论数。</p>
+ * 物理删除；删评论时同事务对 post.comment_count -1，
+ * 保证 comment_count 恒等于现存评论数。
  */
 @Data
 @TableName("comment")

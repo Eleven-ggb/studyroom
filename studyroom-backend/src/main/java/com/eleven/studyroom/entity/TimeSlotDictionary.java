@@ -10,9 +10,9 @@ import java.time.LocalTime;
 /**
  * 时段字典 time_slot_dictionary（系统内置 3 条，后台不可编辑）。
  *
- * <p>前端时段控件、取消截止判定、结单基准全部以此表为准，<b>禁止硬编码起止时间</b>。</p>
+ * 前端时段控件、取消截止判定、结单基准全部以此表为准，禁止硬编码起止时间。
  *
- * <p>主键与 code 均为 TINYINT UNSIGNED，故用 Integer。</p>
+ * 主键与 code 均为 TINYINT UNSIGNED，故用 Integer。
  */
 @Data
 @TableName("time_slot_dictionary")

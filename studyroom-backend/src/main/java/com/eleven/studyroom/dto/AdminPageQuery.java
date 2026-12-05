@@ -9,12 +9,12 @@ import java.util.Set;
 /**
  * 通用后台分页查询参数（B05 / B08 / B30 / B32 / B34 / B38 / B43 共用）。
  *
- * <p>这些接口的筛选维度各不相同，但分页部分完全一样：page/pageSize 归一化 +
+ * 这些接口的筛选维度各不相同，但分页部分完全一样：page/pageSize 归一化 +
  * 排序字段白名单 + 方向解析。与其写 7 个只有字段名不同的 DTO，不如抽一个通用的，
- * 各接口通过 {@code allowedSort} 声明自己支持哪些排序字段。</p>
+ * 各接口通过 allowedSort 声明自己支持哪些排序字段。
  *
- * <p>{@link #sort} 在构造时就已落成<b>确定值</b>（未传则用 defaultSort），
- * 这样 Service 里可以直接 switch，不必到处判空。</p>
+ * sort 在构造时就已落成确定值（未传则用 defaultSort），
+ * 这样 Service 里可以直接 switch，不必到处判空。
  */
 @Getter
 public class AdminPageQuery {

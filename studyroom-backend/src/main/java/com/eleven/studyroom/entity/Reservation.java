@@ -13,26 +13,26 @@ import java.time.LocalDateTime;
 /**
  * 预约 reservation（核心表：双 STORED 生成列唯一索引防超卖）。
  *
- * <p><b>1. 生成列绝不能进 SQL 的 SET/VALUES：</b>
- * {@code active_key}、{@code user_active_key} 是 MySQL STORED 生成列，
+ * 1. 生成列绝不能进 SQL 的 SET/VALUES：
+ * active_key、user_active_key 是 MySQL STORED 生成列，
  * 由 DB 按 reserve_status/seat_id/user_id/reserve_date/time_slot 自动计算。
- * 一旦出现在 INSERT 或 UPDATE 中，MySQL 直接报 <b>ERROR 3105</b>（The value specified for
+ * 一旦出现在 INSERT 或 UPDATE 中，MySQL 直接报 ERROR 3105（The value specified for
  * generated column is not allowed）。因此这里用
- * {@code insertStrategy/updateStrategy = NEVER} 双保险把它从写入语句里彻底排除，
- * 同时 {@code select = false} 避免无谓地把生成列读回来。</p>
+ * insertStrategy/updateStrategy = NEVER 双保险把它从写入语句里彻底排除，
+ * 同时 select = false 避免无谓地把生成列读回来。
  *
- * <p><b>1.1 占用窗口是 {@code IN (0,4)}：</b>待使用(0) 与已签到(4) 都算「有效占用」。
+ * 1.1 占用窗口是 IN (0,4)：待使用(0) 与已签到(4) 都算「有效占用」。
  * 签到是 0→4 的原地更新，键值不变，座位继续锁到 endTime；若生成列仍只认 0，
- * 用户一签到座位图就会把「正在使用」的座位显示成可选，直接导致重复售卖。</p>
+ * 用户一签到座位图就会把「正在使用」的座位显示成可选，直接导致重复售卖。
  *
- * <p><b>2. 关于乐观锁：</b>本表<b>没有 version 列</b>（DDL 里 search 不到 version，
+ * 2. 关于乐观锁：本表没有 version 列（DDL 里 search 不到 version，
  * 只有 user/admin 的 token_version，那是 JWT 吊销版本号）。
  * 并发正确性由「数据库唯一索引 + CAS UPDATE」保证：
- * {@code UPDATE reservation SET reserve_status=2 WHERE id=? AND user_id=? AND reserve_status=0}，
- * 判定 affectedRows。硬加 @Version 会生成不存在的列导致 SQL 报错，故不加。</p>
+ * UPDATE reservation SET reserve_status=2 WHERE id=? AND user_id=? AND reserve_status=0，
+ * 判定 affectedRows。硬加 @Version 会生成不存在的列导致 SQL 报错，故不加。
  *
- * <p><b>3. 唯一键冲突映射（契约 2.8）：</b>捕获 1062 后，
- * 命中 uk_user_active → 2004；命中 uk_active → 2001；两索引同时冲突只报 2004。</p>
+ * 3. 唯一键冲突映射（契约 2.8）：捕获 1062 后，
+ * 命中 uk_user_active → 2004；命中 uk_active → 2001；两索引同时冲突只报 2004。
  */
 @Data
 @TableName("reservation")
@@ -63,13 +63,13 @@ public class Reservation {
     /**
      * 签到时刻（普通字段，非生成列）；仅 reserve_status 为 4 或 1 时非空。
      *
-     * <p><b>为什么显式声明列名：</b>字段是 {@code checkInTime}，MySQL 列是 {@code check_in_time}。
-     * MyBatis-Plus 的驼峰推导会把 {@code checkInTime} 拼成 {@code checkin_time}（少一个下划线），
-     * 与真实列名不符；显式 {@code @TableField} 直接消除这个歧义。</p>
+     * 为什么显式声明列名：字段是 checkInTime，MySQL 列是 check_in_time。
+     * MyBatis-Plus 的驼峰推导会把 checkInTime 拼成 checkin_time（少一个下划线），
+     * 与真实列名不符；显式 @TableField 直接消除这个歧义。
      *
-     * <p><b>只写一次：</b>签到（C32 自助 / B52 代核销）首次写入 {@code NOW()}；
-     * 重复签到幂等返回成功，<b>不覆盖</b>本字段；定时结单（4 → 1）也不改写它。
-     * 因此该字段一旦有值即为「真实到馆时刻」，可用于迟到时长分析。</p>
+     * 只写一次：签到（C32 自助 / B52 代核销）首次写入 NOW()；
+     * 重复签到幂等返回成功，不覆盖本字段；定时结单（4 → 1）也不改写它。
+     * 因此该字段一旦有值即为「真实到馆时刻」，可用于迟到时长分析。
      */
     @TableField("check_in_time")
     private LocalDateTime checkInTime;

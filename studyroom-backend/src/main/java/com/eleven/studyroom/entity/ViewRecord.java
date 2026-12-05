@@ -11,10 +11,10 @@ import java.time.LocalDateTime;
 /**
  * 浏览记录 view_record（viewCount 每日去重）。
  *
- * <p>唯一键 uk_view(visitor_id, target_type, target_id, view_date)：
- * 用 {@code INSERT IGNORE} 写入，只有 affectedRows=1（当日首次）才对目标 view_count +1。</p>
+ * 唯一键 uk_view(visitor_id, target_type, target_id, view_date)：
+ * 用 INSERT IGNORE 写入，只有 affectedRows=1（当日首次）才对目标 view_count +1。
  *
- * <p>visitor_id 规则：已登录取 uid 字符串，未登录取 IP+UA 摘要。</p>
+ * visitor_id 规则：已登录取 uid 字符串，未登录取 IP+UA 摘要。
  */
 @Data
 @TableName("view_record")

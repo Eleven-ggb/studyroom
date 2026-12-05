@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 /**
  * 管理员表 admin。
  *
- * <p>无逻辑删除列：管理员只有「停用（admin_status=0）」，没有删除接口。</p>
+ * 无逻辑删除列：管理员只有「停用（admin_status=0）」，没有删除接口。
  */
 @Data
 @TableName("admin")

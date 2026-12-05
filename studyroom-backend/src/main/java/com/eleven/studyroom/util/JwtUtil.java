@@ -17,17 +17,15 @@ import java.util.Date;
 /**
  * JWT 签发与解析工具。
  *
- * <p><b>载荷口径（接口文档 2.5，必须严格遵守）：</b></p>
- * <ul>
- *   <li>{@code aud}：端类型，C 端 {@code c} / B 端 {@code b}，用于跨端隔离</li>
- *   <li>{@code uid}：C 端用户 id（管理员用 {@code aid}）—— <b>禁止用通用 id 承载身份</b></li>
- *   <li>{@code tokenVersion}：与库中 user.token_version 比对，实现「改密/登出/封禁即全端失效」</li>
- *   <li>{@code exp}：过期时间</li>
- *   <li>{@code typ}：access / refresh（本实现额外加的自定义声明，用于拒绝「拿 refreshToken 当 accessToken 用」）</li>
- * </ul>
+ * 载荷口径（接口文档 2.5，必须严格遵守）：
+ * - aud：端类型，C 端 c / B 端 b，用于跨端隔离
+ * - uid：C 端用户 id（管理员用 aid）—— 禁止用通用 id 承载身份
+ * - tokenVersion：与库中 user.token_version 比对，实现「改密/登出/封禁即全端失效」
+ * - exp：过期时间
+ * - typ：access / refresh（本实现额外加的自定义声明，用于拒绝「拿 refreshToken 当 accessToken 用」）
  *
- * <p><b>注意：</b>本类只负责签发/解析，不负责拦截。鉴权过滤器在下一阶段实现，
- * 届时按 2.5 的顺序判定：验签+有效期(401) → 实时查状态(403+1003/1005/1006) → tokenVersion(401)。</p>
+ * 注意：本类只负责签发/解析，不负责拦截。鉴权过滤器在下一阶段实现，
+ * 届时按 2.5 的顺序判定：验签+有效期(401) → 实时查状态(403+1003/1005/1006) → tokenVersion(401)。
  */
 @Slf4j
 @Component
@@ -99,7 +97,7 @@ public class JwtUtil {
     /**
      * 签发 B 端 accessToken（2 小时）。
      *
-     * <p>契约 B01：<b>B 端没有 refreshToken</b>，过期只能重新登录，故此处只提供 access。</p>
+     * 契约 B01：B 端没有 refreshToken，过期只能重新登录，故此处只提供 access。
      *
      * @param adminId      管理员 id（载荷字段为 aid，不是 uid）
      * @param tokenVersion 库中当前令牌版本

@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * 帖子 VO（契约三章 PostVO，B28 后台列表；C 端帖子流后续共用）。
  *
- * <p>{@code liked} 在后台列表恒为 false —— 后台是内容审核视角，不存在「当前管理员点赞过没有」
- * 这个概念。保留该字段是为了与 C 端响应结构一致，前端可以复用同一个渲染组件。</p>
+ * liked 在后台列表恒为 false —— 后台是内容审核视角，不存在「当前管理员点赞过没有」
+ * 这个概念。保留该字段是为了与 C 端响应结构一致，前端可以复用同一个渲染组件。
  */
 @Data
 @JsonInclude(JsonInclude.Include.ALWAYS)
@@ -32,11 +32,11 @@ public class PostVO {
     private Long authorId;
 
     /**
-     * 作者账号名（{@code user.username}）。
+     * 作者账号名（user.username）。
      *
-     * <p>由 {@code UserNameResolver} 从 authorId 回填，不是内容表的列 ——
+     * 由 UserNameResolver 从 authorId 回填，不是内容表的列 ——
      * 内容表不冗余用户名，改名时不会出现「帖子里的旧名字」。
-     * 作者已被清理时可能为 null，前端回落显示 authorId。</p>
+     * 作者已被清理时可能为 null，前端回落显示 authorId。
      */
     private String authorName;
 

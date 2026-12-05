@@ -3,14 +3,14 @@ package com.eleven.studyroom.common.enums;
 /**
  * 预约状态（契约三章 ReservationVO.reserveStatus / 附录 B 状态枚举）。
  *
- * <p>数值与 {@code reservation.reserve_status} 列一一对应，<b>不可调整顺序</b>：
- * 0/4 同时参与生成列 {@code active_key}/{@code user_active_key} 的 CASE 判定
- * （{@code reserve_status IN (0,4)}），两者都会生成非 NULL 的唯一键。
- * 枚举值不连续（4 是后加的），因此<b>任何校验都必须用显式白名单</b>
- * （{@code [0,1,2,3,4]}），不得用范围推导 —— {@code status <= 3} 这类写法会把已签到漏掉。</p>
+ * 数值与 reservation.reserve_status 列一一对应，不可调整顺序：
+ * 0/4 同时参与生成列 active_key/user_active_key 的 CASE 判定
+ * （reserve_status IN (0,4)），两者都会生成非 NULL 的唯一键。
+ * 枚举值不连续（4 是后加的），因此任何校验都必须用显式白名单
+ * （[0,1,2,3,4]），不得用范围推导 —— status <= 3 这类写法会把已签到漏掉。
  *
- * <p>中文名由后端派生下发（{@code reserveStatusName}），前端不维护码表，
- * 避免两端文案漂移。</p>
+ * 中文名由后端派生下发（reserveStatusName），前端不维护码表，
+ * 避免两端文案漂移。
  */
 public enum ReservationStatus {
 
@@ -49,9 +49,9 @@ public enum ReservationStatus {
     /**
      * 是否为「有效占用」——待使用(0) 或已签到(4)。
      *
-     * <p>座位图可选判定、4002/4004 删除保护、2001 冲突补查都应使用本方法：
+     * 座位图可选判定、4002/4004 删除保护、2001 冲突补查都应使用本方法：
      * 已签到的人还在座位上，此时把座位标成可选就是重复售卖。
-     * 与生成列 {@code IN (0,4)} 的口径严格一致。</p>
+     * 与生成列 IN (0,4) 的口径严格一致。
      */
     public static boolean isActive(Integer status) {
         return status != null && (status == PENDING.code || status == CHECKED_IN.code);
@@ -65,8 +65,8 @@ public enum ReservationStatus {
     /**
      * 终态判定：1/2/3 不可再流转。
      *
-     * <p>0 与 4 是「进行态」：0 还能签到/取消/超时释放，4 还能结单。
-     * 判断顺序里「状态不可操作」用的就是本方法，避免把 0/4 也拦掉。</p>
+     * 0 与 4 是「进行态」：0 还能签到/取消/超时释放，4 还能结单。
+     * 判断顺序里「状态不可操作」用的就是本方法，避免把 0/4 也拦掉。
      */
     public static boolean isTerminal(Integer status) {
         return status != null

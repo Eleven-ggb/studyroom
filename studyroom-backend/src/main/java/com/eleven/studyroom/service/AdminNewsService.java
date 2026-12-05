@@ -9,10 +9,10 @@ import com.eleven.studyroom.vo.NewsVO;
 /**
  * B 端资讯管理（契约 B43 ~ B47）。
  *
- * <p>与公告的差别：多一个 {@code coverImage} 和 {@code viewCount}，且删除时要级联清理
- * {@code view_record} 中 {@code target_type='news'} 的记录 —— 浏览记录是多态表，
+ * 与公告的差别：多一个 coverImage 和 viewCount，且删除时要级联清理
+ * view_record 中 target_type='news' 的记录 —— 浏览记录是多态表，
  * 光删资讯会留下孤儿行，导致「同一访客同一天」的阅读量去重失效
- * （记录还在，去重逻辑认为已看过，viewCount 就永远涨不上去）。</p>
+ * （记录还在，去重逻辑认为已看过，viewCount 就永远涨不上去）。
  */
 public interface AdminNewsService {
 
@@ -26,12 +26,12 @@ public interface AdminNewsService {
     NewsVO update(LoginUser operator, Long id, NewsSaveDTO dto, String ip);
 
     /**
-     * 发布资讯（B46）：置 publishStatus=1 并写 publishTime，审计 {@code publishContent}。
+     * 发布资讯（B46）：置 publishStatus=1 并写 publishTime，审计 publishContent。
      *
-     * <p>重复发布幂等：不刷新 publishTime。</p>
+     * 重复发布幂等：不刷新 publishTime。
      */
     NewsVO publish(LoginUser operator, Long id, String ip);
 
-    /** 删除资讯（B47）：物理删除 + 级联 view_record + 审计 {@code deleteContent} */
+    /** 删除资讯（B47）：物理删除 + 级联 view_record + 审计 deleteContent */
     void delete(LoginUser operator, Long id, String ip);
 }

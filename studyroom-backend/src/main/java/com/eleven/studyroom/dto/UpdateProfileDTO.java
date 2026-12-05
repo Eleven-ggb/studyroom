@@ -7,15 +7,13 @@ import lombok.Data;
 /**
  * 修改个人信息请求（契约 C07）。
  *
- * <p><b>三个字段全部选填</b>，语义是「传了才改，没传保持原值」：</p>
- * <ul>
- *   <li>字段为 {@code null}（未出现在 JSON 中）→ 不更新；</li>
- *   <li>字段为空串 {@code ""} → 视为清空（phone/avatar 落库为 NULL，name 落库为空串）；</li>
- *   <li>{@code username} 不可修改，本 DTO <b>故意不含该字段</b>，前端多传会被 Jackson 直接忽略。</li>
- * </ul>
+ * 三个字段全部选填，语义是「传了才改，没传保持原值」：
+ * - 字段为 null（未出现在 JSON 中）→ 不更新；
+ * - 字段为空串 "" → 视为清空（phone/avatar 落库为 NULL，name 落库为空串）；
+ * - username 不可修改，本 DTO 故意不含该字段，前端多传会被 Jackson 直接忽略。
  *
- * <p>长度上限直接对齐 DDL（name VARCHAR(50)、avatar VARCHAR(512)、phone VARCHAR(11)），
- * 避免超长才在 DB 层抛 1406 变成 500。</p>
+ * 长度上限直接对齐 DDL（name VARCHAR(50)、avatar VARCHAR(512)、phone VARCHAR(11)），
+ * 避免超长才在 DB 层抛 1406 变成 500。
  */
 @Data
 public class UpdateProfileDTO {

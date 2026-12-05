@@ -9,9 +9,9 @@ import java.util.Set;
 /**
  * B 端帖子列表查询条件（契约 B28）。
  *
- * <p>排序允许 {@code likeCount / viewCount / commentCount}（契约明示「亦可 sort=likeCount 等真实字段」），
- * 对应表上的 {@code idx_hot(like_count, comment_count)} 等索引；这些值也正好是运营想看的
- * 「热门内容」维度。仍走白名单 —— 允许更多字段不等于允许任意字符串。</p>
+ * 排序允许 likeCount / viewCount / commentCount（契约明示「亦可 sort=likeCount 等真实字段」），
+ * 对应表上的 idx_hot(like_count, comment_count) 等索引；这些值也正好是运营想看的
+ * 「热门内容」维度。仍走白名单 —— 允许更多字段不等于允许任意字符串。
  */
 @Getter
 public class AdminPostQuery {

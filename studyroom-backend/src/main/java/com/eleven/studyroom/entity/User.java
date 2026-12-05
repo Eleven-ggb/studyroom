@@ -11,8 +11,8 @@ import java.time.LocalDateTime;
 /**
  * 用户表 user。
  *
- * <p>注意：本表<b>没有</b> is_deleted 列（用户不做删除，封禁用 account_status=0），
- * 也没有乐观锁 version 列；{@code tokenVersion} 是 JWT 吊销版本号，不要与乐观锁混用。</p>
+ * 注意：本表没有 is_deleted 列（用户不做删除，封禁用 account_status=0），
+ * 也没有乐观锁 version 列；tokenVersion 是 JWT 吊销版本号，不要与乐观锁混用。
  */
 @Data
 @TableName("user")

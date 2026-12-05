@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
 /**
  * 审计日志 audit_log（只增不改，无逻辑删除）。
  *
- * <p>target 是 JSON 列，格式 {@code {"type":"reservation","id":501,"name":"..."}}。
+ * target 是 JSON 列，格式 {"type":"reservation","id":501,"name":"..."}。
  * 这里以 String 承载：审计日志只写不读结构，强行反序列化成对象没有收益，
- * 反而在字段演进时会因缺字段抛异常。</p>
+ * 反而在字段演进时会因缺字段抛异常。
  */
 @Data
 @TableName("audit_log")

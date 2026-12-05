@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 自习室分类 room_category。
  *
- * <p>name 全表唯一（uk_name），重名抛 4007；删除前需校验其下无自习室（否则 4003）。</p>
+ * name 全表唯一（uk_name），重名抛 4007；删除前需校验其下无自习室（否则 4003）。
  */
 @Data
 @TableName("room_category")

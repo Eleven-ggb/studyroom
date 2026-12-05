@@ -9,12 +9,12 @@ import org.springframework.http.HttpStatus;
 /**
  * B 端自习室列表查询条件（契约 B17）。
  *
- * <p>与 C 端 {@link RoomQuery} 的差别只在多了一个 {@code roomStatus} 筛选：
+ * 与 C 端 RoomQuery 的差别只在多了一个 roomStatus 筛选：
  * C 端是「所有未删除的自习室都要展示，关闭态由前端置灰」，而 B 端后台需要单独筛出
- * 「开放 / 关闭」两类来做运营维护，所以这个条件只出现在 B 端。</p>
+ * 「开放 / 关闭」两类来做运营维护，所以这个条件只出现在 B 端。
  *
- * <p>{@code page}/{@code pageSize} 仍用 String 接收：契约 2.6 要求非整数静默归一化，
- * 声明成 Integer 会在类型转换阶段被 Spring 判成 400。</p>
+ * page/pageSize 仍用 String 接收：契约 2.6 要求非整数静默归一化，
+ * 声明成 Integer 会在类型转换阶段被 Spring 判成 400。
  */
 @Getter
 public class AdminRoomQuery {

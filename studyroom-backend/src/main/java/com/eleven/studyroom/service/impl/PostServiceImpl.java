@@ -119,8 +119,8 @@ public class PostServiceImpl implements PostService {
     /**
      * 帖子详情 + 阅读量累加。
      *
-     * <p>事务边界与 C21 资讯详情一致：浏览记录与 view_count+1 必须同时生效，
-     * 否则唯一索引占位成功而计数失败时，这次访问当天再也补不回来。</p>
+     * 事务边界与 C21 资讯详情一致：浏览记录与 view_count+1 必须同时生效，
+     * 否则唯一索引占位成功而计数失败时，这次访问当天再也补不回来。
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -149,15 +149,15 @@ public class PostServiceImpl implements PostService {
     /**
      * 设置点赞状态（真幂等）。
      *
-     * <p><b>三步都在同一个事务里：</b>写 post_like → 判 affectedRows → 改 like_count。
-     * 少任何一步都会出现「点了赞但数字没动」或「数字涨了但没记录」。</p>
+     * 三步都在同一个事务里：写 post_like → 判 affectedRows → 改 like_count。
+     * 少任何一步都会出现「点了赞但数字没动」或「数字涨了但没记录」。
      *
-     * <p><b>为什么先锁帖子行：</b>见 {@link PostMapper#lockForLike}。除了让返回的
+     * 为什么先锁帖子行：见 PostMapper#lockForLike。除了让返回的
      * likeCount 准确，它还顺带解决了「帖子正在被管理员删除时点赞插进孤儿记录」的问题
-     * —— 删帖事务同样要拿这行锁。</p>
+     * —— 删帖事务同样要拿这行锁。
      *
-     * <p><b>幂等的判定只看 affectedRows：</b>重复点赞时 INSERT IGNORE 返回 0，
-     * 这时既不加计数也不报错，直接返回当前状态。这正是「目标状态式」而非「toggle 式」的价值。</p>
+     * 幂等的判定只看 affectedRows：重复点赞时 INSERT IGNORE 返回 0，
+     * 这时既不加计数也不报错，直接返回当前状态。这正是「目标状态式」而非「toggle 式」的价值。
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -196,9 +196,9 @@ public class PostServiceImpl implements PostService {
     /**
      * 校验并归一化配图。
      *
-     * <p>只接受 http/https 绝对地址：前端传相对路径或 {@code javascript:} 这类伪协议时，
-     * 渲染层很容易变成 XSS 面。数量 {@code @Size} 已拦，这里再兜一次是因为
-     * 「DTO 校验被绕过」的成本太高（比如以后加了批量导入入口）。</p>
+     * 只接受 http/https 绝对地址：前端传相对路径或 javascript: 这类伪协议时，
+     * 渲染层很容易变成 XSS 面。数量 @Size 已拦，这里再兜一次是因为
+     * 「DTO 校验被绕过」的成本太高（比如以后加了批量导入入口）。
      */
     private static List<String> normalizeImages(List<String> images) {
         if (images == null || images.isEmpty()) {

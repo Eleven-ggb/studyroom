@@ -10,12 +10,12 @@ import java.util.Set;
 /**
  * B 端预约列表查询条件（契约 B26）。
  *
- * <p>与 C16「我的预约」的区别：C 端只能看自己，条件是 userId 恒等于 JWT 的 uid；
- * B 端可查全部，并且多了 {@code username / roomName} 两个模糊条件 —— 它们作用在
- * JOIN 出来的 user / room 上，不是 reservation 自身的列。</p>
+ * 与 C16「我的预约」的区别：C 端只能看自己，条件是 userId 恒等于 JWT 的 uid；
+ * B 端可查全部，并且多了 username / roomName 两个模糊条件 —— 它们作用在
+ * JOIN 出来的 user / room 上，不是 reservation 自身的列。
  *
- * <p>{@code userId} 与 {@code username} 同时传时取<b>交集</b>（AND），不冲突；
- * 运营通常只会用其中一个。</p>
+ * userId 与 username 同时传时取交集（AND），不冲突；
+ * 运营通常只会用其中一个。
  */
 @Getter
 public class AdminReservationQuery {
@@ -67,14 +67,14 @@ public class AdminReservationQuery {
     }
 
     /**
-     * 供 XML {@code ORDER BY ${orderBy}} 使用的排序片段。
+     * 供 XML ORDER BY ${orderBy} 使用的排序片段。
      *
-     * <p><b>为什么可以用 {@code ${}}：</b>返回值<b>不是</b>用户输入 —— 它是下面 switch 里
-     * 硬编码的常量片段，{@link #sort} 已通过白名单校验，方向也只有 ASC/DESC 两种。
-     * 用户的原始字符串从不拼进 SQL。</p>
+     * 为什么可以用 ${}：返回值不是用户输入 —— 它是下面 switch 里
+     * 硬编码的常量片段，sort 已通过白名单校验，方向也只有 ASC/DESC 两种。
+     * 用户的原始字符串从不拼进 SQL。
      *
-     * <p>每个片段都追加 {@code r.id} 作次级键：同一秒创建的批量数据在翻页时
-     * 若只按单一列排序，MySQL 返回顺序不稳定，会出现「第 2 页又冒出第 1 页的行」。</p>
+     * 每个片段都追加 r.id 作次级键：同一秒创建的批量数据在翻页时
+     * 若只按单一列排序，MySQL 返回顺序不稳定，会出现「第 2 页又冒出第 1 页的行」。
      */
     public String getOrderBy() {
         String direction = asc ? "ASC" : "DESC";

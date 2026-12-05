@@ -11,12 +11,12 @@ import java.util.Set;
 /**
  * 我的预约查询条件（契约 C16）。
  *
- * <p>与 {@link RoomQuery} 同构：分页归一化交给 {@link PageParams}，
- * 排序字段走白名单。契约 2.6 中「其余列表」只开放 {@code createTime}，
- * 所以 {@code sort=roomName} 之类一律 400 + code=0，不做静默忽略。</p>
+ * 与 RoomQuery 同构：分页归一化交给 PageParams，
+ * 排序字段走白名单。契约 2.6 中「其余列表」只开放 createTime，
+ * 所以 sort=roomName 之类一律 400 + code=0，不做静默忽略。
  *
- * <p>{@code reserveStatus} 不做取值校验：0/1/2/3 之外的值查出来就是空列表，
- * 属于「查无数据」而不是「参数非法」，报 400 反而会让前端筛选项一改就报错。</p>
+ * reserveStatus 不做取值校验：0/1/2/3 之外的值查出来就是空列表，
+ * 属于「查无数据」而不是「参数非法」，报 400 反而会让前端筛选项一改就报错。
  */
 @Getter
 public class ReservationQuery {

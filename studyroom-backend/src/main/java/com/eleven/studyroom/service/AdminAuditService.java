@@ -7,8 +7,8 @@ import com.eleven.studyroom.vo.AuditLogVO;
 /**
  * B 端审计日志查询（契约 B08）。
  *
- * <p>只读：审计日志不提供修改/删除接口 —— 可篡改的审计等于没有审计。
- * 保留策略（归档、清理）应由 DBA 按合规要求离线处理，不走业务 API。</p>
+ * 只读：审计日志不提供修改/删除接口 —— 可篡改的审计等于没有审计。
+ * 保留策略（归档、清理）应由 DBA 按合规要求离线处理，不走业务 API。
  */
 public interface AdminAuditService {
 

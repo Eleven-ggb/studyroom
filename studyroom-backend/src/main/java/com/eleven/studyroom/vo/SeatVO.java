@@ -6,13 +6,13 @@ import lombok.Data;
 /**
  * 座位 VO（契约三章 SeatVO，C14 座位图的 seats 数组元素）。
  *
- * <pre>{ "id": 101, "seatNo": "A01", "row": 1, "col": 1, "landmark": 1, "seatVisualStatus": "available" }</pre>
+ * { "id": 101, "seatNo": "A01", "row": 1, "col": 1, "landmark": 1, "seatVisualStatus": "available" }
  *
- * <p><b>id 即 seatId</b>：这是提交预约时唯一合法的座位标识，前端不得用 seatNo 代替
- * （seatNo 允许后台改编号，改了不影响历史预约关联，用 seatNo 会直接约错座位）。</p>
+ * id 即 seatId：这是提交预约时唯一合法的座位标识，前端不得用 seatNo 代替
+ * （seatNo 允许后台改编号，改了不影响历史预约关联，用 seatNo 会直接约错座位）。
  *
- * <p>{@code seatVisualStatus} 只下发 {@code available} / {@code reserved} 两种：
- * {@code selected} 是纯前端交互态，后端如果也下发会让「谁选中了」泄漏给其他用户。</p>
+ * seatVisualStatus 只下发 available / reserved 两种：
+ * selected 是纯前端交互态，后端如果也下发会让「谁选中了」泄漏给其他用户。
  */
 @Data
 @JsonInclude(JsonInclude.Include.ALWAYS)

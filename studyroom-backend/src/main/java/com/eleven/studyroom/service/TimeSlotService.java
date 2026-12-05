@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 时段字典服务。
  *
- * <p>时段是取消截止、结单判定、前端时段控件的唯一时间来源，<b>禁止硬编码起止时间</b>。</p>
+ * 时段是取消截止、结单判定、前端时段控件的唯一时间来源，禁止硬编码起止时间。
  */
 public interface TimeSlotService {
 

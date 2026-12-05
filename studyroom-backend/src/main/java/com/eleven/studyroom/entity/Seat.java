@@ -10,10 +10,10 @@ import lombok.Data;
 /**
  * 座位 seat。
  *
- * <p><b>注意 row / col 两个字段：</b>ROW 是 MySQL 8.0 保留字，
- * 直接拼进 SQL（{@code SELECT row, col FROM seat}）会语法报错，
- * 因此 {@code @TableField} 的值必须带反引号 `` `row` `` / `` `col` ``，
- * MyBatis-Plus 生成所有 SQL（含 LambdaQueryWrapper）时都会带上引号。</p>
+ * 注意 row / col 两个字段：ROW 是 MySQL 8.0 保留字，
+ * 直接拼进 SQL（SELECT row, col FROM seat）会语法报错，
+ * 因此 @TableField 的值必须带反引号 `` `row` `` / `` `col` ``，
+ * MyBatis-Plus 生成所有 SQL（含 LambdaQueryWrapper）时都会带上引号。
  */
 @Data
 @TableName("seat")

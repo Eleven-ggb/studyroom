@@ -55,8 +55,8 @@ public class AdminFeedbackController {
     /**
      * PUT /api/admin/feedbacks/{id} —— 处理反馈（B33）。
      *
-     * <p>body 形如 {@code {"handleStatus":1,"reply":"已修复，感谢反馈"}}；
-     * 成功写审计 {@code handleFeedback}。</p>
+     * body 形如 {"handleStatus":1,"reply":"已修复，感谢反馈"}；
+     * 成功写审计 handleFeedback。
      */
     @PutMapping("/{id}")
     public Result<FeedbackVO> handle(@PathVariable("id") Long id,

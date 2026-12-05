@@ -9,19 +9,19 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 跨域配置项（application.yml 的 {@code cors.*}）。
+ * 跨域配置项（application.yml 的 cors.*）。
  *
- * <p><b>为什么用 originPatterns 而不是 origins：</b>前端本地起服务的端口不固定
+ * 为什么用 originPatterns 而不是 origins：前端本地起服务的端口不固定
  * （Vite 5173 被占会自动跳 5174，手机真机预览还要用局域网 IP），
- * 用固定白名单每次都要改代码。{@code CorsConfiguration#setAllowedOriginPatterns}
- * 支持 {@code http://localhost:[*]} 这种「端口通配」写法，既能覆盖任意本地端口，
- * 又不像 {@code *} 那样把生产域名也一并放开。</p>
+ * 用固定白名单每次都要改代码。CorsConfiguration#setAllowedOriginPatterns
+ * 支持 http://localhost:[*] 这种「端口通配」写法，既能覆盖任意本地端口，
+ * 又不像 * 那样把生产域名也一并放开。
  *
- * <p><b>为什么 allowCredentials 默认 false：</b>本项目鉴权走
- * {@code Authorization: Bearer xxx} 请求头，不依赖 Cookie / Session。
+ * 为什么 allowCredentials 默认 false：本项目鉴权走
+ * Authorization: Bearer xxx 请求头，不依赖 Cookie / Session。
  * 关掉 credentials 后，浏览器不会带上凭据，跨域面更小；
- * 且此时允许用 {@code *} 通配而不会触发 Spring 的
- * 「allowedOrigins=* 与 allowCredentials=true 不可共存」异常。</p>
+ * 且此时允许用 * 通配而不会触发 Spring 的
+ * 「allowedOrigins=* 与 allowCredentials=true 不可共存」异常。
  */
 @Data
 @Component
@@ -32,14 +32,14 @@ public class CorsProperties {
     private boolean enabled = true;
 
     /**
-     * 精确匹配的源，例如 {@code https://admin.example.com}。
+     * 精确匹配的源，例如 https://admin.example.com。
      * 生产环境应在这里写死域名，不要用通配。
      */
     private List<String> allowedOrigins = new ArrayList<>();
 
     /**
      * 通配模式的源。默认覆盖本机任意端口 + 局域网 192.168.x.x（手机/平板真机预览）。
-     * 语法：{@code *} 匹配任意字符，{@code [*]} 匹配任意端口。
+     * 语法：* 匹配任意字符，[*] 匹配任意端口。
      */
     private List<String> allowedOriginPatterns = new ArrayList<>(Arrays.asList(
             "http://localhost:[*]",
@@ -51,7 +51,7 @@ public class CorsProperties {
             "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"));
 
     /**
-     * 允许的请求头。{@code *} 表示回显浏览器请求的头名，
+     * 允许的请求头。* 表示回显浏览器请求的头名，
      * 这样新增自定义头（如 X-Trace-Id）不用改配置。
      */
     private List<String> allowedHeaders = new ArrayList<>(Arrays.asList("*"));

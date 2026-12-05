@@ -17,10 +17,10 @@ public final class WebUtils {
     /**
      * 取真实客户端 IP。
      *
-     * <p>生产环境经 Nginx 反代后 {@code getRemoteAddr()} 恒为 127.0.0.1，必须优先读代理头。
-     * {@code X-Forwarded-For} 是逗号分隔的链路，第一段为客户端真实 IP。</p>
+     * 生产环境经 Nginx 反代后 getRemoteAddr() 恒为 127.0.0.1，必须优先读代理头。
+     * X-Forwarded-For 是逗号分隔的链路，第一段为客户端真实 IP。
      *
-     * <p><b>注意：</b>这些头可被伪造，仅用于审计展示，不可用于安全判定。</p>
+     * 注意：这些头可被伪造，仅用于审计展示，不可用于安全判定。
      */
     public static String getClientIp(HttpServletRequest request) {
         String ip = request.getHeader("X-Forwarded-For");

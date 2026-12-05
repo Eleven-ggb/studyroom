@@ -37,15 +37,13 @@ import java.util.stream.Collectors;
 /**
  * 自习室查询服务实现。
  *
- * <p><b>三个实现要点：</b></p>
- * <ol>
- *   <li><b>分页用插件，不手写 LIMIT</b>：{@code selectPage} 由 {@code PaginationInnerInterceptor}
- *       自动改写为 {@code LIMIT ?,?} 并执行 count，total 才是「满足条件的总条数」而非当前页条数。</li>
- *   <li><b>categoryName 批量派生，不做 N+1</b>：一页 10 条就查 10 次分类表是最常见的性能坑，
- *       这里先收集本页的 categoryId 去重，再一次性 {@code selectByIds}。</li>
- *   <li><b>isNew 在内存里算</b>：不写进 SQL（DATEDIFF 用不上索引且不可移植），
- *       反正只对当前页的 10 条求值，成本可以忽略。</li>
- * </ol>
+ * 三个实现要点：
+ * - 分页用插件，不手写 LIMIT：selectPage 由 PaginationInnerInterceptor
+ *   自动改写为 LIMIT ?,? 并执行 count，total 才是「满足条件的总条数」而非当前页条数。
+ * - categoryName 批量派生，不做 N+1：一页 10 条就查 10 次分类表是最常见的性能坑，
+ *   这里先收集本页的 categoryId 去重，再一次性 selectByIds。
+ * - isNew 在内存里算：不写进 SQL（DATEDIFF 用不上索引且不可移植），
+ *   反正只对当前页的 10 条求值，成本可以忽略。
  */
 @Slf4j
 @Service
@@ -106,13 +104,13 @@ public class RoomServiceImpl implements RoomService {
     /**
      * 座位图（契约 C14）。
      *
-     * <p><b>为什么用两次单表查询而不是一条 JOIN：</b>座位表和预约表都是一次性取全量，
+     * 为什么用两次单表查询而不是一条 JOIN：座位表和预约表都是一次性取全量，
      * JOIN 反而要在 SQL 里去重（一个座位最多一条有效预约，但历史数据不保证），
-     * 而且 {@code seat} 带 {@code @TableLogic}、自定义 JOIN 里它不生效需要手写条件，
+     * 而且 seat 带 @TableLogic、自定义 JOIN 里它不生效需要手写条件，
      * 容易漏。这里先取座位、再取「该室该日该时段的有效预约 seatId 集合」，
-     * 在内存里做 O(1) 命中判断，代码更直白且 SQL 都能走索引（idx_room / idx_room_date）。</p>
+     * 在内存里做 O(1) 命中判断，代码更直白且 SQL 都能走索引（idx_room / idx_room_date）。
      *
-     * <p>两个查询都是单表条件查询，按约定留在 Service 层用 Wrapper 完成。</p>
+     * 两个查询都是单表条件查询，按约定留在 Service 层用 Wrapper 完成。
      */
     @Override
     public SeatMapVO getSeatMap(Long roomId, LocalDate reserveDate, Integer timeSlot) {
@@ -185,15 +183,15 @@ public class RoomServiceImpl implements RoomService {
     /**
      * 查「该自习室 + 该日期 + 该时段」已被有效占用的座位 id。
      *
-     * <p><b>有效占用 = {@code reserve_status IN (0,4)}</b>（待使用 + 已签到）：
+     * 有效占用 = reserve_status IN (0,4)（待使用 + 已签到）：
      * 已签到的人还坐在那儿，若只认 0，座位图会把正在使用的座位画成「可选」，
      * 用户点下去虽然会被唯一索引挡住（2001），但体验上等于系统在骗人。
-     * 该口径必须与生成列 {@code active_key} 的表达式（{@code IN (0,4)}）严格一致。</p>
+     * 该口径必须与生成列 active_key 的表达式（IN (0,4)）严格一致。
      *
-     * <p>取消/完成/释放的记录生成列已被 DB 置 NULL，本就不占用座位；
-     * 这里显式带上条件只是为了让 SQL 能走 {@code idx_room_date}，不必扫全表再过滤。</p>
+     * 取消/完成/释放的记录生成列已被 DB 置 NULL，本就不占用座位；
+     * 这里显式带上条件只是为了让 SQL 能走 idx_room_date，不必扫全表再过滤。
      *
-     * <p>{@code select(Reservation::getSeatId)} 只取一列，避免把整行（含 created 等）拉回来。</p>
+     * select(Reservation::getSeatId) 只取一列，避免把整行（含 created 等）拉回来。
      */
     private Set<Long> loadReservedSeatIds(Long roomId, LocalDate reserveDate, Integer timeSlot) {
         List<Reservation> reserved = reservationMapper.selectList(new LambdaQueryWrapper<Reservation>()

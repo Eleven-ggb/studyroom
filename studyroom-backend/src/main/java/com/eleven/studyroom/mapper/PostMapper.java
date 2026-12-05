@@ -14,21 +14,21 @@ import java.util.List;
 /**
  * 帖子 post 的 Mapper。
  *
- * <p>计数列必须走原子 SQL（{@code SET view_count = view_count + 1}）。
+ * 计数列必须走原子 SQL（SET view_count = view_count + 1）。
  * 读-改-写（先 select 出 count 再 set 回去）在并发下会丢更新，
- * 5 个并发点赞只可能加到 1，不是 5。</p>
+ * 5 个并发点赞只可能加到 1，不是 5。
  */
 public interface PostMapper extends BaseMapper<Post> {
 
     /**
      * 帖子分页（契约 C22）。
      *
-     * <p><b>为什么放 XML 而不是 LambdaQueryWrapper：</b>{@code sort=hot} 的排序表达式是
-     * {@code like_count + comment_count}，MyBatis-Plus 的 Lambda 排序只支持单列，
-     * 表达式排序属于「复杂排序」，按架构文档 4.1.1 约定落 Mapper。</p>
+     * 为什么放 XML 而不是 LambdaQueryWrapper：sort=hot 的排序表达式是
+     * like_count + comment_count，MyBatis-Plus 的 Lambda 排序只支持单列，
+     * 表达式排序属于「复杂排序」，按架构文档 4.1.1 约定落 Mapper。
      *
-     * <p>{@code orderBy} 由 {@code PostListQuery} 用 switch 生成<b>常量片段</b>，
-     * 用户传入的 sort 永远不会拼进 SQL（非白名单在 DTO 阶段就 400 了）。</p>
+     * orderBy 由 PostListQuery 用 switch 生成常量片段，
+     * 用户传入的 sort 永远不会拼进 SQL（非白名单在 DTO 阶段就 400 了）。
      */
     IPage<PostVO> selectPostPage(IPage<?> page,
                                  @Param("title") String title,
@@ -39,12 +39,12 @@ public interface PostMapper extends BaseMapper<Post> {
     /**
      * 锁定帖子行（点赞事务用）。
      *
-     * <p><b>为什么要 {@code FOR UPDATE}：</b>点赞是「先写 post_like 再改计数」两步。
+     * 为什么要 FOR UPDATE：点赞是「先写 post_like 再改计数」两步。
      * 不加锁时，5 个并发请求里只有 1 个能插入成功，但另外 4 个各自读到的 like_count 是
      * 各自快照的旧值，返回给前端的数字会互相矛盾。先锁住帖子行，让同一帖子的点赞请求串行化：
-     * 后来者拿到的一定是前者提交后的最新计数，也可以顺带拿到「当前是否已点赞」的准确答案。</p>
+     * 后来者拿到的一定是前者提交后的最新计数，也可以顺带拿到「当前是否已点赞」的准确答案。
      *
-     * <p>只取 id / like_count 两列：避免 images（JSON 列）走不到 TypeHandler 而报错。</p>
+     * 只取 id / like_count 两列：避免 images（JSON 列）走不到 TypeHandler 而报错。
      *
      * @return null 表示帖子不存在
      */
@@ -62,8 +62,8 @@ public interface PostMapper extends BaseMapper<Post> {
     /**
      * 点赞数 -1（仅在 post_like 删除 affectedRows=1 时调用）。
      *
-     * <p>{@code like_count > 0} 是下界保护：该列是 {@code INT UNSIGNED}，
-     * 减到 -1 会抛 1690 让整个事务回滚。历史数据不一致时宁可停在 0，也不要让取消失败。</p>
+     * like_count > 0 是下界保护：该列是 INT UNSIGNED，
+     * 减到 -1 会抛 1690 让整个事务回滚。历史数据不一致时宁可停在 0，也不要让取消失败。
      */
     @Update("UPDATE post SET like_count = like_count - 1 WHERE id = #{postId} AND like_count > 0")
     int decrementLikeCount(@Param("postId") Long postId);
@@ -75,9 +75,9 @@ public interface PostMapper extends BaseMapper<Post> {
     /**
      * 帖子分类分布（契约 B51）。
      *
-     * <p><b>为什么不加 is_deleted 条件：</b>{@code post} 表根本没有 is_deleted 列 ——
+     * 为什么不加 is_deleted 条件：post 表根本没有 is_deleted 列 ——
      * 帖子是物理删除，删掉即不存在。所以这里直接 COUNT(p.id)，
-     * 与 B48 的 {@code postCount = COUNT(*)} 天然同口径。</p>
+     * 与 B48 的 postCount = COUNT(*) 天然同口径。
      */
     @Select("""
             SELECT c.id AS categoryId, c.name AS categoryName, COUNT(p.id) AS count
@@ -91,14 +91,14 @@ public interface PostMapper extends BaseMapper<Post> {
     /**
      * 评论数原子减一（契约 B31 删评论）。
      *
-     * <p><b>为什么不用「先查再 set」：</b>{@code UPDATE post SET comment_count = 5}
+     * 为什么不用「先查再 set」：UPDATE post SET comment_count = 5
      * 这类读-改-写会丢更新 —— 两个管理员同时删评论，都读到 5，都写 4，实际应该是 3。
-     * 原子 SQL 让数据库自己做 +1/-1，天然并发安全（契约 2.8 / BR-034）。</p>
+     * 原子 SQL 让数据库自己做 +1/-1，天然并发安全（契约 2.8 / BR-034）。
      *
-     * <p><b>{@code comment_count > 0} 不是多余条件：</b>该列是 {@code INT UNSIGNED}，
+     * comment_count > 0 不是多余条件：该列是 INT UNSIGNED，
      * 减到 -1 会直接抛 1690（BIGINT UNSIGNED value is out of range），整个删评论事务回滚。
      * 加上下界保护后，即使历史数据已经不一致（比如评论被手工删过），
-     * 删评论这个主操作仍能成功，计数停在 0 而不是炸掉。</p>
+     * 删评论这个主操作仍能成功，计数停在 0 而不是炸掉。
      *
      * @return 受影响行数（0 表示帖子已不存在或计数已是 0）
      */

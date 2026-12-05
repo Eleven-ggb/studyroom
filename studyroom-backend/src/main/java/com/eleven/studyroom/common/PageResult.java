@@ -10,17 +10,15 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 分页数据体，作为 {@link Result#getData()} 的值返回。
+ * 分页数据体，作为 Result#getData() 的值返回。
  *
- * <p>契约见接口文档 2.2：</p>
- * <pre>{ "code": 1, "msg": "success", "data": { "total": 36, "rows": [ ... ] } }</pre>
- * <ul>
- *   <li>total：满足条件的总条数（不是总页数）</li>
- *   <li>rows：当前页记录</li>
- * </ul>
+ * 契约见接口文档 2.2：
+ * { "code": 1, "msg": "success", "data": { "total": 36, "rows": [ ... ] } }
+ * - total：满足条件的总条数（不是总页数）
+ * - rows：当前页记录
  *
- * <p>注意：契约要求请求页超过总页数时仍返回 code=1、total 为实际条数、rows 为空数组，
- * 因此 {@link #of(long, List)} 对 rows 的 null 做了空集合兜底（避免序列化成 null）。</p>
+ * 注意：契约要求请求页超过总页数时仍返回 code=1、total 为实际条数、rows 为空数组，
+ * 因此 of(long, List) 对 rows 的 null 做了空集合兜底（避免序列化成 null）。
  *
  * @param <T> 行记录类型（一般传 VO，不直接透出 Entity）
  */

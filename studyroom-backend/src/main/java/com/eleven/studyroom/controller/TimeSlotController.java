@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * 时段字典接口（契约 C09）。
  *
- * <p>公开接口、<b>非分页</b>：不接收 page/pageSize/sort，data 直接是数组。</p>
+ * 公开接口、非分页：不接收 page/pageSize/sort，data 直接是数组。
  */
 @RestController
 @RequestMapping("/api/time-slots")

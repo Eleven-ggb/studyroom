@@ -9,18 +9,17 @@ import java.time.LocalDateTime;
 /**
  * 预约 VO（契约三章 ReservationVO，C15 创建返回 / C16 我的预约 / B26 预约列表共用一个）。
  *
- * <p><b>派生字段（4 个）及来源：</b></p>
- * <table border="1">
- *   <tr><th>字段</th><th>来源</th></tr>
- *   <tr><td>roomName</td><td>LEFT JOIN room（<b>不过滤 is_deleted</b>，自习室软删后历史预约仍显示原名）</td></tr>
- *   <tr><td>seatNo</td><td>LEFT JOIN seat（同样不过滤 is_deleted，契约 BR-030）</td></tr>
- *   <tr><td>slotName</td><td>LEFT JOIN time_slot_dictionary ON t.code = r.time_slot</td></tr>
- *   <tr><td>reserveStatusName / timeSlotText</td><td>Service 内存派生（纯文案，没必要进 SQL）</td></tr>
- * </table>
+ * 派生字段（4 个）及来源：
+ * 字段 | 来源
+ * --- | ---
+ * roomName | LEFT JOIN room（不过滤 is_deleted，自习室软删后历史预约仍显示原名）
+ * seatNo | LEFT JOIN seat（同样不过滤 is_deleted，契约 BR-030）
+ * slotName | LEFT JOIN time_slot_dictionary ON t.code = r.time_slot
+ * reserveStatusName / timeSlotText | Service 内存派生（纯文案，没必要进 SQL）
  *
- * <p><b>为什么 JOIN 故意不加软删条件：</b>历史预约是事实记录，座位/自习室后来被删了，
- * 用户仍需要看到「我当时约的是 A01、静音自习室」。加了 {@code is_deleted=0} 会让详情页
- * 出现一整片空白，用户只会以为系统丢了数据。</p>
+ * 为什么 JOIN 故意不加软删条件：历史预约是事实记录，座位/自习室后来被删了，
+ * 用户仍需要看到「我当时约的是 A01、静音自习室」。加了 is_deleted=0 会让详情页
+ * 出现一整片空白，用户只会以为系统丢了数据。
  */
 @Data
 @JsonInclude(JsonInclude.Include.ALWAYS)
@@ -63,14 +62,14 @@ public class ReservationVO {
     private String reserveStatusName;
 
     /**
-     * 签到时刻（接口文档字段名固定为 {@code checkinTime}，对应列 {@code check_in_time}）。
+     * 签到时刻（接口文档字段名固定为 checkinTime，对应列 check_in_time）。
      *
-     * <p><b>字段名为什么不是 checkInTime：</b>契约自 V1.0 起就写的是 {@code checkinTime}，
-     * 前端按此取值；改大小写等于破坏已发布字段。DB 列名 {@code check_in_time} 由
-     * {@code map-underscore-to-camel-case} 映射成 {@code checkinTime}，二者刚好对上。</p>
+     * 字段名为什么不是 checkInTime：契约自 V1.0 起就写的是 checkinTime，
+     * 前端按此取值；改大小写等于破坏已发布字段。DB 列名 check_in_time 由
+     * map-underscore-to-camel-case 映射成 checkinTime，二者刚好对上。
      *
-     * <p>可空：null 表示从未签到（待使用 / 已取消 / 已释放，以及 V1.1 上线前的历史已完成记录）。
-     * 前端<b>不得</b>用本字段判断「是否已完成」，必须看 {@code reserveStatus}。</p>
+     * 可空：null 表示从未签到（待使用 / 已取消 / 已释放，以及 V1.1 上线前的历史已完成记录）。
+     * 前端不得用本字段判断「是否已完成」，必须看 reserveStatus。
      */
     private LocalDateTime checkinTime;
 

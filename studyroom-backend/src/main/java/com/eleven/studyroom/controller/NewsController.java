@@ -44,8 +44,8 @@ public class NewsController {
     /**
      * GET /api/news/{id} —— 资讯详情，有效访问使阅读量 +1（当日首次）。
      *
-     * <p><b>访客标识在 Controller 解析：</b>需要 HttpServletRequest 取 IP / UA，
-     * 属于 Web 层关注点；Service 只接收一个字符串，方便单测与复用。</p>
+     * 访客标识在 Controller 解析：需要 HttpServletRequest 取 IP / UA，
+     * 属于 Web 层关注点；Service 只接收一个字符串，方便单测与复用。
      */
     @GetMapping("/{id}")
     public Result<NewsPublicVO> detail(@PathVariable Long id, HttpServletRequest request) {

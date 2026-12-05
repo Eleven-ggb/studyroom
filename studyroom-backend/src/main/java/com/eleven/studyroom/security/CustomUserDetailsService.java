@@ -18,19 +18,18 @@ import org.springframework.stereotype.Service;
 /**
  * 自定义用户加载器 —— JWT 鉴权的「实时权威数据源」。
  *
- * <p><b>为什么必须实时查库：</b>JWT 是无状态的，签发后无法撤回。
+ * 为什么必须实时查库：JWT 是无状态的，签发后无法撤回。
  * 若不查库，封禁/停用/改密后旧 token 仍然有效，这是权限事故。
- * 因此每次请求都按 token 里的 uid/aid 回表，取 {@code tokenVersion} 与状态字段。</p>
+ * 因此每次请求都按 token 里的 uid/aid 回表，取 tokenVersion 与状态字段。
  *
- * <p><b>校验优先级（契约 2.5，必须严格遵守）：</b></p>
- * <ol>
- *   <li>账号状态：用户 {@code account_status=0} → 403+1003；
- *       管理员 {@code admin_status=0} → 403+1005；</li>
- *   <li>管理员 {@code pwd_change_required=1} 且访问非改密接口 → 403+1006；</li>
- *   <li>最后才比对 tokenVersion（由调用方 {@code JwtAuthenticationFilter} 执行）。</li>
- * </ol>
- * <p>顺序不能反：先比版本会让「已被封禁但版本恰好也变了」的请求返回 401，
- * 前端只会当作登录过期，用户永远看不到「账号已被封禁」的提示。</p>
+ * 校验优先级（契约 2.5，必须严格遵守）：
+ * - 账号状态：用户 account_status=0 → 403+1003；
+ *   管理员 admin_status=0 → 403+1005；
+ * - 管理员 pwd_change_required=1 且访问非改密接口 → 403+1006；
+ * - 最后才比对 tokenVersion（由调用方 JwtAuthenticationFilter 执行）。
+ *
+ * 顺序不能反：先比版本会让「已被封禁但版本恰好也变了」的请求返回 401，
+ * 前端只会当作登录过期，用户永远看不到「账号已被封禁」的提示。
  */
 @Slf4j
 @Service
@@ -51,11 +50,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final AdminMapper adminMapper;
 
     /**
-     * 按 principal 加载（格式 {@code c:1} / {@code b:1}）。
+     * 按 principal 加载（格式 c:1 / b:1）。
      *
-     * <p>保留该接口实现的意义：它让本类可被任何标准 Spring Security 组件复用
-     * （如后续接入 {@code DaoAuthenticationProvider} 做密码登录），
-     * 同时强制所有身份加载都走同一处状态校验逻辑。</p>
+     * 保留该接口实现的意义：它让本类可被任何标准 Spring Security 组件复用
+     * （如后续接入 DaoAuthenticationProvider 做密码登录），
+     * 同时强制所有身份加载都走同一处状态校验逻辑。
      */
     @Override
     public UserDetails loadUserByUsername(String principal) throws UsernameNotFoundException {

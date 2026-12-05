@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 公告浏览接口（契约 C18 列表 / C19 详情，均公开）。
  *
- * <p><b>与 B 端的分工：</b>{@code /api/admin/announcements} 是含草稿的审核视角，
- * 这里是纯 C 端视角 —— 只返回 publishStatus=1，且响应里不含 publishStatus 字段。</p>
+ * 与 B 端的分工：/api/admin/announcements 是含草稿的审核视角，
+ * 这里是纯 C 端视角 —— 只返回 publishStatus=1，且响应里不含 publishStatus 字段。
  */
 @RestController
 @RequestMapping("/api/announcements")
@@ -49,7 +49,7 @@ public class AnnouncementController {
     /**
      * GET /api/announcements/{id} —— 公告详情。
      *
-     * <p>不存在 / 草稿 / 已删除统一 4001，C 端无法区分「没有」和「还没发」。</p>
+     * 不存在 / 草稿 / 已删除统一 4001，C 端无法区分「没有」和「还没发」。
      */
     @GetMapping("/{id}")
     public Result<AnnouncementPublicVO> detail(@PathVariable Long id) {

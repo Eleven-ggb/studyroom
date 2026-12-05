@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * 鉴权失败响应的统一输出（过滤器链内使用，绕过 @RestControllerAdvice）。
  *
- * <p>必须显式设置 UTF-8：Windows 平台默认 GBK，不设会导致中文 msg 乱码。</p>
+ * 必须显式设置 UTF-8：Windows 平台默认 GBK，不设会导致中文 msg 乱码。
  */
 final class SecurityResponseWriter {
 

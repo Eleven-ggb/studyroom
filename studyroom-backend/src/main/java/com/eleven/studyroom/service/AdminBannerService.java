@@ -9,16 +9,16 @@ import com.eleven.studyroom.vo.BannerVO;
 /**
  * B 端轮播图管理（契约 B34 ~ B37）。
  *
- * <p>轮播图是<b>物理删除</b>（无 is_deleted 列）：它就是一张图和链接，删了没有历史价值，
- * 也不想让「已下线但仍在库里」的图有机会被漏加条件的接口重新查出来。</p>
+ * 轮播图是物理删除（无 is_deleted 列）：它就是一张图和链接，删了没有历史价值，
+ * 也不想让「已下线但仍在库里」的图有机会被漏加条件的接口重新查出来。
  */
 public interface AdminBannerService {
 
     /**
      * 轮播图分页列表（B34）。
      *
-     * <p>默认按 {@code sort} 升序 —— 这是运营手工维护的展示顺序，
-     * 与其它列表按时间倒序（最新在前）的口径不同。</p>
+     * 默认按 sort 升序 —— 这是运营手工维护的展示顺序，
+     * 与其它列表按时间倒序（最新在前）的口径不同。
      */
     PageResult<BannerVO> page(AdminPageQuery query);
 
@@ -28,6 +28,6 @@ public interface AdminBannerService {
     /** 修改轮播图（B36） */
     BannerVO update(LoginUser operator, Long id, BannerSaveDTO dto, String ip);
 
-    /** 删除轮播图（B37），写审计 {@code deleteContent} */
+    /** 删除轮播图（B37），写审计 deleteContent */
     void delete(LoginUser operator, Long id, String ip);
 }

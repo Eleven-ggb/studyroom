@@ -23,9 +23,9 @@ import java.util.List;
 /**
  * B 端分类管理接口（契约 B09 ~ B16）。
  *
- * <p><b>路径区分：</b>{@code /api/admin/room-categories} 与 {@code /api/admin/post-categories}
- * 是两张表；C 端同名的 {@code /api/room-categories}、{@code /api/post-categories} 是公开只读字典，
- * 别混用 —— 后台这两个多了增删改。</p>
+ * 路径区分：/api/admin/room-categories 与 /api/admin/post-categories
+ * 是两张表；C 端同名的 /api/room-categories、/api/post-categories 是公开只读字典，
+ * 别混用 —— 后台这两个多了增删改。
  */
 @RestController
 @RequestMapping("/api/admin")

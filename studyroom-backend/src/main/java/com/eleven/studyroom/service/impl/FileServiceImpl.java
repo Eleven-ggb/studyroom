@@ -31,16 +31,16 @@ import java.util.UUID;
 /**
  * 文件上传实现（契约 2.9 / C31）。
  *
- * <p><b>校验为什么必须做两遍：</b>只看扩展名，把 {@code shell.txt} 改名成 {@code shell.png}
- * 就能过；只看 magic number，则 {@code a.png} 里塞一张 jpg 也能过，
- * 后续按扩展名返回的 Content-Type 与真实内容不符。所以两步都要做，<b>并且要求两者指向同一类型</b>。</p>
+ * 校验为什么必须做两遍：只看扩展名，把 shell.txt 改名成 shell.png
+ * 就能过；只看 magic number，则 a.png 里塞一张 jpg 也能过，
+ * 后续按扩展名返回的 Content-Type 与真实内容不符。所以两步都要做，并且要求两者指向同一类型。
  *
- * <p><b>落盘顺序：</b>先写原图，再同步生成缩略图，最后才拼 URL 返回。
+ * 落盘顺序：先写原图，再同步生成缩略图，最后才拼 URL 返回。
  * 契约要求「返回时 thumbnailUrl 已可访问」，因此缩略图生成失败必须视为整次上传失败，
- * 并回滚已写入的原图 —— 否则会留下一个前端永远拿不到缩略图的孤儿文件。</p>
+ * 并回滚已写入的原图 —— 否则会留下一个前端永远拿不到缩略图的孤儿文件。
  *
- * <p><b>文件名：</b>客户端文件名完全不可信（可能带路径、可能含中文/控制字符），
- * 只用它取扩展名；实际文件名由 UUID 生成，天然规避路径穿越与同名覆盖。</p>
+ * 文件名：客户端文件名完全不可信（可能带路径、可能含中文/控制字符），
+ * 只用它取扩展名；实际文件名由 UUID 生成，天然规避路径穿越与同名覆盖。
  */
 @Slf4j
 @Service
@@ -146,7 +146,7 @@ public class FileServiceImpl implements FileService {
     }
 
     /**
-     * 取扩展名：小写、不含点。客户端可能传 {@code C:\fakepath\a.PNG} 这类全路径，
+     * 取扩展名：小写、不含点。客户端可能传 C:\fakepath\a.PNG 这类全路径，
      * 因此先截掉目录部分再取最后一个点之后的内容。
      */
     private static String extractExtension(String originalName) {
@@ -202,8 +202,8 @@ public class FileServiceImpl implements FileService {
     /**
      * 同步生成缩略图，方法返回时文件已存在。
      *
-     * <p>不放大原图：原图本身小于阈值时直接复制一份（重编码只会掉画质）。
-     * 走 ImageIO 先解码一次，同时也拦住了「文件头正确但内容损坏」的图片。</p>
+     * 不放大原图：原图本身小于阈值时直接复制一份（重编码只会掉画质）。
+     * 走 ImageIO 先解码一次，同时也拦住了「文件头正确但内容损坏」的图片。
      */
     private void createThumbnail(Path originalPath, Path thumbPath, String ext) throws IOException {
         BufferedImage source = ImageIO.read(originalPath.toFile());
@@ -232,10 +232,10 @@ public class FileServiceImpl implements FileService {
     }
 
     /**
-     * 拼出完整可访问 URL：{@code {baseUrl}{urlPrefix}/{yyyy}/{MM}/{name}}。
+     * 拼出完整可访问 URL：{baseUrl}{urlPrefix}/{yyyy}/{MM}/{name}。
      *
-     * <p>不能用相对路径返回 —— 前端与后端常常不同源（Vite 5173 / 后端 8080），
-     * 相对路径会被解析到前端域名下，图片直接 404。</p>
+     * 不能用相对路径返回 —— 前端与后端常常不同源（Vite 5173 / 后端 8080），
+     * 相对路径会被解析到前端域名下，图片直接 404。
      */
     private String buildUrl(String baseUrl, String relativePath) {
         String base = baseUrl == null ? "" : baseUrl.trim();

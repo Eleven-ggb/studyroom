@@ -11,12 +11,12 @@ import java.util.Set;
 /**
  * 自习室列表查询条件（契约 C12）。
  *
- * <p>把「query 参数解析 + 归一化 + 排序白名单校验」收在 DTO 里，Controller 只管收串、
- * Service 只管用，三层职责不互相污染。</p>
+ * 把「query 参数解析 + 归一化 + 排序白名单校验」收在 DTO 里，Controller 只管收串、
+ * Service 只管用，三层职责不互相污染。
  *
- * <p><b>排序白名单：</b>契约 2.6 规定「排序字段非实体字段或约定别名 → 400 + code=0」。
- * 自习室列表只开放 {@code createTime}（默认 desc），传 {@code sort=name} 之类一律拒绝，
- * 而不是静默忽略 —— 静默忽略会让前端以为排序生效，排查成本更高。</p>
+ * 排序白名单：契约 2.6 规定「排序字段非实体字段或约定别名 → 400 + code=0」。
+ * 自习室列表只开放 createTime（默认 desc），传 sort=name 之类一律拒绝，
+ * 而不是静默忽略 —— 静默忽略会让前端以为排序生效，排查成本更高。
  */
 @Getter
 public class RoomQuery {

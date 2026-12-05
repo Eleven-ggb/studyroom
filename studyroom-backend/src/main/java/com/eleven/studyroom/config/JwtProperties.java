@@ -5,9 +5,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * JWT 配置项（application.yml 的 {@code jwt.*}）。
+ * JWT 配置项（application.yml 的 jwt.*）。
  *
- * <p>有效期口径对齐接口文档 C02/C03：<b>accessToken 2 小时、refreshToken 7 天</b>。</p>
+ * 有效期口径对齐接口文档 C02/C03：accessToken 2 小时、refreshToken 7 天。
  */
 @Data
 @Component

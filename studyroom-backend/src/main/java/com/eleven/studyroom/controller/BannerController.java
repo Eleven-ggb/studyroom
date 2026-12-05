@@ -13,8 +13,8 @@ import java.util.List;
 /**
  * 轮播图接口（契约 C08，公开）。
  *
- * <p><b>非分页</b>：契约明确「无分页参数」，data 直接是数组，不包 total/rows。
- * 也<b>不接收</b> page/pageSize/sort —— 多传的参数这里不会声明，会被直接忽略。</p>
+ * 非分页：契约明确「无分页参数」，data 直接是数组，不包 total/rows。
+ * 也不接收 page/pageSize/sort —— 多传的参数这里不会声明，会被直接忽略。
  */
 @RestController
 @RequestMapping("/api/banners")

@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
 /**
  * 帖子点赞 post_like。
  *
- * <p>唯一键 uk_post_user(post_id, user_id) 是「真幂等」的基础：
- * 点赞用 {@code INSERT IGNORE}，只有 affectedRows=1 时才对 post.like_count +1；
- * 取消用 {@code DELETE}，只有 affectedRows=1 时才 -1。</p>
+ * 唯一键 uk_post_user(post_id, user_id) 是「真幂等」的基础：
+ * 点赞用 INSERT IGNORE，只有 affectedRows=1 时才对 post.like_count +1；
+ * 取消用 DELETE，只有 affectedRows=1 时才 -1。
  */
 @Data
 @TableName("post_like")

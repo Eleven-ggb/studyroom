@@ -24,12 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * B 端自习室管理（契约 B17 ~ B20）。
  *
- * <p><b>鉴权：</b>{@code /api/admin/**} 由 {@code SecurityConfig} 统一要求 ROLE_ADMIN，
- * 普通用户 token 会在 {@code JwtAuthenticationFilter} 的端隔离处被拦成 403 + code=0，
- * 根本进不来。首登需改密的管理员则被拦成 403 + 1006。</p>
+ * 鉴权：/api/admin/** 由 SecurityConfig 统一要求 ROLE_ADMIN，
+ * 普通用户 token 会在 JwtAuthenticationFilter 的端隔离处被拦成 403 + code=0，
+ * 根本进不来。首登需改密的管理员则被拦成 403 + 1006。
  *
- * <p><b>操作人来源：</b>一律 {@link UserContext#require()}（JWT 的 aid），
- * 不接受请求参数里的 adminId —— 否则谁都能伪造审计记录。</p>
+ * 操作人来源：一律 UserContext#require()（JWT 的 aid），
+ * 不接受请求参数里的 adminId —— 否则谁都能伪造审计记录。
  */
 @RestController
 @RequestMapping("/api/admin/rooms")
@@ -66,7 +66,7 @@ public class AdminRoomController {
     /**
      * POST /api/admin/rooms —— 新增自习室（B18）。
      *
-     * <p>成功后写审计 {@code action=createRoom}。</p>
+     * 成功后写审计 action=createRoom。
      */
     @PostMapping
     public Result<RoomVO> create(@Valid @RequestBody RoomSaveDTO dto, HttpServletRequest httpRequest) {
@@ -77,7 +77,7 @@ public class AdminRoomController {
     /**
      * PUT /api/admin/rooms/{id} —— 修改自习室（B19）。
      *
-     * <p>成功后写审计 {@code action=updateRoom}。</p>
+     * 成功后写审计 action=updateRoom。
      */
     @PutMapping("/{id}")
     public Result<RoomVO> update(@PathVariable("id") Long id,
@@ -90,7 +90,7 @@ public class AdminRoomController {
     /**
      * DELETE /api/admin/rooms/{id} —— 软删除自习室（B20，重点）。
      *
-     * <p>存在待使用预约 → 200 + 4002；成功则同事务级联软删座位并写审计 {@code deleteRoom}。</p>
+     * 存在待使用预约 → 200 + 4002；成功则同事务级联软删座位并写审计 deleteRoom。
      */
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable("id") Long id, HttpServletRequest httpRequest) {

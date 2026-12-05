@@ -29,12 +29,12 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 帖子接口（契约 C22 ~ C25，以及挂在帖子下的 C26 / C27 评论）。
  *
- * <p><b>鉴权口径：</b>GET 列表/详情/评论列表是公开接口（可带 token 派生 {@code liked}），
+ * 鉴权口径：GET 列表/详情/评论列表是公开接口（可带 token 派生 liked），
  * POST 发帖、PUT 点赞、POST 发评论需要登录。这个差异由
- * {@code SecurityPaths.PUBLIC_MATCHERS} 按 HTTP 方法区分，本类不需要额外注解。</p>
+ * SecurityPaths.PUBLIC_MATCHERS 按 HTTP 方法区分，本类不需要额外注解。
  *
- * <p><b>身份来源：</b>authorId / userId 一律取自 {@link UserContext}，DTO 里根本不声明这些字段，
- * 所以「前端伪造 authorId」这条路不存在。</p>
+ * 身份来源：authorId / userId 一律取自 UserContext，DTO 里根本不声明这些字段，
+ * 所以「前端伪造 authorId」这条路不存在。
  */
 @RestController
 @RequestMapping("/api/posts")
@@ -68,7 +68,7 @@ public class PostController {
     /**
      * POST /api/posts —— 发帖。
      *
-     * <p>标题 &gt;100 字、配图 &gt;9 张、配图非 http(s) URL 都是 HTTP 400 + code=0。</p>
+     * 标题 >100 字、配图 >9 张、配图非 http(s) URL 都是 HTTP 400 + code=0。
      */
     @PostMapping
     public Result<PostVO> create(@Valid @RequestBody PostCreateDTO dto) {
@@ -78,7 +78,7 @@ public class PostController {
     /**
      * GET /api/posts/{id} —— 帖子详情，有效访问使阅读量 +1（当日首次）。
      *
-     * <p>帖子不存在 / 已删除 → 200 + 3001。</p>
+     * 帖子不存在 / 已删除 → 200 + 3001。
      */
     @GetMapping("/{id}")
     public Result<PostVO> detail(@PathVariable Long id, HttpServletRequest request) {
@@ -89,7 +89,7 @@ public class PostController {
     /**
      * PUT /api/posts/{id}/like —— 设置点赞状态（真幂等）。
      *
-     * <p>同一状态重复提交不会重复计数；响应返回服务端确认后的 liked 与最新 likeCount。</p>
+     * 同一状态重复提交不会重复计数；响应返回服务端确认后的 liked 与最新 likeCount。
      */
     @PutMapping("/{id}/like")
     public Result<PostLikeVO> like(@PathVariable Long id, @Valid @RequestBody PostLikeDTO dto) {
@@ -99,8 +99,8 @@ public class PostController {
     /**
      * GET /api/posts/{id}/comments —— 评论列表（公开）。
      *
-     * <p>契约未定义「帖子不存在」的业务码，因此不校验父帖，直接按 postId 查
-     * —— 不存在的帖子自然返回空列表，前端展示「暂无评论」即可。</p>
+     * 契约未定义「帖子不存在」的业务码，因此不校验父帖，直接按 postId 查
+     * —— 不存在的帖子自然返回空列表，前端展示「暂无评论」即可。
      */
     @GetMapping("/{id}/comments")
     public Result<PageResult<CommentVO>> comments(
@@ -117,7 +117,7 @@ public class PostController {
     /**
      * POST /api/posts/{id}/comments —— 发表评论，同事务内 commentCount +1。
      *
-     * <p>帖子不存在 → 200 + 3001。</p>
+     * 帖子不存在 → 200 + 3001。
      */
     @PostMapping("/{id}/comments")
     public Result<CommentVO> addComment(@PathVariable Long id,

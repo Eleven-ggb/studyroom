@@ -24,11 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * C 端账户接口（契约 C01 / C02 / C03 / C04 / C05 / C06 / C07）。
  *
- * <p>Controller 只做「收参 → 取身份 → 调 Service → 包 Result」，不含业务逻辑；
- * 异常一律由 Service 抛出、{@code GlobalExceptionHandler} 统一映射。</p>
+ * Controller 只做「收参 → 取身份 → 调 Service → 包 Result」，不含业务逻辑；
+ * 异常一律由 Service 抛出、GlobalExceptionHandler 统一映射。
  *
- * <p><b>身份来源：</b>所有「当前用户」都由 {@link UserContext} 提供（源自 JWT 的 uid），
- * <b>不接收也不信任</b>请求参数里的 userId（契约 2.5）。</p>
+ * 身份来源：所有「当前用户」都由 UserContext 提供（源自 JWT 的 uid），
+ * 不接收也不信任请求参数里的 userId（契约 2.5）。
  */
 @RestController
 @RequestMapping("/api/users")
@@ -40,8 +40,8 @@ public class UserController {
     /**
      * POST /api/users/register —— 用户注册（公开）。
      *
-     * <p>成功：200 + code=1 + {id, username, name}；用户名冲突：200 + code=1001；
-     * 参数不合法：400 + code=0。</p>
+     * 成功：200 + code=1 + {id, username, name}；用户名冲突：200 + code=1001；
+     * 参数不合法：400 + code=0。
      */
     @PostMapping("/register")
     public Result<RegisterVO> register(@Valid @RequestBody RegisterRequest request) {
@@ -51,8 +51,8 @@ public class UserController {
     /**
      * POST /api/users/login —— 用户登录，返回双 token（公开）。
      *
-     * <p>成功：200 + code=1 + {id, username, name, accessToken, refreshToken}；
-     * 密码错：200 + code=1002；封禁：200 + code=1003（不签发 token）。</p>
+     * 成功：200 + code=1 + {id, username, name, accessToken, refreshToken}；
+     * 密码错：200 + code=1002；封禁：200 + code=1003（不签发 token）。
      */
     @PostMapping("/login")
     public Result<LoginVO> login(@Valid @RequestBody LoginRequest request) {
@@ -62,8 +62,8 @@ public class UserController {
     /**
      * POST /api/users/refresh —— 令牌续期（公开，凭 refreshToken，不携带 accessToken）。
      *
-     * <p>成功：新的双 token（载荷版本 N+1），此前所有令牌立即失效；
-     * 失败一律 401（无效/过期/版本不符/重用/并发刷新）。</p>
+     * 成功：新的双 token（载荷版本 N+1），此前所有令牌立即失效；
+     * 失败一律 401（无效/过期/版本不符/重用/并发刷新）。
      */
     @PostMapping("/refresh")
     public Result<TokenPairVO> refresh(@Valid @RequestBody RefreshTokenRequest request) {
@@ -73,8 +73,8 @@ public class UserController {
     /**
      * POST /api/users/logout —— 退出登录（需登录）。
      *
-     * <p>递增 tokenVersion，全端下线；即使当前 token 仍在校验通过前有效，
-     * 本次调用成功后它也会立刻失效。</p>
+     * 递增 tokenVersion，全端下线；即使当前 token 仍在校验通过前有效，
+     * 本次调用成功后它也会立刻失效。
      */
     @PostMapping("/logout")
     public Result<Void> logout() {
@@ -85,7 +85,7 @@ public class UserController {
     /**
      * GET /api/users/profile —— 查看个人信息（需登录）。
      *
-     * <p>用户 id 取自 JWT 的 uid（{@link UserContext}），忽略任何请求参数传入的 id。</p>
+     * 用户 id 取自 JWT 的 uid（UserContext），忽略任何请求参数传入的 id。
      */
     @GetMapping("/profile")
     public Result<UserVO> profile() {
@@ -95,8 +95,8 @@ public class UserController {
     /**
      * PUT /api/users/profile —— 修改个人信息（需登录）。
      *
-     * <p>name / avatar / phone 均选填（传了才改，传空串表示清空）；
-     * 身份取 {@link UserContext} 的 uid，请求体里的 username 会被忽略。</p>
+     * name / avatar / phone 均选填（传了才改，传空串表示清空）；
+     * 身份取 UserContext 的 uid，请求体里的 username 会被忽略。
      */
     @PutMapping("/profile")
     public Result<UserVO> updateProfile(@Valid @RequestBody UpdateProfileDTO request) {
@@ -106,8 +106,8 @@ public class UserController {
     /**
      * POST /api/users/change-password —— 修改密码（需登录）。
      *
-     * <p>成功：200 + code=1 + data=null，同时 tokenVersion 自增（全端下线）；
-     * 旧密码错误：200 + code=1004；新密码长度不合法：400 + code=0。</p>
+     * 成功：200 + code=1 + data=null，同时 tokenVersion 自增（全端下线）；
+     * 旧密码错误：200 + code=1004；新密码长度不合法：400 + code=0。
      */
     @PostMapping("/change-password")
     public Result<Void> changePassword(@Valid @RequestBody ChangePasswordDTO request) {

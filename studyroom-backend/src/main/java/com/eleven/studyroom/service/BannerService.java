@@ -10,7 +10,7 @@ import java.util.List;
 public interface BannerService {
 
     /**
-     * 查询全部轮播图，按 {@code sort} 升序（同 sort 按 id 升序，保证顺序稳定）。
+     * 查询全部轮播图，按 sort 升序（同 sort 按 id 升序，保证顺序稳定）。
      */
     List<BannerVO> listAll();
 }

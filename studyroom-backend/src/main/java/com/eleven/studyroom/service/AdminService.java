@@ -8,9 +8,9 @@ import com.eleven.studyroom.vo.AdminLoginVO;
 /**
  * B 端管理员账户服务（契约 B01 登录 / B02 改密）。
  *
- * <p>用户管理（B03/B04）、管理员管理（B05~B07）、审计日志（B08）分别由
- * {@link AdminUserService} / {@link AdminAccountService} / {@link AdminAuditService} 承担 ——
- * 一个类塞几十个接口的「上帝服务」既难读也难测。</p>
+ * 用户管理（B03/B04）、管理员管理（B05~B07）、审计日志（B08）分别由
+ * AdminUserService / AdminAccountService / AdminAuditService 承担 ——
+ * 一个类塞几十个接口的「上帝服务」既难读也难测。
  */
 public interface AdminService {
 
@@ -25,13 +25,13 @@ public interface AdminService {
     /**
      * 管理员修改密码（契约 B02）。
      *
-     * <p><b>行为要点：</b>成功后 {@code pwdChangeRequired=0} 且 {@code tokenVersion+1}，
+     * 行为要点：成功后 pwdChangeRequired=0 且 tokenVersion+1，
      * 当前 token 立即失效，必须重新登录 —— 这是「改密即全端下线」的实现方式，
      * 也是首登强制改密流程能闭环的关键：改完必须用新密码重新登录，
-     * 才能拿到 {@code pwdChangeRequired=0} 的新 token。</p>
+     * 才能拿到 pwdChangeRequired=0 的新 token。
      *
-     * <p>首登强改密的管理员<b>只能</b>调本接口（其余接口被拦成 403+1006），
-     * 该例外由 {@code SecurityPaths.isAdminPasswordChangeApi} 放行。</p>
+     * 首登强改密的管理员只能调本接口（其余接口被拦成 403+1006），
+     * 该例外由 SecurityPaths.isAdminPasswordChangeApi 放行。
      *
      * @param operator 当前管理员（取自 JWT）
      * @param ip       操作 IP

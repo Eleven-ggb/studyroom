@@ -8,19 +8,17 @@ import java.time.LocalDate;
 /**
  * 提交预约请求体（契约 C15）。
  *
- * <pre>{ "roomId": 12, "seatId": 101, "reserveDate": "2026-11-22", "timeSlot": 1 }</pre>
+ * { "roomId": 12, "seatId": 101, "reserveDate": "2026-11-22", "timeSlot": 1 }
  *
- * <p><b>校验分层（很关键，错误码不一样）：</b></p>
- * <ul>
- *   <li><b>@NotNull 只负责「有没有传」</b>，缺失 → HTTP 400 + code=0（参数校验类不占业务码）；</li>
- *   <li><b>{@code timeSlot} 故意不加 {@code @Min/@Max}</b>：契约要求「时段编码非法 → 200 + 2006」，
- *       若加了范围注解，timeSlot=4 会变成 400，与契约冲突。取值范围在 Service 里判。</li>
- *   <li>{@code reserveDate} 用 {@link LocalDate}：JacksonConfig 已注册 {@code yyyy-MM-dd} 反序列化器，
- *       格式错会抛 {@code HttpMessageNotReadableException} → 400 + code=0，正是契约要求。</li>
- * </ul>
+ * 校验分层（很关键，错误码不一样）：
+ * - @NotNull 只负责「有没有传」，缺失 → HTTP 400 + code=0（参数校验类不占业务码）；
+ * - timeSlot 故意不加 @Min/@Max：契约要求「时段编码非法 → 200 + 2006」，
+ *   若加了范围注解，timeSlot=4 会变成 400，与契约冲突。取值范围在 Service 里判。
+ * - reserveDate 用 LocalDate：JacksonConfig 已注册 yyyy-MM-dd 反序列化器，
+ *   格式错会抛 HttpMessageNotReadableException → 400 + code=0，正是契约要求。
  *
- * <p><b>不要在这里放 userId</b>：身份一律取 JWT 的 uid（契约 2.5），
- * 请求体里即使传了也不会被使用。</p>
+ * 不要在这里放 userId：身份一律取 JWT 的 uid（契约 2.5），
+ * 请求体里即使传了也不会被使用。
  */
 @Data
 public class ReservationCreateDTO {

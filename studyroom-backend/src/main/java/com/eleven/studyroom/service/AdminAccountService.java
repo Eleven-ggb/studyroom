@@ -10,8 +10,8 @@ import com.eleven.studyroom.vo.AdminVO;
 /**
  * B 端管理员管理（契约 B05 列表 / B06 新增 / B07 修改启停）。
  *
- * <p><b>管理员没有删除接口</b>（契约 5.2 明确）：删除会让 audit_log.admin_id 指向不存在的行，
- * 历史审计失去责任人。以「停用」替代，数据保留、登录被拒。</p>
+ * 管理员没有删除接口（契约 5.2 明确）：删除会让 audit_log.admin_id 指向不存在的行，
+ * 历史审计失去责任人。以「停用」替代，数据保留、登录被拒。
  */
 public interface AdminAccountService {
 
@@ -21,8 +21,8 @@ public interface AdminAccountService {
     /**
      * 新增管理员（B06）。
      *
-     * <p>{@code pwdChangeRequired} 强制置 1：新账号必须首登改密，否则初始密码会长期有效。
-     * 该字段不接受客户端传值。</p>
+     * pwdChangeRequired 强制置 1：新账号必须首登改密，否则初始密码会长期有效。
+     * 该字段不接受客户端传值。
      *
      * @throws com.eleven.studyroom.exception.BusinessException 1008 用户名已存在
      */

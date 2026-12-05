@@ -29,7 +29,7 @@ public class FeedbackController {
     /**
      * POST /api/feedbacks —— 提交反馈。
      *
-     * <p>type 只接受 1（系统问题）/ 2（环境建议），其他值在 DTO 校验阶段被拦成 400。</p>
+     * type 只接受 1（系统问题）/ 2（环境建议），其他值在 DTO 校验阶段被拦成 400。
      */
     @PostMapping
     public Result<FeedbackVO> create(@Valid @RequestBody FeedbackCreateDTO dto) {

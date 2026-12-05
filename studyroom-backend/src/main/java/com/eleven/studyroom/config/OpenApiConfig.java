@@ -13,18 +13,16 @@ import org.springframework.context.annotation.Configuration;
 /**
  * OpenAPI 3 文档配置（springdoc-openapi）。
  *
- * <p><b>访问地址：</b></p>
- * <ul>
- *   <li>Swagger UI：{@code http://localhost:8080/swagger-ui/index.html}</li>
- *   <li>OpenAPI JSON：{@code http://localhost:8080/v3/api-docs}</li>
- *   <li>OpenAPI YAML：{@code http://localhost:8080/v3/api-docs.yaml}（可直接导入 Apifox / Postman）</li>
- * </ul>
+ * 访问地址：
+ * - Swagger UI：http://localhost:8080/swagger-ui/index.html
+ * - OpenAPI JSON：http://localhost:8080/v3/api-docs
+ * - OpenAPI YAML：http://localhost:8080/v3/api-docs.yaml（可直接导入 Apifox / Postman）
  *
- * <p><b>为什么全局挂一个 bearerAuth：</b>82 个接口里有 60 多个需要 token，
- * 逐个写 {@code @SecurityRequirement} 既啰嗦又容易漏。在 components 里声明一次
+ * 为什么全局挂一个 bearerAuth：82 个接口里有 60 多个需要 token，
+ * 逐个写 @SecurityRequirement 既啰嗦又容易漏。在 components 里声明一次
  * HTTP bearer（JWT）方案并作为全局安全项后，Swagger UI 右上角会出现 Authorize 按钮，
  * 填一次 token 即可调试全部接口。公开接口（登录/注册/门户列表/图片）即使声明了安全项，
- * 不带 token 也照常访问 —— springdoc 只是文档声明，不参与实际鉴权。</p>
+ * 不带 token 也照常访问 —— springdoc 只是文档声明，不参与实际鉴权。
  */
 @Configuration
 public class OpenApiConfig {

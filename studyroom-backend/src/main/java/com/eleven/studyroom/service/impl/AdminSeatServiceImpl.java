@@ -43,15 +43,15 @@ import java.util.Set;
 /**
  * B 端座位管理实现（契约 B21 ~ B25）。
  *
- * <p><b>本类最核心的一个认知：软删的座位依然占着唯一键。</b>
- * {@code uk_room_seatno(room_id, seat_no)} 不包含 is_deleted，所以「删除座位后重新生成
+ * 本类最核心的一个认知：软删的座位依然占着唯一键。
+ * uk_room_seatno(room_id, seat_no) 不包含 is_deleted，所以「删除座位后重新生成
  * 同编号」一定会撞 1062。解决办法不是删旧插新（历史预约会失去 seat_id 归属），
- * 而是把那一行复活 —— {@link SeatMapper#revive} 是唯一能更新到已删行的入口，
- * 因为 MyBatis-Plus 会给所有自动生成的 UPDATE 追加 {@code AND is_deleted=0}。</p>
+ * 而是把那一行复活 —— SeatMapper#revive 是唯一能更新到已删行的入口，
+ * 因为 MyBatis-Plus 会给所有自动生成的 UPDATE 追加 AND is_deleted=0。
  *
- * <p><b>座位数冗余列 total_seats 的维护点</b>：generate / import / delete 三个写操作
- * 结束后都调用 {@link #refreshTotalSeats(Long)} 重新计数，而不是 ±1 增减 ——
- * 增减在并发或补数据场景下会漂移，重算永远对。</p>
+ * 座位数冗余列 total_seats 的维护点：generate / import / delete 三个写操作
+ * 结束后都调用 refreshTotalSeats(Long) 重新计数，而不是 ±1 增减 ——
+ * 增减在并发或补数据场景下会漂移，重算永远对。
  */
 @Slf4j
 @Service
@@ -331,8 +331,8 @@ public class AdminSeatServiceImpl implements AdminSeatService {
     /**
      * 按真实未删座位数重算 total_seats。
      *
-     * <p>用重算而非 ±1：generate/import 可能复活座位、可能跳过已存在的，
-     * 加减法需要精确知道每种分支的实际影响，很容易漏；一次 COUNT 更贵但绝不会错。</p>
+     * 用重算而非 ±1：generate/import 可能复活座位、可能跳过已存在的，
+     * 加减法需要精确知道每种分支的实际影响，很容易漏；一次 COUNT 更贵但绝不会错。
      */
     private void refreshTotalSeats(Long roomId) {
         long count = seatMapper.selectCount(new LambdaQueryWrapper<Seat>().eq(Seat::getRoomId, roomId));
@@ -372,9 +372,9 @@ public class AdminSeatServiceImpl implements AdminSeatService {
     /**
      * 读取上传文件文本。
      *
-     * <p><b>为什么先尝试 UTF-8 再退回 GBK：</b>Windows 上的 Excel「另存为 CSV」默认是
+     * 为什么先尝试 UTF-8 再退回 GBK：Windows 上的 Excel「另存为 CSV」默认是
      * GBK（简体中文环境），而 macOS/在线表格导出是 UTF-8。用 UTF-8 严格解码
-     * （遇到非法字节直接抛异常）可以可靠区分两者，而不是靠 BOM —— 很多导出工具不写 BOM。</p>
+     * （遇到非法字节直接抛异常）可以可靠区分两者，而不是靠 BOM —— 很多导出工具不写 BOM。
      */
     private static String readAsText(MultipartFile file) {
         byte[] bytes;

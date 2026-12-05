@@ -6,10 +6,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * CSV 导入座位结果（契约 B23，data 为 {@code { "imported": 40, "failed": 0 }}）。
+ * CSV 导入座位结果（契约 B23，data 为 { "imported": 40, "failed": 0 }）。
  *
- * <p>{@code failed} 不是「整个请求失败」—— 单行不合法只计失败数，合法行照常入库。
- * 只有文件读不出来、内容为空这类整体性问题才返回 400。</p>
+ * failed 不是「整个请求失败」—— 单行不合法只计失败数，合法行照常入库。
+ * 只有文件读不出来、内容为空这类整体性问题才返回 400。
  */
 @Data
 @NoArgsConstructor

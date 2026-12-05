@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 帖子分类 post_category。
  *
- * <p>name 全表唯一（uk_name），重名 4007；删除前校验其下无帖子（否则 4006）。</p>
+ * name 全表唯一（uk_name），重名 4007；删除前校验其下无帖子（否则 4006）。
  */
 @Data
 @TableName("post_category")

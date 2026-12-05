@@ -15,10 +15,10 @@ import java.util.stream.Collectors;
 /**
  * 预约 VO 派生字段装配器（C16 我的预约 / B26 预约列表共用）。
  *
- * <p>三个字段不进 SQL：{@code reserveStatusName}（中文名）、{@code timeSlotText}（展示文本）、
- * 以及 {@code slotName} 的兜底。它们是纯文案，放 SQL 里既污染查询又难改。
+ * 三个字段不进 SQL：reserveStatusName（中文名）、timeSlotText（展示文本）、
+ * 以及 slotName 的兜底。它们是纯文案，放 SQL 里既污染查询又难改。
  * 但「怎么拼」必须只有一份 —— C 端和 B 端对同一条预约显示的时段文案不一致，
- * 用户截图来投诉时会非常难解释。</p>
+ * 用户截图来投诉时会非常难解释。
  */
 @Component
 public class ReservationVoAssembler {
@@ -29,7 +29,7 @@ public class ReservationVoAssembler {
     /**
      * 补齐一页记录的派生文案。
      *
-     * <p>时段字典只有 3 行，一次全量查回建 map，避免每行查库（N+1）。</p>
+     * 时段字典只有 3 行，一次全量查回建 map，避免每行查库（N+1）。
      */
     public void decorate(List<ReservationVO> rows) {
         if (rows == null || rows.isEmpty()) {
@@ -65,8 +65,8 @@ public class ReservationVoAssembler {
     /**
      * 拼「2026-11-22 上午」。
      *
-     * <p>时段名缺失时只留日期，不留尾部空格 —— 前端把这个字符串直接塞进卡片副标题，
-     * 多余空格会让对齐看起来莫名其妙。</p>
+     * 时段名缺失时只留日期，不留尾部空格 —— 前端把这个字符串直接塞进卡片副标题，
+     * 多余空格会让对齐看起来莫名其妙。
      */
     public static String timeSlotText(LocalDate reserveDate, String slotName) {
         if (reserveDate == null) {

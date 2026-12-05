@@ -22,9 +22,9 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * B 端用户管理接口（契约 B03 列表 / B04 封禁解封）。
  *
- * <p><b>权限：</b>仅 {@code aud=b} 的管理员可调用。普通用户（aud=c）调用会被
- * {@code JwtAuthenticationFilter} 的端隔离拦成 403 + code=0，
- * 不会进入本 Controller。</p>
+ * 权限：仅 aud=b 的管理员可调用。普通用户（aud=c）调用会被
+ * JwtAuthenticationFilter 的端隔离拦成 403 + code=0，
+ * 不会进入本 Controller。
  */
 @RestController
 @RequestMapping("/api/admin/users")
@@ -59,8 +59,8 @@ public class AdminUserController {
     /**
      * PUT /api/admin/users/{id}/status —— 封禁 / 解封用户（B04）。
      *
-     * <p>操作人 id 取自 JWT（{@link UserContext#getAdminId()}），不从请求参数取；
-     * 封禁时同事务取消该用户全部待使用预约，结果写审计 {@code banUser/unbanUser}。</p>
+     * 操作人 id 取自 JWT（UserContext#getAdminId()），不从请求参数取；
+     * 封禁时同事务取消该用户全部待使用预约，结果写审计 banUser/unbanUser。
      */
     @PutMapping("/{id}/status")
     public Result<Void> updateStatus(@PathVariable("id") Long id,

@@ -8,10 +8,10 @@ import java.time.LocalDateTime;
 /**
  * 管理员 VO（契约三章 AdminVO，B05 列表 / B06 新增 / B07 修改共用）。
  *
- * <p><b>为什么不直接返回 Admin 实体：</b>实体带 password（虽已 {@code @JsonIgnore}）
+ * 为什么不直接返回 Admin 实体：实体带 password（虽已 @JsonIgnore）
  * 和 tokenVersion。tokenVersion 是鉴权内部状态，泄露给前端属于无意义的信息暴露 ——
  * 万一将来有人把它做成可写字段，等于给了「伪造任意 token 版本」的入口。
- * VO 只保留展示需要的列。</p>
+ * VO 只保留展示需要的列。
  */
 @Data
 @JsonInclude(JsonInclude.Include.ALWAYS)

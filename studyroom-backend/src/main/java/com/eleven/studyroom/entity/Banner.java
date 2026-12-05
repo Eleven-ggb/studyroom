@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 轮播图 banner。
  *
- * <p>物理删除。列表按 sort 升序（order 默认 asc），非分页接口。</p>
+ * 物理删除。列表按 sort 升序（order 默认 asc），非分页接口。
  */
 @Data
 @TableName("banner")

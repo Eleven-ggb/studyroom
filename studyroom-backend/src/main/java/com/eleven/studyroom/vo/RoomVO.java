@@ -11,18 +11,16 @@ import java.time.LocalTime;
 /**
  * 自习室 VO（契约 C12 / C13，字段见三章 RoomVO）。
  *
- * <p><b>两个派生字段：</b></p>
- * <ul>
- *   <li>{@code categoryName}：由 {@code categoryId} 反查分类表得出。列表接口用
- *       {@code selectBatchIds} 批量取，避免 N+1；不做 SQL JOIN，是因为逻辑外键 + 分类可能被
- *       改名，保持「分类是唯一事实源」比冗余名字更可靠。</li>
- *   <li>{@code isNew}：{@code createTime} 距今 ≤7 天为 true，用于列表「新自习室」标签。</li>
- * </ul>
+ * 两个派生字段：
+ * - categoryName：由 categoryId 反查分类表得出。列表接口用
+ *   selectBatchIds 批量取，避免 N+1；不做 SQL JOIN，是因为逻辑外键 + 分类可能被
+ *   改名，保持「分类是唯一事实源」比冗余名字更可靠。
+ * - isNew：createTime 距今 ≤7 天为 true，用于列表「新自习室」标签。
  *
- * <p><b>为什么 {@code isNew} 用 {@code Boolean} 且显式写 {@code @JsonProperty}：</b>
- * 若声明成基本类型 {@code boolean isNew}，Lombok 生成的 getter 是 {@code isNew()}，
- * Jackson 会把它识别成属性 {@code new}（去掉 is 前缀），响应里就变成 {@code "new":true}，
- * 与契约不符。用包装类型 + 显式属性名可以彻底杜绝这个坑。</p>
+ * 为什么 isNew 用 Boolean 且显式写 @JsonProperty：
+ * 若声明成基本类型 boolean isNew，Lombok 生成的 getter 是 isNew()，
+ * Jackson 会把它识别成属性 new（去掉 is 前缀），响应里就变成 "new":true，
+ * 与契约不符。用包装类型 + 显式属性名可以彻底杜绝这个坑。
  */
 @Data
 @JsonInclude(JsonInclude.Include.ALWAYS)

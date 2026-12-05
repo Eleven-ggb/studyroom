@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
- * 封禁 / 解封请求（契约 B04）：{@code { "accountStatus": 0 }}。
+ * 封禁 / 解封请求（契约 B04）：{ "accountStatus": 0 }。
  */
 @Data
 public class UpdateUserStatusRequest {

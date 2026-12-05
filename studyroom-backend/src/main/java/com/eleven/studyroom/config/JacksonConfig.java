@@ -18,17 +18,16 @@ import java.time.format.DateTimeFormatter;
 /**
  * 全局 JSON 时间格式 —— 对齐接口文档 2.7：
  *
- * <table border="1">
- *   <tr><th>类型</th><th>格式</th><th>示例</th></tr>
- *   <tr><td>日期</td><td>yyyy-MM-dd</td><td>2026-11-22</td></tr>
- *   <tr><td>时间（时分）</td><td>HH:mm</td><td>08:00</td></tr>
- *   <tr><td>日期时间</td><td>yyyy-MM-dd'T'HH:mm:ss</td><td>2026-11-21T09:23:00</td></tr>
- * </table>
+ * 类型 | 格式 | 示例
+ * --- | --- | ---
+ * 日期 | yyyy-MM-dd | 2026-11-22
+ * 时间（时分） | HH:mm | 08:00
+ * 日期时间 | yyyy-MM-dd'T'HH:mm:ss | 2026-11-21T09:23:00
  *
- * <p><b>为什么必须配这一层：</b>application.yml 里的 {@code spring.jackson.date-format}
- * 只作用于 {@code java.util.Date}，对 {@code LocalDateTime/LocalDate/LocalTime} 无效。
- * 不配的话 LocalTime 会输出 {@code "08:00:00"}（多出的秒）甚至被序列化成数组，
- * 与契约不符，前端时段控件会解析失败。</p>
+ * 为什么必须配这一层：application.yml 里的 spring.jackson.date-format
+ * 只作用于 java.util.Date，对 LocalDateTime/LocalDate/LocalTime 无效。
+ * 不配的话 LocalTime 会输出 "08:00:00"（多出的秒）甚至被序列化成数组，
+ * 与契约不符，前端时段控件会解析失败。
  */
 @Configuration
 public class JacksonConfig {

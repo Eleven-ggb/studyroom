@@ -26,7 +26,7 @@ import java.util.Set;
 /**
  * B 端轮播图管理接口（契约 B34 ~ B37）。
  *
- * <p>C 端 {@code GET /api/banners} 只返回全量（公开），这里多了分页与增删改。</p>
+ * C 端 GET /api/banners 只返回全量（公开），这里多了分页与增删改。
  */
 @RestController
 @RequestMapping("/api/admin/banners")

@@ -11,12 +11,12 @@ import java.util.List;
 /**
  * 批量生成座位请求体（契约 B22，派生字段）。
  *
- * <p><b>序号口径：</b>座位按「先行后列」编号，{@code index = (row-1) * cols + col}，
- * 取值 1 ~ rows*cols。{@code skipSeats} / {@code lectureArea} / {@code entranceArea}
- * 里传的都是这个序号，不是 seatId。</p>
+ * 序号口径：座位按「先行后列」编号，index = (row-1) * cols + col，
+ * 取值 1 ~ rows*cols。skipSeats / lectureArea / entranceArea
+ * 里传的都是这个序号，不是 seatId。
  *
- * <p><b>行列上限 50</b>：单次最多 2500 个座位，既够用又能防止一次请求把库写爆
- * （INSERT 是一条条发的，超大批量会拖长事务持锁时间）。</p>
+ * 行列上限 50：单次最多 2500 个座位，既够用又能防止一次请求把库写爆
+ * （INSERT 是一条条发的，超大批量会拖长事务持锁时间）。
  */
 @Data
 public class SeatGenerateDTO {

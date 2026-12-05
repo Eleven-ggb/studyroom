@@ -38,15 +38,13 @@ import java.util.stream.Collectors;
 /**
  * B 端自习室管理实现（契约 B17 ~ B20）。
  *
- * <p><b>软删除的并发正确性</b>是这一层的核心，两个容易写错的地方：</p>
- * <ol>
- *   <li><b>不能用 {@code selectById} 做前置检查</b>：它是快照读，两个并发 DELETE 会同时
- *       看到 is_deleted=0 并通过校验。必须用 {@code SELECT ... FOR UPDATE}（当前读）
- *       让第二个请求阻塞，等第一个提交后重新读到「已删除」。</li>
- *   <li><b>total_seats 必须在软删自习室之前更新</b>：MyBatis-Plus 会给 Wrapper 更新
- *       自动追加 {@code AND is_deleted=0}，自习室一旦 is_deleted=1，再想更新它的
- *       total_seats 会命中 0 行、静默失败。</li>
- * </ol>
+ * 软删除的并发正确性是这一层的核心，两个容易写错的地方：
+ * - 不能用 selectById 做前置检查：它是快照读，两个并发 DELETE 会同时
+ *   看到 is_deleted=0 并通过校验。必须用 SELECT ... FOR UPDATE（当前读）
+ *   让第二个请求阻塞，等第一个提交后重新读到「已删除」。
+ * - total_seats 必须在软删自习室之前更新：MyBatis-Plus 会给 Wrapper 更新
+ *   自动追加 AND is_deleted=0，自习室一旦 is_deleted=1，再想更新它的
+ *   total_seats 会命中 0 行、静默失败。
  */
 @Slf4j
 @Service
@@ -208,10 +206,10 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     // ==================== 私有工具 ====================
 
     /**
-     * 该自习室下「有效占用」的预约数：{@code reserve_status IN (0,4)}。
+     * 该自习室下「有效占用」的预约数：reserve_status IN (0,4)。
      *
-     * <p>含已签到(4)：人正在里面用，此时删自习室必须拦住（4002）。
-     * 若只数 0，运营删完自习室才会发现有人还在签到状态，数据就断链了。</p>
+     * 含已签到(4)：人正在里面用，此时删自习室必须拦住（4002）。
+     * 若只数 0，运营删完自习室才会发现有人还在签到状态，数据就断链了。
      */
     private long countActiveReservationsByRoom(Long roomId) {
         return reservationMapper.selectCount(new LambdaQueryWrapper<Reservation>()
@@ -233,8 +231,8 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     /**
      * openTime 必须早于 closeTime（契约 B18 的 400 分支）。
      *
-     * <p>不允许相等：open=close 意味着开放时长为 0，所有时段都落不进区间，
-     * 建出来的自习室一个座位也约不了，属于配置错误而非合法边界。</p>
+     * 不允许相等：open=close 意味着开放时长为 0，所有时段都落不进区间，
+     * 建出来的自习室一个座位也约不了，属于配置错误而非合法边界。
      */
     private void assertTimeRange(RoomSaveDTO dto) {
         if (dto.getOpenTime() == null || dto.getCloseTime() == null) {

@@ -7,8 +7,8 @@ import lombok.NoArgsConstructor;
 /**
  * 管理员登录响应（契约 B01）。
  *
- * <p>注意：<b>B 端不签发 refreshToken</b>，过期只能重新登录，故这里只有 accessToken。
- * 前端依据 {@code pwdChangeRequired} 决定是否跳强制改密页。</p>
+ * 注意：B 端不签发 refreshToken，过期只能重新登录，故这里只有 accessToken。
+ * 前端依据 pwdChangeRequired 决定是否跳强制改密页。
  */
 @Data
 @NoArgsConstructor

@@ -15,17 +15,17 @@ import java.util.List;
 /**
  * 跨域（CORS）配置。
  *
- * <p><b>为什么配在这一层，而不是 {@code WebMvcConfig#addCorsMappings}：</b>
- * 真正处理跨域的是 Servlet 过滤器里的 {@code CorsFilter}，它由
- * {@code SecurityConfig#cors(...)} 插到 Spring Security 过滤器链的靠前位置
+ * 为什么配在这一层，而不是 WebMvcConfig#addCorsMappings：
+ * 真正处理跨域的是 Servlet 过滤器里的 CorsFilter，它由
+ * SecurityConfig#cors(...) 插到 Spring Security 过滤器链的靠前位置
  * （在鉴权之前）。如果只在 MVC 层配，预检请求要先穿过整条安全链才轮到
  * HandlerMapping 处理跨域，一旦某个路径需要认证就会先被 401 拦掉，
  * 浏览器侧表现为「预检失败、报 CORS 错误」而不是 401，极难排查。
- * 放在 Security 链最前面，预检请求会被直接应答，不进入任何鉴权逻辑。</p>
+ * 放在 Security 链最前面，预检请求会被直接应答，不进入任何鉴权逻辑。
  *
- * <p><b>覆盖范围：</b>注册的是 {@code /**}，即全部接口 + {@code /uploads/**}
- * 静态图片 + Swagger UI。静态图片虽然是 {@code <img>} 直接引用（不受同源策略约束），
- * 但前端若要把图片画进 canvas、或做 file 下载读取，仍然需要响应头齐全。</p>
+ * 覆盖范围：注册的是 /**，即全部接口 + /uploads/**
+ * 静态图片 + Swagger UI。静态图片虽然是 <img> 直接引用（不受同源策略约束），
+ * 但前端若要把图片画进 canvas、或做 file 下载读取，仍然需要响应头齐全。
  */
 @Slf4j
 @Configuration
@@ -64,11 +64,11 @@ public class CorsConfig {
     /**
      * 装配允许的源。
      *
-     * <p>两种写法互斥的坑：{@code allowedOrigins=*} 与
-     * {@code allowCredentials=true} 同时存在时，Spring 会在运行期抛
-     * {@code IllegalArgumentException}，且异常发生在每次请求构造响应头时，
-     * 表现为「所有接口 500」。这里提前把 {@code *} 从精确列表里摘掉，
-     * 转成 pattern 形式，避免踩这个坑。</p>
+     * 两种写法互斥的坑：allowedOrigins=* 与
+     * allowCredentials=true 同时存在时，Spring 会在运行期抛
+     * IllegalArgumentException，且异常发生在每次请求构造响应头时，
+     * 表现为「所有接口 500」。这里提前把 * 从精确列表里摘掉，
+     * 转成 pattern 形式，避免踩这个坑。
      */
     private void applyOrigins(CorsConfiguration config) {
         List<String> origins = properties.getAllowedOrigins();
